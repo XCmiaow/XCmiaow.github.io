@@ -240,6 +240,9 @@ const achievementIdsByVariant: Record<ResumeVariant, string[]> = {
     'chemistry-olympiad-2022',
   ],
   academic: [
+    'three-good-student-2026',
+    'academic-competition-individual-2026',
+    'national-inspirational-scholarship-2026',
     'mcm-2026-honorable-mention',
     'mcm-2025-honorable-mention',
     'national-inspirational-scholarship-2025',

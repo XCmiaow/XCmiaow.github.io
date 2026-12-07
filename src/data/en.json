@@ -37,6 +37,27 @@
   ],
   "competitions": [
     {
+      "id": "three-good-student-2026",
+      "year": "2025-2026",
+      "level": "school",
+      "title": "University Merit Student",
+      "note": "Comprehensive honor"
+    },
+    {
+      "id": "academic-competition-individual-2026",
+      "year": "2025-2026",
+      "level": "school",
+      "title": "Academic Competition Outstanding Individual",
+      "note": "Competition recognition"
+    },
+    {
+      "id": "national-inspirational-scholarship-2026",
+      "year": "2025-2026",
+      "level": "national",
+      "title": "National Inspirational Scholarship",
+      "note": "National-level scholarship"
+    },
+    {
       "id": "mcm-2026-honorable-mention",
       "year": "2026",
       "level": "international",
