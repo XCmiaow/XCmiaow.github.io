@@ -427,6 +427,22 @@ const templateRegistryEntries: ResourceRegistryEntry[] = resourceTemplates.map((
 
 export const resourceRegistry: readonly ResourceRegistryEntry[] = [
   {
+    id: 'open-learning',
+    category: 'course-materials',
+    zh: {
+      title: '南林开放学习计划',
+      summary: '学生自主建设的开放课程资源与个性化学习工具，首个课程试点正在建设。',
+      href: '/open-learning/',
+      meta: ['开放学习', '试点'],
+    },
+    en: {
+      title: 'NJFU Open Learning',
+      summary: 'Student-led learning resources and personalized learning tools, starting with a pilot course.',
+      href: '/en/open-learning/',
+      meta: ['Open learning', 'Pilot'],
+    },
+  },
+  {
     id: 'course-hub',
     category: 'course-materials',
     zh: {
