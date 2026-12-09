@@ -3,6 +3,7 @@ import type { CourseEntry } from '../lib/course';
 import { sortCourseEntries } from '../lib/course';
 import { coursePaths } from '../data/courseCatalog';
 import SiliconEmbersLayout from './SiliconEmbersLayout.astro';
+import ReadingGuide from '../components/ReadingGuide.astro';
 import '../styles/course.css';
 
 interface Props {
@@ -104,7 +105,7 @@ const next = currentIndex >= 0 && currentIndex < sorted.length - 1 ? sorted[curr
       </ol>
     </details>
 
-    <div class="course-layout">
+    <div class:list={['course-layout', { 'course-layout--lesson': currentId }]}>
       <nav class="course-rail" aria-label="课程章节">
         <p class="course-rail__label">六个单元 · 720 分钟</p>
         <ol>
@@ -121,7 +122,9 @@ const next = currentIndex >= 0 && currentIndex < sorted.length - 1 ? sorted[curr
         </ol>
       </nav>
 
-      <article class="course-prose">
+      {currentId && <ReadingGuide lang="zh" target="lesson-content" />}
+
+      <article class="course-prose" id="lesson-content">
         <slot />
 
         {
