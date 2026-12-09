@@ -666,7 +666,7 @@ async function checkFooterVariants(page) {
     if (!state.className.split(/\s+/).includes(expected)) fail(`${route} footer must use the ${expected} variant`);
     if (expected === 'contact') {
       if (!state.headingVisible) fail(`${route} contact footer heading is not visible`);
-      if (state.height < state.viewportHeight * 0.47) fail(`${route} contact footer is shorter than the contact stage`);
+      if (state.height > 380) fail(`${route} contact footer is excessively tall`);
       if (state.linkCount < 5) fail(`${route} contact footer is missing public contact links`);
     } else {
       if (state.headingVisible) fail(`${route} default footer exposes the contact-stage heading`);
