@@ -14,20 +14,11 @@ const isZh = lang === 'zh';
 const project = projects.find((item) => item.id === page);
 const detail = project?.[lang];
 const isIndex = page === 'projects';
-const isLab = page === 'computing-lab';
 const title = isIndex
   ? isZh
     ? '科研与工程作品集'
     : 'Research & Engineering Portfolio'
-  : isLab
-    ? isZh
-      ? '个人计算化学实验室'
-      : 'Computational Chemistry Lab'
-    : page === 'cv'
-      ? isZh
-        ? '科研简历'
-        : 'Curriculum Vitae'
-      : (detail?.title ?? '');
+  : (detail?.title ?? '');
 const sections = detail
   ? [
       [isZh ? '技术路线' : 'Approach', detail.method],
@@ -35,17 +26,6 @@ const sections = detail
       [isZh ? '成果' : 'Results', detail.result],
     ]
   : [];
-const lab = isZh
-  ? [
-      ['量子化学', 'Gaussian · xTB', '几何优化、振动分析及分子性质计算。'],
-      ['化学信息学', 'RDKit · ChemDraw', '分子结构处理、构象与描述符工作流。'],
-      ['科研计算与自动化', 'Python · Mathematica', '计算任务组织、结果分析与交叉核对。'],
-    ]
-  : [
-      ['Quantum chemistry', 'Gaussian · xTB', 'Geometry optimization, vibration analysis and molecular properties.'],
-      ['Cheminformatics', 'RDKit · ChemDraw', 'Structure processing, conformers and descriptor workflows.'],
-      ['Scientific automation', 'Python · Mathematica', 'Task orchestration, data analysis and cross-checks.'],
-    ];
 const description = detail?.summary ?? title;
 ---
 
@@ -84,47 +64,7 @@ const description = detail?.summary ?? title;
             {isZh ? '全部项目' : 'All projects'}
           </a>
         </>
-      ) : isLab ? (
-        <>
-          <p class="intro">
-            {isZh
-              ? '以下为已有研究与实践涉及的工具，不代表本机实时安装状态或最新版本。'
-              : 'Tools used in research and practice; this is not a live inventory or version audit.'}
-          </p>
-          <div class="case-index">
-            {lab.map(([heading, tools, body]) => (
-              <section>
-                <h2>{heading}</h2>
-                <div>
-                  <strong>{tools}</strong>
-                  <p>{body}</p>
-                </div>
-              </section>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div class="case-index">
-          <section>
-            <h2>{isZh ? '科研与升学' : 'Academic CV'}</h2>
-            <a class="btn" href={routePath('resume-academic', lang)}>
-              {isZh ? '打开打印版' : 'Open print version'}
-            </a>
-          </section>
-          <section>
-            <h2>{isZh ? '通用简历' : 'General resume'}</h2>
-            <a class="btn" href={routePath('resume-onepage', lang)}>
-              {isZh ? '打开一页简历' : 'Open one-page resume'}
-            </a>
-          </section>
-          <section>
-            <h2>{isZh ? '证明材料' : 'Credentials'}</h2>
-            <a class="btn" href={routePath('materials', lang)}>
-              {isZh ? '材料中心' : 'Materials hub'}
-            </a>
-          </section>
-        </div>
-      )
+      ) : null
     }
   </div>
 </BaseLayout>
