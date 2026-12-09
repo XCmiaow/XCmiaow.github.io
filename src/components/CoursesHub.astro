@@ -46,31 +46,17 @@ const enSteps = [
 
 const t = isZh
   ? {
-      eyebrow: '资源 / 课程',
       title: 'AI 科研效率课程包',
       lead: '面向广泛科研人员，以化学、化工教师案例为主：12 小时讲透方法，再把工具放进可检查的工作流。',
       path: {
-        kicker: '学习路径',
-        title: '六个单元，从前置知识走到真实工作流',
-        body: '前四个单元讲清 AI、语言模型、任务设计和数字工具系统，后两个单元完成可控智能体实践与科研工作流交付。',
+        title: '课程目录',
         cta: '进入课程首页 →',
         steps: zhSteps,
       },
-      roadmap: {
-        kicker: '后续方向',
-        title: '后续路线',
-        items: [
-          ['02', '工作流进阶', '筹备'],
-          ['03', '科研表达', '概念'],
-          ['04', '内训师包', '概念'],
-        ],
-      },
       gateway: {
-        kicker: '课程子模块',
-        title: 'AI 科研效率 12 小时完整课',
+        title: '课程资料与安排',
         body: '中文完整正文、统一教学组件、官方来源与复核日期；线下授课优先，同时兼容自学与打印。',
         stats: [
-          ['总时长', '12 小时'],
           ['方法 / 产品', '约 60% / 40%'],
           ['WorkBuddy', '45 分钟'],
         ],
@@ -104,31 +90,17 @@ const t = isZh
       },
     }
   : {
-      eyebrow: 'Resources / Courses',
       title: 'AI research efficiency course pack',
       lead: 'A 12-hour course for researchers. The full teaching content is in Chinese, with chemistry and chemical-engineering teaching cases.',
       path: {
-        kicker: 'Learning path',
-        title: 'Six units from foundations to a real research workflow',
-        body: 'The English entry explains the structure; all six complete units are taught and written in Chinese.',
+        title: 'Course units',
         cta: 'Enter course home →',
         steps: enSteps,
       },
-      roadmap: {
-        kicker: 'Next directions',
-        title: 'Next course directions',
-        items: [
-          ['02', 'Workflow advanced', 'Planned'],
-          ['03', 'Research expression', 'Concept'],
-          ['04', 'Trainer kit', 'Concept'],
-        ],
-      },
       gateway: {
-        kicker: 'Course submodule',
-        title: 'AI Programming and Research Efficiency Basics',
+        title: 'Course materials and schedule',
         body: 'The full course content is in Chinese. This English gateway provides the outline and links to the Chinese lessons.',
         stats: [
-          ['Duration', '12 hours'],
           ['Methods / products', 'about 60% / 40%'],
           ['WorkBuddy-specific', '45 minutes'],
         ],
@@ -167,7 +139,6 @@ const t = isZh
   <section class="course-hero" aria-labelledby="ch-title">
     <EmberField />
     <div class="hero-copy">
-      <p class="eyebrow">{t.eyebrow}</p>
       <h1 id="ch-title">{t.title}</h1>
       <p class="lead">{t.lead}</p>
     </div>
@@ -175,7 +146,6 @@ const t = isZh
 
   <section class="course-gateway" aria-labelledby="gateway-title">
     <div class="gateway-copy">
-      <p class="kicker">{t.gateway.kicker}</p>
       <h2 id="gateway-title">{t.gateway.title}</h2>
       <p>{t.gateway.body}</p>
       <dl class="gateway-stats">
@@ -212,9 +182,7 @@ const t = isZh
   <section class="learning-path" aria-labelledby="path-title">
     <div class="path-head">
       <div>
-        <p class="kicker">{t.path.kicker}</p>
         <h2 id="path-title">{t.path.title}</h2>
-        <p>{t.path.body}</p>
       </div>
       <ActionButton href={courseEntry} variant="primary" className="primary-course-link">{t.path.cta}</ActionButton>
     </div>
@@ -232,23 +200,6 @@ const t = isZh
     </div>
   </section>
 
-  <section class="roadmap" aria-labelledby="roadmap-title">
-    <div class="roadmap-head">
-      <p class="kicker">{t.roadmap.kicker}</p>
-      <h2 id="roadmap-title">{t.roadmap.title}</h2>
-    </div>
-    <div class="roadmap-rail">
-      {
-        t.roadmap.items.map(([index, title, status]) => (
-          <article class="roadmap-item">
-            <span>{index}</span>
-            <strong>{title}</strong>
-            <em>{status}</em>
-          </article>
-        ))
-      }
-    </div>
-  </section>
 </div>
 
 <style>
