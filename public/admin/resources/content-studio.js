@@ -1,4 +1,4 @@
-import { readDraft, writeDraft, clearDraft } from './draft-store.js';
+import { readDraft, writeDraft, clearDraft, listDraftKeys } from './draft-store.js';
 
 const $ = id => document.getElementById(id);
 const portfolioPath = 'src/data/portfolio.json';
@@ -9,7 +9,7 @@ const decode = data => new TextDecoder().decode(Uint8Array.from(atob(data.conten
 const node = (tag, text) => { const n = document.createElement(tag); if(text !== undefined)n.textContent = text; return n; };
 const draftKey = path => 'studio:' + path;
 export function createStudio({ api, route, receipt, canOpen }) {
-  let mode = 'articles', entries = [], selected = '', original = null, value = '', saving = Promise.resolve(), busy = false, generation = 0, projectData = [], selectedProject = '', selectedLang = 'zh';
+  let mode = 'articles', entries = [], selected = '', original = null, value = '', saving = Promise.resolve(), busy = false, generation = 0, projectData = [], selectedProject = '', selectedLang = 'zh', conflict = false;
   const status = msg => { $('studio-status').textContent = msg; };
   const dialog = $('content-studio');
   const getRemote = async () => {
@@ -20,7 +20,7 @@ export function createStudio({ api, route, receipt, canOpen }) {
     return { head: ref.object.sha, tree: commit.tree.sha, entries: tree.tree };
   };
   function buttons() {
-    $('studio-publish').disabled = busy || !selected || value === original?.text || !value.trim();
+    $('studio-publish').disabled = busy || conflict || !selected || value === original?.text || !value.trim();
     $('studio-discard').disabled = busy || !selected;
     for(const id of ['studio-items','studio-articles','studio-projects','studio-new','close-studio']) $(id).disabled = busy;
   }
@@ -30,7 +30,7 @@ export function createStudio({ api, route, receipt, canOpen }) {
     const ticket = ++generation;
     status('正在保存本机草稿…');
     saving = saving.catch(()=>{}).then(()=>text === base.text ? clearDraft(draftKey(path)) : writeDraft({baseSha:base.sha,text},draftKey(path))).then(()=>{
-      if(ticket === generation)status(text === base.text ? '无未发布修改' : '草稿已保存于本机');
+      if(ticket === generation)status(conflict?'远端冲突：本机草稿已保存，发布已暂停':text === base.text ? '无未发布修改' : '草稿已保存于本机');
     }).catch(()=>{if(ticket === generation)status('草稿保存失败，请勿关闭页面；复制正文留存。');});
     buttons();
   }
@@ -59,7 +59,7 @@ export function createStudio({ api, route, receipt, canOpen }) {
       if(!match){status('文章缺少有效元数据，停止编辑');return;}
       let meta=match[1], body=match[2];
       const titleLine=meta.match(/^title:\s*(.+)$/m);
-      const title=titleLine?.[1]?.replace(/^['"]|['"]$/g,'')||'';
+      const rawTitle=titleLine?.[1]||'';let title=rawTitle.replace(/^['"]|['"]$/g,'');if(rawTitle.startsWith('"')){try{title=JSON.parse(rawTitle);}catch{}}
       host.append(input('标题',title,text=>{meta=meta.replace(/^title:.*$/m,()=> 'title: '+JSON.stringify(text));value=meta+body;persist();},false));
       host.append(input('正文（Markdown）',body,text=>{body=text;value=meta+body;persist();}));
       const note=node('p','现有语言、日期、标签及其他元数据不变。正文保留 Markdown 语法。');note.className='muted';host.append(note);
@@ -70,12 +70,13 @@ export function createStudio({ api, route, receipt, canOpen }) {
     await saving;
     const entry=entries.find(x=>x.path===path);
     let text=fresh;
-    if(entry)text=decode(await api(route('/git/blobs/'+entry.sha)));
-    if(typeof text!=='string')throw Error('内容不存在');
-    selected=path;original={sha:entry?.sha||null,text:entry?text:''};value=text;
     let draft;try{draft=await readDraft(draftKey(path));}catch{status('浏览器不能读取草稿');}
+    if(entry)text=decode(await api(route('/git/blobs/'+entry.sha)));
+    if(typeof text!=='string'&&!draft)throw Error('内容不存在');
+    selected=path;original={sha:entry?.sha||null,text:entry?text:''};value=text||'';
+    conflict=false;
     if(draft){
-      if(draft.baseSha!==original.sha){status('此内容的远端版本已变更，保留草稿，暂不允许覆盖。');original={sha:draft.baseSha,text};}
+      if(draft.baseSha!==original.sha){conflict=true;status('远端已变更。草稿仍保留；请先复制正文留存，再放弃草稿并读取远端合并。');original={sha:draft.baseSha,text:entry?text:''};}
       else status('已恢复本机草稿');
       value=draft.text;
     }else status('已读取当前版本');
@@ -83,44 +84,47 @@ export function createStudio({ api, route, receipt, canOpen }) {
   }
   async function load(next=mode) {
     if(busy)return;busy=true;buttons();
-    try{await saving;const r=await getRemote();entries=r.entries;mode=next;selected='';original=null;value='';
+    try{await saving;const r=await getRemote();entries=r.entries;mode=next;selected='';original=null;value='';conflict=false;$('studio-create').hidden=true;
       $('studio-fields').replaceChildren();$('studio-items').replaceChildren();
       $('studio-articles').setAttribute('aria-pressed',String(mode==='articles'));$('studio-projects').setAttribute('aria-pressed',String(mode==='projects'));
       $('studio-new').hidden=mode==='projects';
-      const paths=mode==='projects'?[portfolioPath]:entries.filter(x=>x.type==='blob'&&validArticle(x.path)).map(x=>x.path);
-      for(const path of paths){const o=node('option',path===portfolioPath?'双语项目资料':path.slice(blogPrefix.length,-3));o.value=path;$('studio-items').append(o);}
+      const localPaths=(await listDraftKeys().catch(()=>[])).filter(k=>typeof k==='string'&&k.startsWith('studio:')).map(k=>k.slice(7));
+      const paths=mode==='projects'?[portfolioPath]:[...new Set([...entries.filter(x=>x.type==='blob'&&validArticle(x.path)).map(x=>x.path),...localPaths.filter(validArticle)])];
+      for(const path of paths){const isLocal=localPaths.includes(path)&&!entries.some(e=>e.path===path);const o=node('option',path===portfolioPath?'双语项目资料':path.slice(blogPrefix.length,-3)+(isLocal?'（本机草稿）':''));o.value=path;$('studio-items').append(o);}
       if(paths.length)await choose(paths[0]);else status('暂无文章，可新建');
     }catch(e){status(e.message);}finally{busy=false;buttons();}
   }
   $('studio-articles').onclick=()=>load('articles');
   $('studio-projects').onclick=()=>load('projects');
   $('studio-items').onchange=async()=>{busy=true;buttons();try{await choose($('studio-items').value);}catch(e){status(e.message);}finally{busy=false;buttons();}};
-  $('studio-new').onclick=async()=>{
-    const slug=prompt('文章网址名称（英文小写字母、数字、连字符）');
-    if(slug===null)return;
-    const path=blogPrefix+slug.trim()+'.md';
-    if(!validArticle(path)||entries.some(e=>e.path===path)){status('网址名称无效或已存在');return;}
-    const lang=confirm('点击确定创建中文文章；取消创建英文文章')?'zh':'en';
+  $('studio-new').onclick=()=>{$('studio-create').hidden=false;$('studio-slug').value='';$('studio-slug').focus();};
+  $('studio-cancel-new').onclick=()=>{$('studio-create').hidden=true;};
+  $('studio-create').onsubmit=async(event)=>{
+    event.preventDefault();if(busy)return;
+    const slug=$('studio-slug').value.trim();
+    const path=blogPrefix+slug+'.md';
+    if(!validArticle(path)||entries.some(e=>e.path===path)||(await readDraft(draftKey(path)).catch(()=>null))){status('网址名称无效或已存在');return;}
+    const lang=$('studio-language').value==='en'?'en':'zh';$('studio-create').hidden=true;
     const date=new Date().toISOString().slice(0,10);
     const text='---\ntitle: "新文章"\ndescription: ""\ndate: '+date+'\nlang: '+lang+'\ndraft: false\n---\n\n';
     busy=true;buttons();try{const o=node('option',slug);o.value=path;$('studio-items').append(o);$('studio-items').value=path;await choose(path,text);persist();}catch(e){status(e.message);}finally{busy=false;buttons();}
   };
-  $('studio-discard').onclick=async()=>{if(!selected||!confirm('放弃此内容的本地草稿？'))return;busy=true;buttons();try{await saving;await clearDraft(draftKey(selected));const path=selected;const r=await getRemote();entries=r.entries;if(entries.some(e=>e.path===path))await choose(path);else{selected='';value='';original=null;$('studio-fields').replaceChildren();status('草稿已清除');}}catch(e){status(e.message);}finally{busy=false;buttons();}};
+  $('studio-discard').onclick=async()=>{if(!selected||!confirm('放弃此内容的本地草稿？'))return;busy=true;buttons();try{await saving;await clearDraft(draftKey(selected));const path=selected;const r=await getRemote();entries=r.entries;if(entries.some(e=>e.path===path))await choose(path);else{selected='';value='';original=null;conflict=false;$('studio-fields').replaceChildren();const option=[...$('studio-items').options].find(o=>o.value===path);option?.remove();status('草稿已清除');if($('studio-items').options.length){$('studio-items').selectedIndex=0;await choose($('studio-items').value);}}}catch(e){status(e.message);}finally{busy=false;buttons();}};
   $('studio-publish').onclick=async()=>{
-    if(busy||!selected||!original||value===original.text)return;
+    if(busy||conflict||!selected||!original||value===original.text)return;
     const path=selected,text=value,baseSha=original.sha;
     if(path===portfolioPath){
       try{const data=JSON.parse(text),base=JSON.parse(original.text);if(!Array.isArray(data)||data.length!==base.length||data.some((p,i)=>p.id!==base[i].id||p.path!==base[i].path||p.group!==base[i].group||['zh','en'].some(l=>Object.keys(fields).some(k=>typeof p[l]?.[k]!=='string'||!p[l][k].trim()))))throw Error();}catch{status('作品集必填字段不完整或结构异常');return;}
     }else{
       const match=text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-      if(!validArticle(path)||!match||!match[2].trim()||!/^title:\s*[^\s]+/m.test(match[1])){status('请填写文章标题和正文');return;}
+      if(!validArticle(path)||!match||!match[2].trim()||!/^title:\s*[^\s]+/m.test(match[1])||/^title:\s*(?:""|'')\s*$/m.test(match[1])){status('请填写文章标题和正文');return;}
     }
     if(!confirm('确认提交 '+path+'？内容及 Git 历史将公开；部署检查通过后才会上线。'))return;
     busy=true;buttons();
     try{
       await saving;
       const r=await getRemote();
-      if((r.entries.find(e=>e.path===path)?.sha||null)!==baseSha)throw Error('远端内容已变化，草稿已保留。请复制草稿并重新读取后合并。');
+      if((r.entries.find(e=>e.path===path)?.sha||null)!==baseSha){conflict=true;throw Error('远端内容已变化，草稿已保留。请复制草稿并重新读取后合并。');}
       const tree=await api(route('/git/trees'),'POST',{base_tree:r.tree,tree:[{path,mode:'100644',type:'blob',content:text}]});
       const c=await api(route('/git/commits'),'POST',{message:'Update public content: '+path,tree:tree.sha,parents:[r.head]});
       try{await api(route('/git/refs/heads/main'),'PATCH',{sha:c.sha,force:false});}catch(e){const check=await api(route('/git/ref/heads/main')).catch(()=>null);if(check?.object?.sha!==c.sha)throw e;}

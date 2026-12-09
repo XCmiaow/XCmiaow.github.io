@@ -185,6 +185,7 @@ async function checkStudyManager(browser) {
     if (method === 'GET' && path.includes('/git/trees/')) return reply({ truncated: false, tree: entries });
     if (method === 'GET' && path.includes('/git/blobs/')) return reply({ content: Buffer.from(order).toString('base64') });
     if (path.includes('/actions/runs')) return reply({ workflow_runs: [] });
+    if (method === 'GET' && path.endsWith('/commits')) return reply([{sha: publishedHead, commit: { message: 'Mock study revision', committer: { date: '2026-12-09T00:00:00Z' }}}]);
     writes++;
     if (rejectWrite) return reply({}, 403);
     const data = request.postDataJSON();
@@ -296,6 +297,25 @@ async function checkStudyManager(browser) {
       fail('Study manager failed to publish exact files once');
     }
     if (!(await page.locator('#publish').isDisabled())) fail('Study manager retained dirty state after successful commit');
+    const historyRow = page.locator('#file-list .file-row').first();
+    await historyRow.getByRole('button', { name: '历史', exact: true }).click();
+    await page.locator('#history-list .history-row').first().waitFor();
+    await page.locator('#close-history').click();
+    const beforeStudioWrites = writes;
+    await page.locator('#open-content').click();
+    await page.locator('#studio-new').click();
+    await page.locator('#studio-slug').fill('test-local-draft');
+    await page.locator('#studio-language').selectOption('en');
+    await page.locator('#studio-create button[type="submit"]').click();
+    await page.locator('#studio-fields textarea').waitFor();
+    await page.locator('#studio-fields textarea').fill('A local draft only.');
+    await page.waitForFunction(() => document.querySelector('#studio-status').textContent.includes('草稿已保存'));
+    await page.locator('#close-studio').click();
+    await page.locator('#open-content').click();
+    await page.locator('#studio-fields textarea').waitFor();
+    if ((await page.locator('#studio-fields textarea').inputValue()) !== 'A local draft only.') fail('New article draft was not restored');
+    if (writes !== beforeStudioWrites) fail('Content studio wrote before publish confirmation');
+    await page.locator('#close-studio').click();
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) fail('Study manager overflow at ' + width);

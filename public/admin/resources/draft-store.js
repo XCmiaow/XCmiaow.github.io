@@ -27,3 +27,5 @@ function transact(mode, action) {
 export const readDraft = (key = 'current') => transact('readonly', store => store.get(key));
 export const writeDraft = (value, key = 'current') => transact('readwrite', store => store.put(value, key));
 export const clearDraft = (key = 'current') => transact('readwrite', store => store.delete(key));
+
+export const listDraftKeys = () => transact('readonly', store => store.getAllKeys());

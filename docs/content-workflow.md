@@ -74,3 +74,5 @@ node scripts/course-route-qa.mjs
 
 ## Owner content studio
 The static owner manager uses the same session-only scoped GitHub token for study files, article title/body editing, new Markdown articles, and existing bilingual project text fields. Existing project routes and identifiers remain immutable. Drafts stay in IndexedDB until explicitly confirmed; public Git commits are not private drafts. Publication checks the remote blob SHA and updates main without force. The study file history restores a chosen blob as an ordinary draft change, preserving its public path. The old external Decap entry is replaced by the unified manager landing page; no credentials are written to the repository.
+
+New article drafts are discoverable after closing or reopening the studio, including files not yet present remotely. The draft creation form validates the slug and language; conflicted content remains local and cannot publish until manually reconciled. Automated browser checks exercise history loading, creation and restoration of a new article without a remote write.
