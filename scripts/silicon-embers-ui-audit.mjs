@@ -143,7 +143,6 @@ const manifestoSource = read('src/components/silicon-embers/BrandManifesto.astro
 const heroSource = read('src/components/silicon-embers/EmberHero.astro');
 
 for (const removedHomeDependency of [
-  'astro:content',
   'BrandManifesto',
   'WritingPreview',
   'MethodStrip',
@@ -153,8 +152,13 @@ for (const removedHomeDependency of [
     failures.push(`brand home still depends on ${removedHomeDependency}`);
   }
 }
-if ((homeSource.match(/<EmberHero\b/g) ?? []).length !== 1) {
-  failures.push('brand home must render exactly one EmberHero');
+if (!homeSource.includes('editorial-home') || !homeSource.includes('gravity-background') || !homeSource.includes('<EmberField')) {
+  failures.push('brand home must use a two-column editorial layout with a right-column gravity backdrop');
+}
+for (const relative of ['src/pages/observatory.astro', 'src/pages/en/observatory.astro']) {
+  if ((read(relative).match(/<EmberHero\b/g) ?? []).length !== 1) {
+    failures.push(`${relative}: preserve exactly one full gravity scene`);
+  }
 }
 
 const editorialComponents = [
