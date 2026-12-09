@@ -321,7 +321,7 @@ html[data-theme='dark'] body.silicon-embers-document {
 @media (max-width: 720px) {
   .sa-shell .section-copy h2 {
     margin-top: 0.7rem;
-    font-size: clamp(1.6rem, 6.8vw, 2.3rem);
+    font-size: var(--section-title-size);
     line-height: 1.2;
   }
 
@@ -523,4 +523,15 @@ html[data-theme='dark'] body.silicon-embers-document {
 
 .sa-shell :is(button, input, select, textarea) {
   font-family: var(--font-editorial);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sa-shell :is(.resource-copy strong, .article-title) {
+    transition: color var(--motion-fast) ease;
+  }
+
+  .sa-shell :is(.resource-row:hover, .resource-row:focus-visible) .resource-copy strong,
+  .sa-shell :is(.article-card:hover, .article-card:focus-visible) .article-title {
+    color: var(--ember-strong);
+  }
 }
