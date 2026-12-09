@@ -23,7 +23,6 @@ const copy = isZh
       lead: '竞赛、学业荣誉与实践证明。点击证书查看完整大图。',
       profile: '回到简历荣誉区',
       materials: '查看材料中心',
-      count: '份公开证据',
       proof: '证明类型',
       issuer: '颁发方',
       lightbox: '证书大图',
@@ -37,7 +36,6 @@ const copy = isZh
       lead: 'Certificates for competitions, academic honors, and practical experience. Select a certificate to view it in full.',
       profile: 'Back to profile honors',
       materials: 'View materials hub',
-      count: 'public evidence items',
       proof: 'Proof type',
       issuer: 'Issuer',
       lightbox: 'Certificate preview',
@@ -50,7 +48,7 @@ const copy = isZh
 <BaseLayout title={copy.title} description={copy.lead} lang={lang}>
   <section class="hero">
     <div class="container">
-      <p class="eyebrow">{items.length} {copy.count}</p><h1>{copy.h1}</h1><p class="lead">{copy.lead}</p><div
+      <h1>{copy.h1}</h1><p class="lead">{copy.lead}</p><div
         class="hero-actions"
       >
         <a class="btn primary" href={`${base}/profile/#honors`}>{copy.profile}</a><a
