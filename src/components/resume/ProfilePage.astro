@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortfolioProjects from './PortfolioProjects.astro';
 import { getProfile } from '../../lib/resumeData';
 import type { SiteLang } from '../../data/resumeCatalog';
 
@@ -13,31 +14,29 @@ const isZh = lang === 'zh';
 const base = isZh ? '' : '/en';
 const copy = isZh
   ? {
-      title: `${data.person.name} | 林产化工本科生 | 数学建模与 AI 工具链`,
+      title: `${data.person.name} | 计算化学与 AI 工程`,
       description: `${data.person.name}，${data.education.school}${data.education.major}本科生，GPA ${data.education.gpa}。`,
       education: '教育背景',
       honors: '获奖与荣誉',
       skills: '技能结构',
-      projects: '项目与实践',
+      projects: '核心作品',
       experience: '学生工作与服务',
       research: '研究兴趣',
       evidence: '查看证明材料',
       materials: '材料中心',
-      generalResume: '通用一页简历',
       level: { international: '国际', national: '国家', provincial: '省级', university: '校级', college: '院级' },
     }
   : {
-      title: `${data.person.name} | Chemical Engineering | Modeling & AI Workflows`,
+      title: `${data.person.name} | Computational Chemistry & AI Engineering`,
       description: `${data.person.name}, ${data.education.major} undergraduate at ${data.education.school}, GPA ${data.education.gpa}.`,
       education: 'Education',
       honors: 'Awards & Honors',
       skills: 'Skills',
-      projects: 'Projects & Practice',
+      projects: 'Selected works',
       experience: 'Leadership & Service',
       research: 'Research Interests',
       evidence: 'View evidence',
       materials: 'Materials hub',
-      generalResume: 'General resume',
       level: {
         international: 'International',
         national: 'National',
@@ -54,9 +53,10 @@ const copy = isZh
       <div>
         <h1>{data.person.name}</h1>
         <p class="subtitle">{data.education.school} · {data.education.major}</p>
-        <p class="lead">{data.research.tagline}</p>
+        <p class="lead">Computational Chemistry × AI × Engineering</p>
         <div class="hero-actions no-print">
-          <a class="btn primary" href={`${base}/resume-onepage`}>{copy.generalResume}</a>
+          <a class="btn primary" href={`${base}/projects`}>{isZh ? '科研与工程作品集' : 'Research & engineering portfolio'}</a>
+          <a class="btn" href={`${base}/cv`}>{isZh ? '科研简历' : 'Curriculum vitae'}</a>
           <a class="btn" href={`${base}/materials`}>{copy.materials}</a>
         </div>
       </div>
@@ -72,13 +72,21 @@ const copy = isZh
 
   <div class="container profile-sections">
     <nav class="section-nav" aria-label={isZh ? '简历章节' : 'Profile sections'}>
+      <a href="#projects">{copy.projects}</a>
       <a href="#education">{copy.education}</a>
       <a href="#honors">{copy.honors}</a>
       <a href="#skills">{copy.skills}</a>
-      <a href="#projects">{copy.projects}</a>
       <a href="#experience">{copy.experience}</a>
       <a href="#research">{copy.research}</a>
     </nav>
+    <section id="projects">
+      <div class="section-line">
+        <h2>{copy.projects}</h2>
+        <a href={`${base}/projects`}>{isZh ? '全部作品' : 'All projects'}</a>
+      </div>
+      <PortfolioProjects lang={lang} />
+    </section>
+
     <section id="education">
       <h2>{copy.education}</h2>
       <article class="panel">
@@ -130,8 +138,8 @@ const copy = isZh
       </div>
     </section>
 
-    <section id="projects">
-      <h2>{copy.projects}</h2>
+    <section id="additional-projects">
+      <h2>{isZh ? '其他项目与实践' : 'Additional projects'}</h2>
       <div class="project-list">
         {
           data.projects.map((item) => (
@@ -443,6 +451,15 @@ const copy = isZh
   }
 
   @media (min-width: 1000px) {
+    .profile-sections > #projects {
+      display: block;
+    }
+
+    #projects > .section-line {
+      display: flex;
+      margin-bottom: var(--space-5);
+    }
+
     .profile-sections > section {
       display: grid;
       grid-template-columns: minmax(150px, 0.24fr) minmax(0, 1fr);
