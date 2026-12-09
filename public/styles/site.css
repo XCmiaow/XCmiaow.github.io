@@ -19,20 +19,37 @@
   --primary-ink: #fff8ec;
   --shadow: 0 18px 40px rgba(26, 29, 36, 0.09);
   --shadow-strong: 0 24px 60px rgba(26, 29, 36, 0.12);
-  --radius: 14px;
-  --radius-sm: 9px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-control: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --layout-gap: clamp(24px, 4vw, 56px);
+  --section-space: clamp(32px, 5vw, 56px);
+  --reading-width: 760px;
+  --editorial-width: 1120px;
+  --control-height: 44px;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-item: clamp(1rem, 1.35vw, 1.2rem);
   --font-sans: 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-display: var(--font-sans);
   --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  --site-gutter: 28px;
+  --site-gutter: clamp(24px, 4vw, 56px);
   --frame-width: min(100% - var(--site-gutter) * 2, 1320px);
-  --display-page-size: clamp(2.25rem, 5vw, 4.5rem);
-  --page-head-top: clamp(2.5rem, 6vw, 5.5rem);
-  --page-head-bottom: clamp(2rem, 4vw, 3.5rem);
+  --display-page-size: clamp(2.25rem, 4.2vw, 3.75rem);
+  --page-head-top: clamp(2.5rem, 5vw, 4.5rem);
+  --page-head-bottom: clamp(1.75rem, 3.5vw, 3rem);
   --page-title-leading: 1.18;
-  --section-title-size: clamp(1.5rem, 3vw, 2.5rem);
+  --section-title-size: clamp(1.4rem, 2.2vw, 2rem);
   --lead-size: clamp(1rem, 1.5vw, 1.2rem);
-  --max: 1120px;
+  --max: var(--editorial-width);
   transition:
     background-color 0.3s,
     color 0.3s,
@@ -826,6 +843,118 @@ body {
   }
 }
 
+/* Portfolio surfaces use the same palette as the brand, without theatrical effects. */
+body.resume-site {
+  background: var(--bg);
+}
+
+:root[data-theme='dark'] body.resume-site,
+:root.dark body.resume-site {
+  background: var(--bg);
+}
+
+.resume-site .container {
+  width: var(--frame-width);
+  max-width: var(--editorial-width);
+}
+
+.resume-site .hero h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--display-page-size);
+}
+
+.resume-site .hero-actions {
+  margin-top: var(--space-5);
+}
+
+.resume-site h2 {
+  margin-bottom: var(--space-4);
+  font-size: var(--section-title-size);
+  letter-spacing: -0.02em;
+}
+
+.resume-site h3 {
+  font-size: var(--text-item);
+}
+
+.resume-site .btn {
+  min-height: var(--control-height);
+  border-radius: var(--radius-control);
+  box-shadow: none;
+  font-weight: 650;
+}
+
+.resume-site .btn:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.resume-site .site-header::before {
+  display: none;
+}
+
+.resume-site footer {
+  background: none;
+}
+
+.resume-site .card,
+.resume-site .project-card,
+.resume-site .cert-card {
+  box-shadow: none;
+  animation: none;
+}
+
+.resume-site .card:hover,
+.resume-site .project-card:hover,
+.resume-site .cert-card:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.resume-site :is(.case-sections, .workflow-sections, .material-groups, .evidence-groups) {
+  gap: var(--section-space);
+  padding-block: 0 var(--space-8);
+}
+
+.resume-site :is(.case-sections, .workflow-sections, .material-groups, .evidence-groups) > section {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-5) 0;
+}
+
+.resume-site :is(.case-grid, .step-grid, .feature-grid, .module-grid, .material-grid, .evidence-grid) {
+  gap: var(--space-4);
+}
+
+.resume-site :is(.case-grid, .step-grid, .feature-grid, .module-grid) article,
+.resume-site :is(.claim, .material-card, .cert-card) {
+  min-width: 0;
+  border-radius: var(--radius);
+}
+
+.resume-site :is(.case-grid, .step-grid, .feature-grid) article h3,
+.resume-site .claim h3 {
+  margin: 0 0 var(--space-2);
+}
+
+.resume-site :is(.case-grid, .step-grid, .feature-grid) article p,
+.resume-site .claim p {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .resume-site .container {
+    width: var(--frame-width);
+  }
+
+  .resume-site :is(.case-sections, .workflow-sections, .material-groups, .evidence-groups) {
+    padding-bottom: var(--space-7);
+  }
+}
+
 
 /* src/styles/mobile.css */
 /* ═══════════════════════════════════════
@@ -910,7 +1039,7 @@ body {
 @media (max-width: 720px) {
   :root {
     --site-gutter: 18px;
-    --display-page-size: clamp(2rem, 7.8vw, 2.75rem);
+    --display-page-size: clamp(1.95rem, 7.8vw, 2.65rem);
     --page-head-top: 2.5rem;
     --page-head-bottom: 2rem;
   }
