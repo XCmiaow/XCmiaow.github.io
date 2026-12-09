@@ -80,10 +80,10 @@ if ((layoutSource.match(/<SiliconEmbersSiteFrame\b/g) ?? []).length !== 1) {
   failures.push('SiliconEmbersLayout must render exactly one SiliconEmbersSiteFrame');
 }
 if (
-  !/faviconPath="\/silicon-ashes\/logo\.jpg"/.test(layoutSource) ||
+  !/faviconPath="\/assets\/brand\/favicon\.svg"/.test(layoutSource) ||
   !/<link rel="icon" href=\{faviconPath\}/.test(documentLayoutSource)
 ) {
-  failures.push('SiliconEmbersLayout must expose the existing brand mark as its favicon');
+  failures.push('SiliconEmbersLayout must expose the FLUXIAN favicon');
 }
 for (const relative of shellContentComponents) {
   if (/SiliconEmbersSiteFrame/.test(read(relative))) {
@@ -405,7 +405,7 @@ for (const collection of ['data.achievements.map', 'data.skills.map', 'data.rese
 if (!profileSource.includes('href={`${base}/projects`}')) failures.push('ProfilePage must link to the full project archive');
 const baseLayoutSource = read('src/layouts/BaseLayout.astro');
 if (
-  !/faviconPath="\/silicon-ashes\/logo\.jpg"/.test(baseLayoutSource) ||
+  !/faviconPath="\/assets\/brand\/favicon\.svg"/.test(baseLayoutSource) ||
   !/ogImagePath="\/silicon-ashes\/logo\.jpg"/.test(baseLayoutSource)
 ) {
   failures.push('BaseLayout must use the shared brand mark for favicon and social preview, not a portrait');

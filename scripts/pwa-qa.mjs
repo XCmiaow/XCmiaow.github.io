@@ -42,7 +42,7 @@ function runStaticChecks() {
   }
   if (manifest.start_url !== '/') fail(`manifest start_url must be "/": ${manifest.start_url}`);
   if (manifest.scope !== '/') fail(`manifest scope must be "/": ${manifest.scope}`);
-  if (!manifest.name.includes('硅基余烬') || !manifest.name.includes('silicon-embers')) {
+  if (!manifest.name.includes('浔川') || !manifest.name.includes('FLUXIAN')) {
     fail(`manifest name must reflect the primary brand: ${manifest.name}`);
   }
   if (!['standalone', 'fullscreen', 'minimal-ui'].includes(manifest.display)) {
@@ -59,9 +59,26 @@ function runStaticChecks() {
     if (!icon.sizes || !icon.type) fail(`manifest icon is missing sizes/type: ${JSON.stringify(icon)}`);
     const iconPath = path.join(root, 'public', icon.src || '');
     if (!fs.existsSync(iconPath)) fail(`manifest icon file does not exist: ${icon.src}`);
-    if (icon.src !== '/silicon-ashes/logo.jpg') fail(`manifest icon must use the brand logo: ${icon.src}`);
+    if (!icon.src.startsWith('/assets/brand/') || icon.type !== 'image/png') {
+      fail(`manifest icon must use the new PNG brand assets: ${icon.src}`);
+    }
+    if (fs.existsSync(iconPath)) {
+      const bytes = fs.readFileSync(iconPath);
+      if (bytes.length < 24 || bytes.toString('hex', 0, 8) !== '89504e470d0a1a0a') {
+        fail(`invalid PNG: ${icon.src}`);
+      } else if (
+        icon.sizes !== `${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`
+      ) {
+        fail(`manifest icon size mismatch: ${icon.src}`);
+      }
+    }
   }
 
+  for (const [size, purpose] of [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]) {
+    if (!manifest.icons.some((icon) => icon.sizes === size && icon.purpose === purpose)) {
+      fail(`manifest is missing ${size} ${purpose} icon`);
+    }
+  }
   const sw = readText('public/sw.js');
   if (!/const\s+CACHE\s*=\s*['"]resume-v\d+['"]/.test(sw)) fail('service worker cache name must be versioned');
   if (!/self\.addEventListener\(['"]install['"]/.test(sw)) fail('service worker must handle install');

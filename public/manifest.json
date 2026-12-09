@@ -1,7 +1,7 @@
 {
-  "name": "硅基余烬 · silicon-embers",
-  "short_name": "硅基余烬",
-  "description": "面向科研与教学实践的 AI 博客、中文课程和可复用资源。",
+  "name": "FLUXIAN · 浔川",
+  "short_name": "FLUXIAN",
+  "description": "科研、AI 工程、作品与学习资源。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,15 +10,21 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/silicon-ashes/logo.jpg",
-      "sizes": "1254x1254",
-      "type": "image/jpeg",
+      "src": "/assets/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/silicon-ashes/logo.jpg",
-      "sizes": "1254x1254",
-      "type": "image/jpeg",
+      "src": "/assets/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/brand/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ],

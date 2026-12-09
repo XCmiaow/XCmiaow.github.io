@@ -1,4 +1,5 @@
 ---
+import FluxianMark from '../components/FluxianMark.astro';
 import ClientBehaviors from '../components/ClientBehaviors.astro';
 import SearchTrigger from '../components/SearchTrigger.astro';
 import DocumentLayout from './DocumentLayout.astro';
@@ -32,13 +33,14 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   canonicalPath={Astro.url.pathname}
   alternatePath={isZh ? enUrl : zhUrl}
   ogImagePath="/silicon-ashes/logo.jpg"
-  faviconPath="/silicon-ashes/logo.jpg"
+  faviconPath="/assets/brand/favicon.svg"
   bodyClass="resume-site"
 >
   <a href="#main" class="skip-link">{isZh ? '跳到主要内容' : 'Skip to content'}</a>
   <header class="site-header">
     <div class="container nav">
       <a class="brand" href={routePath('brand-home', lang)} aria-label={isZh ? '回到首页' : 'Home'}>
+        <span class="brand-mark"><FluxianMark size={30} /></span>
         <span class="brand-name">FLUXIAN</span>
       </a>
       <nav class="nav-links" id="navLinks" aria-label={isZh ? '个人站导航' : 'Profile navigation'}>
@@ -150,19 +152,11 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   }
   .brand-mark {
     display: grid;
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
     place-items: center;
-    border: 1px solid rgba(201, 162, 39, 0.42);
-    border-radius: var(--radius-control);
-    background: var(--accent-soft);
     color: var(--primary);
-    font-size: 15px;
-  }
-  [data-theme='dark'] .brand-mark {
-    border-color: rgba(232, 174, 98, 0.56);
-    background: var(--accent-soft);
-    color: #f4d49b;
   }
   .nav-links {
     display: flex;
@@ -346,8 +340,8 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
       gap: 8px;
     }
     .brand-mark {
-      width: 36px;
-      height: 36px;
+      width: 30px;
+      height: 30px;
     }
     .nav-actions {
       gap: 6px;

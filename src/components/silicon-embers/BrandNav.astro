@@ -1,4 +1,5 @@
 ---
+import FluxianMark from '../FluxianMark.astro';
 import SearchTrigger from '../SearchTrigger.astro';
 import type { SiliconEmbersNavCopy } from '../../data/siliconEmbersHome';
 
@@ -22,13 +23,7 @@ const isActive = (href: string) => {
 <header class="sa-nav" data-home={isHome} aria-label={copy.htmlLabel}>
   <a class="sa-brand" href={copy.homeHref} aria-label={copy.brand} aria-current={isHome ? 'page' : undefined}>
     <span class="brand-mark">
-      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-        <path
-          d="M7 4C7 12 15 12 12 20S7 25 7 28M16 4C16 12 24 12 21 20S16 25 16 28M25 4C25 12 33 12 30 20S25 25 25 28"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"></path>
-      </svg>
+      <FluxianMark size={30} />
     </span>
     <span class="brand-name">{copy.brand}</span>
   </a>
@@ -93,17 +88,7 @@ const isActive = (href: string) => {
     height: 38px;
     place-items: center;
     overflow: hidden;
-    color: var(--ember-strong);
-  }
-
-  .brand-mark img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    opacity: 0.9;
-    filter: saturate(0.78) contrast(1.06);
-    transform: scale(1.08);
+    color: var(--paper);
   }
 
   .brand-name {
