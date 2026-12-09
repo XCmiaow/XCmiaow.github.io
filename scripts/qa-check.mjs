@@ -242,7 +242,7 @@ async function checkEditorialControls(page) {
         const backgrounds = await page.locator('.hero-actions .btn').evaluateAll((items) =>
           items.map((item) => getComputedStyle(item).backgroundColor),
         );
-        if (new Set(backgrounds).size !== 1) fail(`${prefix}/profile: inconsistent resume action surfaces`);
+        if (backgrounds.length > 0 && new Set(backgrounds).size !== 1) fail(`${prefix}/profile: inconsistent resume action surfaces`);
       }
     }
   }
@@ -307,15 +307,14 @@ async function checkInteractions(page) {
   }
 
   await page.goto(`${previewBase}/`, { waitUntil: 'load' });
-  if ((await page.locator('.ember-hero .black-hole-scene').count()) !== 1)
-    fail('Brand home lost its black-hole visual');
-  if ((await page.locator('canvas[data-ember-canvas]').count()) !== 1) fail('Brand home lost its ember canvas');
-  const homeChildren = page.locator('#main > *');
-  if (
-    (await homeChildren.count()) !== 1 ||
-    !(await homeChildren.first().evaluate((element) => element.matches('.ember-hero')))
-  ) {
-    fail('Brand home must contain only the gravity hero before the contact footer');
+  if ((await page.locator('.editorial-right .gravity-window .black-hole-scene').count()) !== 1) {
+    fail('Editorial home lost its right-column gravity background');
+  }
+  if ((await page.locator('.editorial-content .project-entry').count()) !== 6) {
+    fail('Editorial home is missing selected projects');
+  }
+  if ((await page.locator('.editorial-nav a').count()) !== 4) {
+    fail('Editorial home section navigation is incomplete');
   }
   if ((await page.locator('.sa-footer.contact').count()) !== 1) {
     fail('Brand home lost its contact footer stage');
