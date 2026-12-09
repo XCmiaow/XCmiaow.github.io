@@ -7,7 +7,7 @@ let commitHash = 'unknown';
 let commitTime = now.toISOString();
 
 try {
-  commitHash = execSync('git rev-parse --short HEAD', { cwd: root, encoding: 'utf-8' }).trim();
+  commitHash = execSync('git rev-parse HEAD', { cwd: root, encoding: 'utf-8' }).trim();
   commitTime = execSync('git log -1 --format=%cI', { cwd: root, encoding: 'utf-8' }).trim();
 } catch {
   // fallback: not a git repo or git unavailable

@@ -33,7 +33,7 @@ function initializePalette(panel: HTMLDialogElement) {
       href: '',
       kind: zh ? '操作' : 'Command',
       description: 'theme dark light',
-      action: () => document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click(),
+      action: () => document.querySelector<HTMLButtonElement>('[data-theme-toggle], #themeToggle')?.click(),
     },
   ];
   let entries: SearchItem[] = [];
@@ -136,6 +136,11 @@ function initializePalette(panel: HTMLDialogElement) {
     }
   });
   panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && panel.open) {
+      event.preventDefault();
+      panel.close();
+      return;
+    }
     const nodes = Array.from(results.querySelectorAll<HTMLElement>('.command-item'));
     if (!nodes.length) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
