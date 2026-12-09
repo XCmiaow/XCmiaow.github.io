@@ -3,18 +3,46 @@
     "id": "brand-home",
     "domain": "brand",
     "kind": "static",
-    "zh": { "path": "/", "h1": "硅基余烬" },
-    "en": { "path": "/en/", "h1": "silicon-embers" },
+    "zh": {
+      "path": "/",
+      "h1": "FLUXIAN"
+    },
+    "en": {
+      "path": "/en/",
+      "h1": "FLUXIAN"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
   },
   {
+    "id": "observatory",
+    "domain": "brand",
+    "kind": "static",
+    "zh": {
+      "path": "/observatory/",
+      "h1": "硅基余烬"
+    },
+    "en": {
+      "path": "/en/observatory/",
+      "h1": "silicon-embers"
+    },
+    "canonical": true,
+    "sitemap": false,
+    "pwa": false
+  },
+  {
     "id": "profile",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/profile", "h1": "方绪杰" },
-    "en": { "path": "/en/profile", "h1": "Xujie Fang" },
+    "zh": {
+      "path": "/profile",
+      "h1": "方绪杰"
+    },
+    "en": {
+      "path": "/en/profile",
+      "h1": "Xujie Fang"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -23,8 +51,14 @@
     "id": "projects",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/projects", "h1": "科研与工程作品集" },
-    "en": { "path": "/en/projects", "h1": "Research & Engineering Portfolio" },
+    "zh": {
+      "path": "/projects",
+      "h1": "科研与工程作品集"
+    },
+    "en": {
+      "path": "/en/projects",
+      "h1": "Research & Engineering Portfolio"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": false
@@ -33,8 +67,14 @@
     "id": "bioisosteres",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/research/bioisosteres", "h1": "苯环替代骨架计算研究" },
-    "en": { "path": "/en/research/bioisosteres", "h1": "Benzene-replacement scaffold research" },
+    "zh": {
+      "path": "/research/bioisosteres",
+      "h1": "苯环替代骨架计算研究"
+    },
+    "en": {
+      "path": "/en/research/bioisosteres",
+      "h1": "Benzene-replacement scaffold research"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": false
@@ -43,8 +83,14 @@
     "id": "cellulose-cof",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/research/cellulose-cof", "h1": "纤维素与 COF 计算研究" },
-    "en": { "path": "/en/research/cellulose-cof", "h1": "Cellulose and COF computational research" },
+    "zh": {
+      "path": "/research/cellulose-cof",
+      "h1": "纤维素与 COF 计算研究"
+    },
+    "en": {
+      "path": "/en/research/cellulose-cof",
+      "h1": "Cellulose and COF computational research"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": false
@@ -53,8 +99,14 @@
     "id": "engiflow",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/engiflow", "h1": "EngiFlow" },
-    "en": { "path": "/en/engiflow", "h1": "EngiFlow" },
+    "zh": {
+      "path": "/engiflow",
+      "h1": "EngiFlow"
+    },
+    "en": {
+      "path": "/en/engiflow",
+      "h1": "EngiFlow"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": false
@@ -63,8 +115,14 @@
     "id": "wood-architecture",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/engineering/wood-architecture", "h1": "木结构建筑设计" },
-    "en": { "path": "/en/engineering/wood-architecture", "h1": "Timber architecture design" },
+    "zh": {
+      "path": "/engineering/wood-architecture",
+      "h1": "木结构建筑设计"
+    },
+    "en": {
+      "path": "/en/engineering/wood-architecture",
+      "h1": "Timber architecture design"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": false
@@ -73,38 +131,62 @@
     "id": "momo",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/engineering/momo", "h1": "MOMO 日式餐饮空间" },
-    "en": { "path": "/en/engineering/momo", "h1": "MOMO Japanese dining space" },
+    "zh": {
+      "path": "/engineering/momo",
+      "h1": "MOMO 日式餐饮空间"
+    },
+    "en": {
+      "path": "/en/engineering/momo",
+      "h1": "MOMO Japanese dining space"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": false
   },
   {
     "id": "computing-lab",
-    "domain": "resume",
+    "domain": "compatibility",
     "kind": "static",
-    "zh": { "path": "/computing-lab", "h1": "个人计算化学实验室" },
-    "en": { "path": "/en/computing-lab", "h1": "Computational Chemistry Lab" },
-    "canonical": true,
-    "sitemap": true,
+    "zh": {
+      "path": "/computing-lab",
+      "h1": "个人计算化学实验室"
+    },
+    "en": {
+      "path": "/en/computing-lab",
+      "h1": "Computational Chemistry Lab"
+    },
+    "canonical": false,
+    "sitemap": false,
     "pwa": false
   },
   {
     "id": "cv",
-    "domain": "resume",
+    "domain": "compatibility",
     "kind": "static",
-    "zh": { "path": "/cv", "h1": "科研简历" },
-    "en": { "path": "/en/cv", "h1": "Curriculum Vitae" },
-    "canonical": true,
-    "sitemap": true,
+    "zh": {
+      "path": "/cv",
+      "h1": "科研简历"
+    },
+    "en": {
+      "path": "/en/cv",
+      "h1": "Curriculum Vitae"
+    },
+    "canonical": false,
+    "sitemap": false,
     "pwa": false
   },
   {
     "id": "materials",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/materials", "h1": "材料下载中心" },
-    "en": { "path": "/en/materials", "h1": "Materials Hub" },
+    "zh": {
+      "path": "/materials",
+      "h1": "材料下载中心"
+    },
+    "en": {
+      "path": "/en/materials",
+      "h1": "Materials Hub"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -113,8 +195,14 @@
     "id": "evidence",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/evidence", "h1": "证明材料墙" },
-    "en": { "path": "/en/evidence", "h1": "Certificate Gallery" },
+    "zh": {
+      "path": "/evidence",
+      "h1": "证明材料墙"
+    },
+    "en": {
+      "path": "/en/evidence",
+      "h1": "Certificate Gallery"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -123,8 +211,14 @@
     "id": "modeling",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/modeling", "h1": "数学建模竞赛实践" },
-    "en": { "path": "/en/modeling", "h1": "Mathematical Modeling in Practice" },
+    "zh": {
+      "path": "/modeling",
+      "h1": "数学建模竞赛实践"
+    },
+    "en": {
+      "path": "/en/modeling",
+      "h1": "Mathematical Modeling in Practice"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -133,8 +227,14 @@
     "id": "ai-km",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/ai-km", "h1": "AI 辅助科研学习与知识管理" },
-    "en": { "path": "/en/ai-km", "h1": "AI-Assisted Learning & Knowledge Management" },
+    "zh": {
+      "path": "/ai-km",
+      "h1": "AI 辅助科研学习与知识管理"
+    },
+    "en": {
+      "path": "/en/ai-km",
+      "h1": "AI-Assisted Learning & Knowledge Management"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -143,8 +243,14 @@
     "id": "chemexam",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/chemexam", "h1": "化工原理智能组卷系统" },
-    "en": { "path": "/en/chemexam", "h1": "Chemical Engineering Exam Builder" },
+    "zh": {
+      "path": "/chemexam",
+      "h1": "化工原理智能组卷系统"
+    },
+    "en": {
+      "path": "/en/chemexam",
+      "h1": "Chemical Engineering Exam Builder"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -153,8 +259,14 @@
     "id": "chem-ai-lab",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/chem-ai-lab", "h1": "ChemAI Lab" },
-    "en": { "path": "/en/chem-ai-lab", "h1": "ChemAI Lab" },
+    "zh": {
+      "path": "/chem-ai-lab",
+      "h1": "ChemAI Lab"
+    },
+    "en": {
+      "path": "/en/chem-ai-lab",
+      "h1": "ChemAI Lab"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -163,8 +275,14 @@
     "id": "resume-onepage",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/resume-onepage", "h1": "方绪杰" },
-    "en": { "path": "/en/resume-onepage", "h1": "Xujie Fang" },
+    "zh": {
+      "path": "/resume-onepage",
+      "h1": "方绪杰"
+    },
+    "en": {
+      "path": "/en/resume-onepage",
+      "h1": "Xujie Fang"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -173,8 +291,14 @@
     "id": "resume-academic",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/resume-academic", "h1": "方绪杰" },
-    "en": { "path": "/en/resume-academic", "h1": "Xujie Fang" },
+    "zh": {
+      "path": "/resume-academic",
+      "h1": "方绪杰"
+    },
+    "en": {
+      "path": "/en/resume-academic",
+      "h1": "Xujie Fang"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -183,8 +307,14 @@
     "id": "resume-career",
     "domain": "resume",
     "kind": "static",
-    "zh": { "path": "/resume-career", "h1": "方绪杰" },
-    "en": { "path": "/en/resume-career", "h1": "Xujie Fang" },
+    "zh": {
+      "path": "/resume-career",
+      "h1": "方绪杰"
+    },
+    "en": {
+      "path": "/en/resume-career",
+      "h1": "Xujie Fang"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -193,8 +323,14 @@
     "id": "writing",
     "domain": "brand",
     "kind": "static",
-    "zh": { "path": "/silicon-ashes/writing/", "h1": "博客" },
-    "en": { "path": "/en/silicon-ashes/writing/", "h1": "Blog" },
+    "zh": {
+      "path": "/silicon-ashes/writing/",
+      "h1": "博客"
+    },
+    "en": {
+      "path": "/en/silicon-ashes/writing/",
+      "h1": "Blog"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -203,8 +339,14 @@
     "id": "course-home",
     "domain": "course",
     "kind": "static",
-    "zh": { "path": "/silicon-ashes/courses/", "h1": "AI 科研效率课程包" },
-    "en": { "path": "/en/silicon-ashes/courses/", "h1": "AI research efficiency course pack" },
+    "zh": {
+      "path": "/silicon-ashes/courses/",
+      "h1": "AI 科研效率课程包"
+    },
+    "en": {
+      "path": "/en/silicon-ashes/courses/",
+      "h1": "AI research efficiency course pack"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -213,8 +355,14 @@
     "id": "resources",
     "domain": "brand",
     "kind": "static",
-    "zh": { "path": "/silicon-ashes/resources/", "h1": "资源" },
-    "en": { "path": "/en/silicon-ashes/resources/", "h1": "Resources" },
+    "zh": {
+      "path": "/silicon-ashes/resources/",
+      "h1": "资源"
+    },
+    "en": {
+      "path": "/en/silicon-ashes/resources/",
+      "h1": "Resources"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -223,8 +371,14 @@
     "id": "feed",
     "domain": "brand",
     "kind": "static",
-    "zh": { "path": "/silicon-ashes/feed/", "h1": "硅基余烬" },
-    "en": { "path": "/en/silicon-ashes/feed/", "h1": "silicon-embers" },
+    "zh": {
+      "path": "/silicon-ashes/feed/",
+      "h1": "硅基余烬"
+    },
+    "en": {
+      "path": "/en/silicon-ashes/feed/",
+      "h1": "silicon-embers"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -233,8 +387,14 @@
     "id": "about",
     "domain": "brand",
     "kind": "static",
-    "zh": { "path": "/silicon-ashes/about/", "h1": "关于硅基余烬" },
-    "en": { "path": "/en/silicon-ashes/about/", "h1": "About silicon-embers" },
+    "zh": {
+      "path": "/silicon-ashes/about/",
+      "h1": "关于硅基余烬"
+    },
+    "en": {
+      "path": "/en/silicon-ashes/about/",
+      "h1": "About silicon-embers"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -244,8 +404,14 @@
     "domain": "brand",
     "kind": "pattern",
     "source": "blog",
-    "zh": { "path": "/silicon-ashes/writing/:slug/", "h1": "文章标题" },
-    "en": { "path": "/en/silicon-ashes/writing/:slug/", "h1": "Article title" },
+    "zh": {
+      "path": "/silicon-ashes/writing/:slug/",
+      "h1": "文章标题"
+    },
+    "en": {
+      "path": "/en/silicon-ashes/writing/:slug/",
+      "h1": "Article title"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": false
@@ -255,8 +421,14 @@
     "domain": "brand",
     "kind": "pattern",
     "source": "resources",
-    "zh": { "path": "/silicon-ashes/resources/:slug/", "h1": "资源标题" },
-    "en": { "path": "/en/silicon-ashes/resources/:slug/", "h1": "Resource title" },
+    "zh": {
+      "path": "/silicon-ashes/resources/:slug/",
+      "h1": "资源标题"
+    },
+    "en": {
+      "path": "/en/silicon-ashes/resources/:slug/",
+      "h1": "Resource title"
+    },
     "canonical": true,
     "sitemap": true,
     "pwa": false
@@ -265,8 +437,14 @@
     "id": "compat-brand-home",
     "domain": "compatibility",
     "kind": "static",
-    "zh": { "path": "/silicon-ashes/", "h1": "硅基余烬" },
-    "en": { "path": "/en/silicon-ashes/", "h1": "silicon-embers" },
+    "zh": {
+      "path": "/silicon-ashes/",
+      "h1": "硅基余烬"
+    },
+    "en": {
+      "path": "/en/silicon-ashes/",
+      "h1": "silicon-embers"
+    },
     "canonical": false,
     "sitemap": false,
     "pwa": false
@@ -275,8 +453,14 @@
     "id": "compat-blog",
     "domain": "compatibility",
     "kind": "static",
-    "zh": { "path": "/blog/", "h1": "博客" },
-    "en": { "path": "/en/blog/", "h1": "Blog" },
+    "zh": {
+      "path": "/blog/",
+      "h1": "博客"
+    },
+    "en": {
+      "path": "/en/blog/",
+      "h1": "Blog"
+    },
     "canonical": false,
     "sitemap": false,
     "pwa": false
@@ -286,8 +470,14 @@
     "domain": "compatibility",
     "kind": "pattern",
     "source": "blog",
-    "zh": { "path": "/blog/:slug/", "h1": "文章标题" },
-    "en": { "path": "/en/blog/:slug/", "h1": "Article title" },
+    "zh": {
+      "path": "/blog/:slug/",
+      "h1": "文章标题"
+    },
+    "en": {
+      "path": "/en/blog/:slug/",
+      "h1": "Article title"
+    },
     "canonical": false,
     "sitemap": false,
     "pwa": false
