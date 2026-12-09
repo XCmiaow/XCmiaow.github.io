@@ -164,6 +164,70 @@ async function checkXml(page) {
   }
 }
 
+async function checkStudyManager(browser) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  const errors = [];
+  let published = false;
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('https://api.github.com/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname;
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, PATCH, OPTIONS' };
+    if (request.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers });
+      return;
+    }
+    let body;
+    if (request.method() === 'GET' && path.endsWith('/git/ref/heads/main')) body = { object: { sha: 'mock-head' } };
+    else if (request.method() === 'GET' && path.endsWith('/git/commits/mock-head')) body = { tree: { sha: 'mock-tree' } };
+    else if (request.method() === 'GET' && path.endsWith('/git/trees/mock-tree')) body = { truncated: false, tree: [] };
+    else {
+      published = true;
+      await route.fulfill({ status: 403, headers, body: '{}' });
+      return;
+    }
+    await route.fulfill({ status: 200, headers, json: body });
+  });
+  try {
+    await page.goto(previewBase + '/admin/resources/', { waitUntil: 'load' });
+    await page.locator('#token').fill('mock-test-token');
+    await page.locator('#connect-button').click();
+    await page.locator('#workspace').waitFor({ state: 'visible' });
+    if (await page.locator('#token').inputValue()) fail('Study manager retained token in input');
+    await page.locator('#new-course').click();
+    await page.locator('#edit-value').fill('临时测试科目');
+    await page.locator('#edit-form button[type="submit"], #edit-form button.primary').last().click();
+    await page.locator('#files').setInputFiles({ name: '测试.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF') });
+    await page.locator('#file-list .file-row').waitFor();
+    await page.evaluate(() => {
+      const data = new DataTransfer();
+      data.items.add(new File(['%PDF-1.4\n%%EOF'], '粘贴测试.pdf', { type: 'application/pdf' }));
+      document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await page.locator('#file-list .file-row').nth(1).waitFor();
+    await page.locator('#undo').click();
+    if ((await page.locator('#file-list .file-row').count()) !== 1) fail('Study manager undo failed');
+    await page.locator('#redo').click();
+    if ((await page.locator('#file-list .file-row').count()) !== 2) fail('Study manager redo failed');
+    await page.locator('#all').check();
+    await page.locator('#delete-selected').click();
+    if (await page.locator('#file-list .file-row').count()) fail('Study manager batch deletion failed');
+    await page.locator('#undo').click();
+    await page.locator('#publish').click();
+    if (!(await page.locator('#confirm-publish').isDisabled())) fail('Study manager publishes without approval');
+    await page.locator('#cancel-review').click();
+    if (published) fail('Study manager wrote remotely before confirmation');
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) fail('Study manager overflow at ' + width);
+    }
+    if (errors.length) fail('Study manager browser errors: ' + errors.join('; '));
+  } finally {
+    await page.close({ runBeforeUnload: false });
+  }
+}
+
 async function checkStudyLibrary(page) {
   for (const prefix of ['', '/en']) {
     await page.goto(previewBase + prefix + '/', { waitUntil: 'load' });
@@ -523,6 +587,7 @@ await withPreview(async () => {
     await checkXml(page);
     await checkCourse(page);
     await checkStudyLibrary(page);
+    await checkStudyManager(browser);
     await checkMobileContactRow(page);
     await checkInteractions(page);
     await checkEditorialHome(page);
