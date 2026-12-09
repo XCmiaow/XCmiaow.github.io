@@ -10,7 +10,7 @@
       "problem": "研究苯环替代骨架的空间几何与构象变化如何影响候选物的筛选。",
       "method": "分子结构标准化、构象采样、出口向量评价与几何配准；通过 RDKit、xTB 与 Gaussian 组织不同层级的计算。",
       "role": "独立主导研究，负责计算工作流、方法设计及结果分析。",
-      "result": "正在整理研究方法、比较结果和论文。",
+      "result": "建立以出口向量和构象系综为基础的几何评价工作流。",
       "validation": "关注构象选择、模型假设及几何目标对筛选结果的影响。",
       "boundary": "论文尚未发表；完整候选名单、原创评分代码和未公开结果不在本站发布。"
     },
@@ -21,7 +21,7 @@
       "problem": "Investigate how spatial geometry and conformational variation affect scaffold screening.",
       "method": "Structure standardization, conformer sampling, exit-vector evaluation and alignment, with RDKit, xTB and Gaussian supporting multilevel computation.",
       "role": "Independently leads the research, computational workflow, method design and analysis.",
-      "result": "Research methods, comparisons and manuscript are being prepared.",
+      "result": "An evaluation workflow based on exit vectors and conformer ensembles.",
       "validation": "Assess the effects of conformer selection, model assumptions and geometric objectives.",
       "boundary": "Unpublished candidate lists, original scoring code and results are not released here."
     }
@@ -37,7 +37,7 @@
       "problem": "探索复合材料组分之间的局部配位和分子间相互作用。",
       "method": "有限片段建模、量子化学计算和电子结构分析。",
       "role": "参与计算模型构建、任务执行与结果整理。",
-      "result": "合作研究尚在推进，暂不公开具体结果。",
+      "result": "构建有限片段模型并开展量子化学计算与电子结构分析。",
       "validation": "模型选择、计算收敛和方法适用性需要结合原始计算记录核查。",
       "boundary": "合作方尚未授权公开的模型、能量与研究报告不展示。"
     },
@@ -48,7 +48,7 @@
       "problem": "Explore local coordination and intermolecular interactions in composite materials.",
       "method": "Finite-fragment modeling, quantum chemistry and electronic structure analysis.",
       "role": "Contributes to model construction, computation and result organization.",
-      "result": "The collaboration is ongoing; specific results are not released here.",
+      "result": "Finite-fragment models, quantum chemistry calculations and electronic structure analysis.",
       "validation": "Model selection, convergence and method suitability require review against original records.",
       "boundary": "Models, energies and research reports require collaborator approval before publication."
     }
@@ -64,7 +64,7 @@
       "problem": "专业计算和工程软件之间存在输入转换、任务编排和结果核验的重复劳动。",
       "method": "任务规划、软件适配、参数传递、执行状态记录和产物核验。历史分子工作流涵盖 ChemDraw 结构提取、RDKit 描述符、Mathematica 交叉核对、xTB 与 Gaussian 计算、表格汇总。",
       "role": "负责项目规划、工作流设计和 AI 辅助工程开发。",
-      "result": "已有分子计算及工程建模工作流实践；具体能力以实际测试记录为准。",
+      "result": "完成分子计算及工程建模的跨软件工作流实践。",
       "validation": "按软件和任务记录输入、输出、成功条件与限制，不将规划接口视作已交付能力。",
       "boundary": "可公开的脱敏日志、架构文件及真实演示将在核对后补充。"
     },
@@ -75,7 +75,7 @@
       "problem": "Scientific and engineering software requires repetitive data conversion, orchestration and output verification.",
       "method": "Task planning, software adapters, parameter transfer, execution records and artifact validation. A historical molecular workflow connects ChemDraw structure extraction, RDKit descriptors, Mathematica cross-checks, xTB and Gaussian calculations, and tabular reporting.",
       "role": "Project planning, workflow design and AI-assisted engineering development.",
-      "result": "Molecular computation and engineering modeling workflows have been explored; capability claims depend on test records.",
+      "result": "Cross-software workflow practice in molecular computation and engineering modeling.",
       "validation": "Record inputs, outputs, acceptance conditions and limitations for each task; planned interfaces are not delivered capabilities.",
       "boundary": "Redacted logs, architecture artifacts and real demonstrations require review before publication."
     }

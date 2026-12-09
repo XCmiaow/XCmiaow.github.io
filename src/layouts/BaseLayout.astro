@@ -39,6 +39,13 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   <header class="site-header">
     <div class="container nav">
       <a class="brand" href={routePath('brand-home', lang)} aria-label={isZh ? '回到首页' : 'Home'}>
+        <svg viewBox="0 0 36 32" width="26" height="26" aria-hidden="true">
+          <path
+            d="M7 4C7 12 15 12 12 20S7 25 7 28M16 4C16 12 24 12 21 20S16 25 16 28M25 4C25 12 33 12 30 20S25 25 25 28"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"></path>
+        </svg>
         <span class="brand-name">FLUXIAN</span>
       </a>
       <nav class="nav-links" id="navLinks" aria-label={isZh ? '个人站导航' : 'Profile navigation'}>
@@ -126,14 +133,12 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     position: sticky;
     top: 0;
     z-index: 20;
-    background: rgba(255, 255, 255, 0.84);
-    border-bottom: 1px solid rgba(226, 231, 238, 0.85);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
   }
   [data-theme='dark'] .site-header {
-    background: rgba(7, 6, 5, 0.82);
-    border-bottom-color: rgba(242, 223, 189, 0.14);
+    background: var(--bg);
+    border-bottom-color: var(--line);
   }
   .nav {
     display: flex;
@@ -206,8 +211,8 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     display: none;
   }
   .nav-actions .btn.active {
-    border-color: rgba(201, 162, 39, 0.5);
-    background: var(--accent-soft);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .icon-btn {
     display: inline-grid;
@@ -253,7 +258,8 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   }
   .lang-switch a.active {
     color: var(--primary);
-    background: var(--accent-soft);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .lang-switch .sep {
     color: var(--line);
@@ -376,7 +382,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     }
 
     .brand {
-      gap: 0;
+      gap: 4px;
     }
 
     .brand-name {

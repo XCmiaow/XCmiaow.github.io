@@ -175,8 +175,8 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       background: #e8e4d4;
     }
     .variant-switch a.active {
-      background: #26343d;
-      color: #fff;
+      background: #fff;
+      color: #26343d;
     }
     .ls-sep {
       color: #ddd;
@@ -250,9 +250,12 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       margin: 6pt 0 8pt;
     }
     .metric {
-      border-left: 1.5pt solid #8e4f35;
-      background: #f7f5ef;
+      border-left: 0;
+      background: transparent;
       padding: 5pt 6pt;
+    }
+    .metric + .metric {
+      border-left: 0.5pt solid #dedbd1;
     }
     .metric strong {
       display: block;

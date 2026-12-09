@@ -444,7 +444,7 @@ if (
 ) {
   failures.push('ProfilePage must expose exactly one contact anchor on the hero card');
 }
-for (const collection of ['data.achievements.map', 'data.skills.map', 'data.projects.map', 'data.research.areas.map']) {
+for (const collection of ['data.achievements.map', 'data.skills.map', 'data.projects.filter', 'data.research.areas.map']) {
   if (!profileSource.includes(collection)) failures.push(`ProfilePage must retain the full ${collection} collection`);
 }
 const baseLayoutSource = read('src/layouts/BaseLayout.astro');

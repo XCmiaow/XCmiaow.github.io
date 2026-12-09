@@ -1,0 +1,206 @@
+---
+import type projects from '../../data/portfolio.json';
+import type { SiteLang } from '../../lib/siteRoutes';
+
+interface Props {
+  project: (typeof projects)[number];
+  lang: SiteLang;
+  heading?: 'h3' | 'h4';
+  context?: 'home' | 'archive';
+}
+
+const { project, lang, heading: Heading = 'h3', context = 'archive' } = Astro.props;
+const isZh = lang === 'zh';
+const item = project[lang];
+const tags: Record<string, string[]> = {
+  bioisosteres: ['RDKit', 'xTB', 'Gaussian', isZh ? '构象分析' : 'Conformers'],
+  'cellulose-cof': [isZh ? '量子化学' : 'Quantum chemistry', isZh ? '电子结构' : 'Electronic structure'],
+  engiflow: ['Agent', 'ChemDraw', 'RDKit', 'Mathematica'],
+  chemexam: ['React', 'Electron', 'FastAPI', 'SQLite', 'LaTeX'],
+  'wood-architecture': [isZh ? '空间设计' : 'Spatial design', isZh ? '建模与制图' : 'Modeling and drawings'],
+  momo: ['Blender', isZh ? '三维建模' : '3D modeling', isZh ? '动画渲染' : 'Animation'],
+};
+---
+
+<a
+  class:list={['project-record', context === 'home' ? 'project-entry' : 'work-card']}
+  href={`${isZh ? '' : '/en'}${project.path}`}
+>
+  <div class="project-visual" aria-hidden="true">
+    <svg
+      viewBox="0 0 144 94"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <rect x="8" y="8" width="128" height="78" rx="2" opacity=".25" />
+      {
+        project.id === 'bioisosteres' ? (
+          <g>
+            <path d="M19 47 34 21 64 21 79 47 64 73 34 73Z M34 21 49 47 64 73 M19 47H79" />
+            <path d="M86 33 110 23 126 39 114 70 89 65Z M86 33 114 70 M110 23 89 65" opacity=".6" />
+            <path d="M79 47H86 M16 47H10 M126 39 136 34" class="accent-stroke" />
+          </g>
+        ) : project.id === 'cellulose-cof' ? (
+          <g>
+            {[0, 1, 2].map((i) => <path d={`M${17 + i * 34} 30l17 -10 17 10v20l-17 10 -17 -10Z`} />)}
+            <path d="M18 69 126 69 M18 76H126" opacity=".5" />
+            <path d="M34 60V69 M68 60V69 M102 60V69" stroke-dasharray="2 3" class="accent-stroke" />
+          </g>
+        ) : project.id === 'engiflow' ? (
+          <g>
+            <rect x="17" y="34" width="25" height="26" rx="3" />
+            <rect x="60" y="19" width="25" height="22" rx="3" />
+            <rect x="60" y="53" width="25" height="22" rx="3" />
+            <rect x="103" y="34" width="24" height="26" rx="3" />
+            <path d="M42 47H51V30H60 M51 47V64H60 M85 30H94V47H103 M85 64H94V47" class="accent-stroke" />
+          </g>
+        ) : project.id === 'chemexam' ? (
+          <g>
+            <rect x="16" y="18" width="53" height="58" rx="2" />
+            {[0, 1, 2, 3].map((i) => <path d={`M23 ${29 + i * 11}h5m5 0h27`} />)}
+            <path d="M72 47H89m-5 -5 5 5 -5 5" class="accent-stroke" />
+            <path d="M96 22H119L128 31V76H96Z M119 22V31H128 M102 40H122 M102 49H122 M102 58H117 M102 67H122" />
+          </g>
+        ) : project.id === 'wood-architecture' ? (
+          <g>
+            <path d="M18 69V38L72 14 126 38V69 M18 38H126 M35 69V38 M54 69V38 M90 69V38 M109 69V38 M18 69H126" />
+            <path d="M18 38 72 14 126 38 M54 38 72 14 90 38" class="accent-stroke" />
+            <path d="M12 78H132" opacity=".5" />
+          </g>
+        ) : (
+          <g>
+            <path
+              d="M14 74 72 41 130 74 M14 21 72 41 130 21 M14 21V74 M130 21V74 M72 41V12 M39 60V30 M105 60V30"
+              opacity=".7"
+            />
+            <path d="M39 60 72 70 105 60 72 50Z M39 60V68L72 79 105 68V60 M72 70V79" />
+            <path d="M42 15 72 28 102 15" class="accent-stroke" />
+          </g>
+        )
+      }
+    </svg>
+    <span>{isZh ? '概念示意' : 'Schematic'}</span>
+  </div>
+  <div class="project-copy">
+    <Heading class="work-title">
+      {item.title} <span class="project-arrow" aria-hidden="true">↗</span>
+    </Heading>
+    <p>{item.summary}</p>
+    <ul class="project-tags" aria-label={isZh ? '技术与方法' : 'Methods and tools'}>
+      {tags[project.id]?.map((tag) => <li>{tag}</li>)}
+    </ul>
+  </div>
+</a>
+
+<style>
+  .project-record {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    min-width: 0;
+    padding: 18px 8px;
+    border-bottom: 1px solid var(--line);
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 180ms ease;
+  }
+
+  .project-record:hover,
+  .project-record:focus-visible {
+    background: var(--surface);
+  }
+
+  .project-visual {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 0.65rem;
+    text-align: center;
+  }
+
+  .project-visual svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 144 / 94;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+
+  .accent-stroke {
+    stroke: var(--ember-strong, var(--accent));
+  }
+
+  .project-copy {
+    min-width: 0;
+  }
+
+  .project-record .work-title {
+    margin: 0;
+    color: var(--editorial-ink);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .project-record p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .project-arrow {
+    display: inline-block;
+    transition: transform 180ms ease;
+  }
+
+  .project-record:hover .project-arrow,
+  .project-record:focus-visible .project-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    margin: 9px 0 0;
+    padding: 0;
+    color: var(--ember-strong, var(--secondary));
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    list-style: none;
+  }
+
+  @media (max-width: 480px) {
+    .project-record {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      padding: 16px 0;
+    }
+
+    .project-visual {
+      width: min(116px, 100%);
+      justify-self: start;
+    }
+
+    .project-copy {
+      grid-row: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-record,
+    .project-arrow {
+      transition: none;
+    }
+  }
+</style>

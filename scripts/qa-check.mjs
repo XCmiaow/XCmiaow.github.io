@@ -319,6 +319,42 @@ async function checkPortfolio(page) {
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
+async function checkEditorialHome(page) {
+  for (const prefix of ['', '/en']) {
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
+      const ids = await page.locator('.editorial-content > section').evaluateAll((sections) =>
+        sections.map((section) => section.id),
+      );
+      if (ids.join(',') !== 'about,experience,projects,writing,learning') {
+        fail(`${prefix}: editorial sections are incomplete or incorrectly ordered`);
+      }
+      if ((await page.locator('.timeline-row').count()) < 1) fail(`${prefix}: timeline is missing`);
+      if ((await page.locator('.project-entry .project-visual svg').count()) !== 6) {
+        fail(`${prefix}: project illustrations are incomplete`);
+      }
+      if ((await page.locator('.project-entry .project-tags').count()) !== 6) {
+        fail(`${prefix}: project method tags are missing`);
+      }
+      if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) {
+        fail(`${prefix}: homepage overflows at ${width}px`);
+      }
+      await page.locator('.section-links a[href="#projects"]').click();
+      await page.waitForURL('**/#projects');
+      await page.waitForFunction(() => {
+        const section = document.getElementById('projects');
+        return section && section.getBoundingClientRect().top < innerHeight * 0.4;
+      });
+      if (width === 1440) {
+        const top = await page.locator('.editorial-identity').evaluate((node) => node.getBoundingClientRect().top);
+        if (top < 0 || top > 120) fail(`${prefix}: identity column does not stay visible while scrolling`);
+      }
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
 async function checkWebsiteQr(page) {
   for (const prefix of ['', '/en']) {
     await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
@@ -425,6 +461,7 @@ await withPreview(async () => {
     await checkMobileContactRow(page);
     await checkInteractions(page);
     await checkPortfolio(page);
+    await checkEditorialHome(page);
     await checkWebsiteQr(page);
     await checkResumeAlignment(page);
     await checkPrint(page);

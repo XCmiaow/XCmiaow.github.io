@@ -34,7 +34,7 @@ const isActive = (href: string) => {
   <nav aria-label={copy.navLabel}>
     {
       copy.nav.map((item) => (
-        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+        <a class="section-shortcut" href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
           {item.label}
         </a>
       ))
@@ -158,9 +158,8 @@ const isActive = (href: string) => {
     outline: none;
   }
 
-  nav a:hover,
-  nav a:focus-visible {
-    transform: translateY(-1px);
+  :global(.sa-shell[data-page='editorial']) .section-shortcut {
+    display: none;
   }
 
   nav a:hover::after,
@@ -211,6 +210,21 @@ const isActive = (href: string) => {
   }
 
   @media (max-width: 720px) {
+    :global(.sa-shell[data-page='editorial']) .sa-nav {
+      flex-wrap: nowrap;
+    }
+
+    :global(.sa-shell[data-page='editorial']) nav {
+      display: flex;
+      width: auto;
+      flex-wrap: nowrap;
+    }
+
+    :global(.sa-shell[data-page='editorial']) nav a,
+    :global(.sa-shell[data-page='editorial']) .theme-toggle {
+      min-width: 44px;
+    }
+
     .sa-nav {
       flex-wrap: wrap;
       gap: 0.35rem 1rem;

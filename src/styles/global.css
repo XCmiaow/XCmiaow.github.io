@@ -34,9 +34,9 @@
   --text-small: 0.875rem;
   --text-body: 1rem;
   --text-item: clamp(1rem, 1.35vw, 1.2rem);
-  --font-sans: 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Glow Sans SC', 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-display: var(--font-sans);
-  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --site-gutter: clamp(24px, 4vw, 56px);
   --frame-width: min(100% - var(--site-gutter) * 2, 1320px);
   --display-page-size: clamp(2.25rem, 4.2vw, 3.75rem);
@@ -949,4 +949,47 @@ body.resume-site {
   .resume-site :is(.case-sections, .workflow-sections, .material-groups, .evidence-groups) {
     padding-bottom: var(--space-7);
   }
+}
+
+/* Shared editorial rules for portfolio and resume surfaces. */
+:root {
+  --editorial-ink: var(--ink);
+  --editorial-section-size: 1.125rem;
+  --editorial-item-size: 1rem;
+  --editorial-leading: 1.65;
+}
+
+.resume-site {
+  background: var(--bg);
+}
+
+.resume-site :is(.btn, .btn.primary) {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] .resume-site :is(.btn, .btn.primary) {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.resume-site :is(.btn, .btn.primary):hover {
+  background: var(--surface-strong);
+  transform: none;
+}
+
+.resume-site :is(.card, .panel, .cert-card, .project-card) {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.resume-site .card::before {
+  display: none;
+}
+
+.resume-site :is(h2, h3) {
+  letter-spacing: 0;
 }

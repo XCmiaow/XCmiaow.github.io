@@ -60,7 +60,7 @@ const links = footerLinks ?? [
     <slot />
   </main>
   <SiliconEmbersFooter
-    note={copy.footer.note}
+    note={lang === 'zh' ? 'FLUXIAN · 浔川' : 'FLUXIAN'}
     title={copy.footer.contact}
     links={links}
     variant={isHome ? 'contact' : 'default'}
