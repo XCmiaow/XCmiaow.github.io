@@ -55,7 +55,7 @@ const t = isZh
       },
       gateway: {
         title: '课程资料与安排',
-        body: '中文完整正文、统一教学组件、官方来源与复核日期；线下授课优先，同时兼容自学与打印。',
+        body: '线下授课、自学与打印。',
         stats: [
           ['方法 / 产品', '约 60% / 40%'],
           ['WorkBuddy', '45 分钟'],
@@ -66,21 +66,11 @@ const t = isZh
             links: [
               ['课程总览', courseBase],
               ['课程安排', `${courseBase}schedule/`],
-              ['AI 能力地图', `${courseBase}01-ai-history/`],
-            ],
-          },
-          {
-            title: '再实操',
-            links: [
-              ['任务设计', `${courseBase}03-task-design/`],
-              ['工具系统', `${courseBase}04-tool-systems/`],
-              ['可控智能体', `${courseBase}05-controlled-agents/`],
             ],
           },
           {
             title: '交付与复用',
             links: [
-              ['工作流工坊', `${courseBase}06-research-workflow-studio/`],
               ['讲师指南', `${courseBase}instructor/`],
               ['参考资料', `${courseBase}reference/`],
               ['连续讲义', `${courseBase}handout/`],
@@ -99,7 +89,7 @@ const t = isZh
       },
       gateway: {
         title: 'Course materials and schedule',
-        body: 'The full course content is in Chinese. This English gateway provides the outline and links to the Chinese lessons.',
+        body: 'For classroom teaching, self-study, and printing.',
         stats: [
           ['Methods / products', 'about 60% / 40%'],
           ['WorkBuddy-specific', '45 minutes'],
@@ -114,17 +104,8 @@ const t = isZh
             ],
           },
           {
-            title: 'Practice',
-            links: [
-              ['Task design (Chinese)', `${courseBase}03-task-design/`],
-              ['Tool systems (Chinese)', `${courseBase}04-tool-systems/`],
-              ['Controlled agents (Chinese)', `${courseBase}05-controlled-agents/`],
-            ],
-          },
-          {
             title: 'Reuse',
             links: [
-              ['Workflow studio (Chinese)', `${courseBase}06-research-workflow-studio/`],
               ['Instructor guide (Chinese)', `${courseBase}instructor/`],
               ['Reference (Chinese)', `${courseBase}reference/`],
               ['Handout (Chinese)', `${courseBase}handout/`],
@@ -199,7 +180,6 @@ const t = isZh
       }
     </div>
   </section>
-
 </div>
 
 <style>
@@ -247,15 +227,6 @@ const t = isZh
     position: relative;
     z-index: 2;
     max-width: 880px;
-  }
-
-  .eyebrow,
-  .kicker {
-    margin: 0;
-    color: var(--ember-strong);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 800;
   }
 
   h1,
@@ -307,7 +278,7 @@ const t = isZh
     line-height: 1.2;
   }
 
-  .gateway-copy > p:not(.kicker) {
+  .gateway-copy > p {
     max-width: 560px;
     margin: 22px 0 0;
     color: var(--muted);
@@ -317,7 +288,7 @@ const t = isZh
 
   .gateway-stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1px;
     margin: 24px 0 0;
     border: 1px solid var(--line);
@@ -382,20 +353,11 @@ const t = isZh
     margin-bottom: 34px;
   }
 
-  .path-head h2,
-  .roadmap-head h2 {
+  .path-head h2 {
     max-width: 760px;
     margin-top: 14px;
     font-size: var(--section-title-size);
     line-height: 1.2;
-  }
-
-  .path-head p:not(.kicker) {
-    max-width: 680px;
-    margin: 18px 0 0;
-    color: var(--muted);
-    font-size: 17px;
-    line-height: 1.78;
   }
 
   .path-grid {
@@ -430,8 +392,7 @@ const t = isZh
     outline-offset: -3px;
   }
 
-  .path-step span,
-  .roadmap-item span {
+  .path-step span {
     color: var(--ember-strong);
     font-family: var(--font-mono);
     font-size: 28px;
@@ -439,8 +400,7 @@ const t = isZh
     line-height: 1;
   }
 
-  .path-step strong,
-  .roadmap-item strong {
+  .path-step strong {
     display: block;
     color: var(--paper);
     font-family: var(--font-display);
@@ -449,61 +409,13 @@ const t = isZh
     line-height: 1.2;
   }
 
-  .path-step em,
-  .roadmap-item em {
+  .path-step em {
     display: block;
     margin-top: 12px;
     color: var(--muted);
     font-size: 14px;
     font-style: normal;
     line-height: 1.62;
-  }
-
-  .roadmap {
-    padding: var(--space-section) 0;
-  }
-
-  .roadmap-head {
-    margin-bottom: 24px;
-  }
-
-  .roadmap-head h2 {
-    color: var(--paper);
-    font-size: var(--section-title-size);
-  }
-
-  .roadmap-rail {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    background: var(--line);
-  }
-
-  .roadmap-item {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 14px;
-    align-items: center;
-    padding: 18px 16px;
-    background: var(--coal);
-  }
-
-  .roadmap-item span {
-    font-size: 16px;
-  }
-
-  .roadmap-item strong {
-    font-size: 17px;
-  }
-
-  .roadmap-item em {
-    margin: 0;
-    color: var(--ember-strong);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 800;
   }
 
   h3 {
@@ -526,8 +438,7 @@ const t = isZh
       align-items: start;
     }
 
-    .path-grid,
-    .roadmap-rail {
+    .path-grid {
       grid-template-columns: 1fr;
     }
   }
@@ -551,8 +462,7 @@ const t = isZh
       line-height: 1.2;
     }
 
-    .gateway-copy > p:not(.kicker),
-    .path-head p:not(.kicker) {
+    .gateway-copy > p {
       margin-top: 14px;
       font-size: 16px;
       line-height: 1.75;
@@ -606,14 +516,6 @@ const t = isZh
       margin-top: 0;
       font-size: 15px;
       line-height: 1.75;
-    }
-
-    .roadmap-item {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .roadmap-item em {
-      grid-column: 2;
     }
 
     h3 {
