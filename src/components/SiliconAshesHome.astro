@@ -229,11 +229,11 @@ const sections = [
     height: min(76vh, 580px);
     overflow: clip;
     pointer-events: none;
-    opacity: 0.08;
+    opacity: 0.10;
   }
 
   :global(html[data-theme='dark']) .gravity-window {
-    opacity: 0.16;
+    opacity: 0.22;
   }
 
   .gravity-window :global(.ember-stage) {
@@ -327,6 +327,12 @@ const sections = [
   .editorial-content .editorial-credit {
     margin: 0;
     font-size: var(--text-small);
+  }
+
+  @media (max-height: 650px) {
+    .editorial-identity {
+      position: static;
+    }
   }
 
   @media (max-width: 900px) {
