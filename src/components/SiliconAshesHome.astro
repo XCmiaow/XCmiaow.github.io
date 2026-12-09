@@ -48,10 +48,10 @@ const sections = [
     <p class="identity-name">{profile.person.name}</p>
     <p class="identity-focus">{isZh ? '计算化学 × AI 工程' : 'Computational chemistry × AI engineering'}</p>
     <p class="motto">We must know.<br />We shall know.</p>
+    <SidebarContact {lang} />
     <nav class="section-links" aria-label={isZh ? '首页目录' : 'Home sections'}>
       {sections.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
     </nav>
-    <SidebarContact {lang} />
   </aside>
   <div class="editorial-content">
     <section id="about">
@@ -204,7 +204,8 @@ const sections = [
   }
 
   .pen-name {
-    font-family: var(--font-display);
+    font-family: 'Fluxian Glow Light', var(--font-display);
+    font-weight: 300;
     margin: 8px 0 20px;
     font-size: 1.5rem;
     letter-spacing: 0.3em;
@@ -346,8 +347,8 @@ const sections = [
   @media (max-width: 900px) {
     .editorial-home {
       grid-template-columns: minmax(0, 1fr);
-      gap: 24px;
-      padding-block: 32px;
+      gap: 30px;
+      padding-block: 24px 32px;
     }
 
     .editorial-identity {
@@ -356,9 +357,29 @@ const sections = [
 
     .section-links {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin-top: 16px;
-      border-block: 1px solid var(--line);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      margin-top: 20px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .section-links a {
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+      padding: 4px 1px;
+      border-radius: 8px;
+      font-size: clamp(0.68rem, 2.8vw, 0.82rem);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .section-links a[aria-current='location'] {
+      background: var(--surface-strong);
+      box-shadow: inset 0 0 0 1px var(--line);
     }
 
     .section-links a::before {
@@ -366,7 +387,7 @@ const sections = [
     }
 
     .editorial-content {
-      gap: 48px;
+      gap: 36px;
     }
 
     .gravity-background {
@@ -379,6 +400,56 @@ const sections = [
   }
 
   @media (max-width: 480px) {
+    .editorial-home {
+      gap: 26px;
+      padding-top: 20px;
+    }
+
+    .editorial-identity h1 {
+      font-size: clamp(2.25rem, 10vw, 3rem);
+      letter-spacing: 0.085em;
+      margin: 0;
+    }
+
+    .pen-name {
+      font-size: 1.1rem;
+      margin: 3px 0 14px;
+    }
+
+    .identity-name {
+      font-size: 1.05rem;
+    }
+
+    .identity-focus {
+      margin: 2px 0 10px;
+      font-size: 0.88rem;
+    }
+
+    .motto {
+      margin: 0 0 10px;
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
+
+    .editorial-content h2 {
+      margin-bottom: 12px;
+      font-size: 1.15rem;
+    }
+
+    .editorial-content section {
+      scroll-margin-top: 18px;
+    }
+
+    .editorial-content section > p {
+      margin-block: 10px;
+      font-size: 0.94rem;
+      line-height: 1.8;
+    }
+
+    .editorial-entry {
+      padding: 14px 0;
+    }
+
     .timeline-entry {
       grid-template-columns: minmax(0, 1fr);
       gap: 4px;

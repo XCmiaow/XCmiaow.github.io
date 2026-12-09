@@ -133,12 +133,33 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
 
   @media (max-width: 480px) {
     .project-row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
+      grid-template-columns: minmax(0, 82px) minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px 0;
     }
 
     .project-visual {
-      max-width: 160px;
+      max-width: 100%;
+    }
+
+    .work-title {
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .project-copy p {
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+
+    .project-tags {
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .project-tags li {
+      padding: 2px 7px;
+      font-size: 0.68rem;
     }
   }
 

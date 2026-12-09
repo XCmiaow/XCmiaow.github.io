@@ -18,7 +18,7 @@ const isActive = (href: string) => {
 };
 ---
 
-<header class="sa-nav" aria-label={copy.htmlLabel}>
+<header class="sa-nav" data-home={isHome} aria-label={copy.htmlLabel}>
   <a class="sa-brand" href={copy.homeHref} aria-label={copy.brand} aria-current={isHome ? 'page' : undefined}>
     <span class="brand-mark">
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
@@ -34,7 +34,7 @@ const isActive = (href: string) => {
   <nav aria-label={copy.navLabel}>
     {
       copy.nav.map((item) => (
-        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+        <a class="primary-link" href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
           {item.label}
         </a>
       ))
@@ -239,6 +239,43 @@ const isActive = (href: string) => {
     nav a::after {
       right: 0.55rem;
       left: 0.55rem;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .sa-nav[data-home='true'] {
+      flex-wrap: nowrap;
+      min-height: 56px;
+      padding: 0;
+      gap: 8px;
+    }
+
+    .sa-nav[data-home='true'] nav {
+      display: flex;
+      width: auto;
+      flex-shrink: 0;
+    }
+
+    .sa-nav[data-home='true'] .primary-link {
+      display: none;
+    }
+
+    .sa-nav[data-home='true'] :is(.language-link, .theme-toggle) {
+      min-width: 44px;
+    }
+
+    .sa-nav[data-home='true'] .brand-mark {
+      width: 28px;
+      height: 28px;
+    }
+
+    .sa-nav[data-home='true'] .sa-brand {
+      gap: 6px;
+    }
+
+    .sa-nav[data-home='true'] .brand-name {
+      font-size: 0.84rem;
+      letter-spacing: 0.085em;
     }
   }
 

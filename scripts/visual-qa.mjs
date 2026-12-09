@@ -865,6 +865,33 @@ try {
       await page.screenshot({ path: path.join(screenshotDir, `fluxian-${route === '/' ? 'zh' : 'en'}-${width}.png`) });
     }
   }
+  for (const route of ['/', '/en/']) {
+    for (const width of [320, 390, 430, 768]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`${base}${route}`, { waitUntil: 'load' });
+      await waitForSettledPage(page);
+      const mobile = await page.evaluate(() => {
+        const contacts = [...document.querySelectorAll('.sidebar-contact .contact-button')];
+        const rects = contacts.map((el) => el.getBoundingClientRect());
+        const sectionLinks = [...document.querySelectorAll('.section-links a')];
+        return {
+          contactCount: contacts.length,
+          oneRow: new Set(rects.map((r) => Math.round(r.top))).size === 1,
+          touchTargets: rects.every((r) => r.width >= 44 && r.height >= 44),
+          tabs: sectionLinks.length,
+          noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
+        };
+      });
+      if (mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 5 || !mobile.noOverflow) {
+        fail(`${route} mobile app layout at ${width}px: ${JSON.stringify(mobile)}`);
+      }
+      await page.locator('.sidebar-contact a[href="#wecom"]').click();
+      await page.waitForSelector('#wecom[open]');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#wecom', { state: 'hidden' });
+      await page.screenshot({ path: path.join(screenshotDir, `mobile-app-${route === '/' ? 'zh' : 'en'}-${width}.png`) });
+    }
+  }
   await checkFooterVariants(page);
   await checkBrandLightThemeAndAlignment(page);
 

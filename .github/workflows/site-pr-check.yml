@@ -26,3 +26,8 @@ jobs:
           python scripts/prepare-brand-fonts.py
       - run: npx playwright install --with-deps chromium
       - run: npm run check
+      - name: Print exact formatting corrections on failure
+        if: failure()
+        run: |
+          npx prettier --write 'src/**/*.{astro,ts,js,css,json}' README.md package.json
+          git diff -- src README.md package.json

@@ -34,7 +34,8 @@
   --text-small: 0.875rem;
   --text-body: 1rem;
   --text-item: clamp(1rem, 1.35vw, 1.2rem);
-  --font-sans: 'Fluxian Glow', 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans:
+    'Fluxian Glow', 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-display: var(--font-sans);
   --font-mono: 'IBM Plex Mono', 'Fluxian Glow', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --site-gutter: clamp(24px, 4vw, 56px);

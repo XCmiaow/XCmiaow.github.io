@@ -37,6 +37,9 @@ with TemporaryDirectory() as folder:
         regular = next(n for n in archive.namelist() if n.lower().endswith("regular.otf"))
         source = tmp / "regular.otf"
         source.write_bytes(archive.read(regular))
+        light = next(n for n in archive.namelist() if n.lower().endswith("light.otf") and not n.lower().endswith(("extralight.otf", "ultralight.otf")))
+        light_source = tmp / "light.otf"
+        light_source.write_bytes(archive.read(light))
 
     # Retain site glyphs, ASCII and common punctuation; use the system fallback for other glyphs.
     chars = set(chr(i) for i in range(32, 127))
@@ -60,5 +63,17 @@ with TemporaryDirectory() as folder:
             record.string = names[record.nameID].encode(record.getEncoding(), errors="replace")
     font.flavor = "woff2"
     font.save(DEST / "fluxian-glow.woff2")
+    light_font = TTFont(light_source)
+    light_subset = subset.Subsetter(options=options)
+    light_subset.populate(text="浔川")
+    light_subset.subset(light_font)
+    light_names = {1: "Fluxian Glow Light", 2: "Light", 3: "FluxianGlow-Light",
+                   4: "Fluxian Glow Light", 6: "FluxianGlow-Light", 16: "Fluxian Glow Light",
+                   17: "Light", 21: "Fluxian Glow Light", 22: "Light"}
+    for record in light_font["name"].names:
+        if record.nameID in light_names:
+            record.string = light_names[record.nameID].encode(record.getEncoding(), errors="replace")
+    light_font.flavor = "woff2"
+    light_font.save(DEST / "fluxian-glow-light.woff2")
     download("https://raw.githubusercontent.com/welai/glow-sans/v0.93/OFL.txt", DEST / "Glow-Sans-OFL.txt")
     print("Prepared webfonts:", [(p.name, p.stat().st_size) for p in DEST.iterdir()])

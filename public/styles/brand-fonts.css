@@ -13,3 +13,12 @@
   font-weight: 400;
   font-display: swap;
 }
+
+@font-face {
+  font-family: 'Fluxian Glow Light';
+  src: url('/assets/fonts/fluxian-glow-light.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  unicode-range: U+6D54, U+5DDD;
+}
