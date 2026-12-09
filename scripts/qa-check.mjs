@@ -165,13 +165,11 @@ async function checkXml(page) {
 }
 
 async function checkCourse(page) {
-  await page.goto(`${previewBase}/silicon-ashes/courses/`, { waitUntil: 'load' });
-  const courseHref = await page.locator('.primary-course-link').first().getAttribute('href');
+  await page.goto(`${previewBase}/silicon-ashes/resources/`, { waitUntil: 'load' });
+  const courseHref = await page.locator('.resource-row[href="/silicon-ashes/courses/ai-research-efficiency/"]').first().getAttribute('href');
   if (normalizePathname(courseHref || '/') !== normalizePathname(courseRoutes[0])) {
     fail(`Course CTA points to ${courseHref}; expected ${courseRoutes[0]}`);
   }
-  const pathCount = await page.locator('.path-step').count();
-  if (pathCount !== 6) fail(`Course learning path exposes ${pathCount} units; expected 6`);
 
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of courseRoutes) {
@@ -265,10 +263,10 @@ async function checkInteractions(page) {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } });
   });
-  await page.goto(`${previewBase}/silicon-ashes/feed/`, { waitUntil: 'load' });
+  await page.goto(`${previewBase}/#wechat`, { waitUntil: 'load' });
   const copy = page.locator('[data-copy-control]').first();
   if ((await copy.count()) !== 1) {
-    fail('Feed page is missing the shared copy control');
+    fail('Home contact is missing the shared copy control');
   } else {
     const copiedLabel = await copy.getAttribute('data-copied-label');
     await copy.click();
@@ -299,7 +297,7 @@ async function checkEditorialHome(page) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
       const ids = await page.locator('.editorial-content > section').evaluateAll((sections) => sections.map((s) => s.id));
-      if (ids.join(',') !== 'about,experience,works,writing,learning') {
+      if (ids.join(',') !== 'about,experience,works,writing,learning,contact') {
         fail(`${prefix}: editorial section order changed: ${ids.join(',')}`);
       }
       if ((await page.locator('#experience .timeline-entry').count()) < 3) fail(`${prefix}: timeline incomplete`);

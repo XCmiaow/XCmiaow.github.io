@@ -144,38 +144,6 @@
     "pwa": false
   },
   {
-    "id": "computing-lab",
-    "domain": "compatibility",
-    "kind": "static",
-    "zh": {
-      "path": "/computing-lab",
-      "h1": "个人计算化学实验室"
-    },
-    "en": {
-      "path": "/en/computing-lab",
-      "h1": "Computational Chemistry Lab"
-    },
-    "canonical": false,
-    "sitemap": false,
-    "pwa": false
-  },
-  {
-    "id": "cv",
-    "domain": "compatibility",
-    "kind": "static",
-    "zh": {
-      "path": "/cv",
-      "h1": "科研简历"
-    },
-    "en": {
-      "path": "/en/cv",
-      "h1": "Curriculum Vitae"
-    },
-    "canonical": false,
-    "sitemap": false,
-    "pwa": false
-  },
-  {
     "id": "materials",
     "domain": "resume",
     "kind": "static",
@@ -336,22 +304,6 @@
     "pwa": true
   },
   {
-    "id": "course-home",
-    "domain": "course",
-    "kind": "static",
-    "zh": {
-      "path": "/silicon-ashes/courses/",
-      "h1": "AI 科研效率课程包"
-    },
-    "en": {
-      "path": "/en/silicon-ashes/courses/",
-      "h1": "AI research efficiency course pack"
-    },
-    "canonical": true,
-    "sitemap": true,
-    "pwa": true
-  },
-  {
     "id": "resources",
     "domain": "brand",
     "kind": "static",
@@ -362,38 +314,6 @@
     "en": {
       "path": "/en/silicon-ashes/resources/",
       "h1": "Resources"
-    },
-    "canonical": true,
-    "sitemap": true,
-    "pwa": true
-  },
-  {
-    "id": "feed",
-    "domain": "brand",
-    "kind": "static",
-    "zh": {
-      "path": "/silicon-ashes/feed/",
-      "h1": "硅基余烬"
-    },
-    "en": {
-      "path": "/en/silicon-ashes/feed/",
-      "h1": "silicon-embers"
-    },
-    "canonical": true,
-    "sitemap": true,
-    "pwa": true
-  },
-  {
-    "id": "about",
-    "domain": "brand",
-    "kind": "static",
-    "zh": {
-      "path": "/silicon-ashes/about/",
-      "h1": "关于硅基余烬"
-    },
-    "en": {
-      "path": "/en/silicon-ashes/about/",
-      "h1": "About silicon-embers"
     },
     "canonical": true,
     "sitemap": true,

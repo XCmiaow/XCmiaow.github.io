@@ -685,11 +685,8 @@ async function checkBrandLightThemeAndAlignment(page) {
     .getAttribute('href');
   const cases = [
     { route: '/', lead: null },
-    { route: '/silicon-ashes/about/', lead: '.about-hero > p:not(.kicker)' },
     { route: '/silicon-ashes/resources/', lead: '.group-copy > p' },
     { route: templateRoute, lead: '.purpose > p' },
-    { route: '/silicon-ashes/courses/', lead: '.hero-copy .lead' },
-    { route: '/silicon-ashes/feed/', lead: '.wechat-copy > p:not(.kicker)' },
   ];
 
   for (const { route, lead } of cases) {

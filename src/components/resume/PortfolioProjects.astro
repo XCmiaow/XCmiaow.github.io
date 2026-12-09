@@ -15,7 +15,7 @@ const groups = [
   { id: 'research', title: isZh ? '科学研究' : 'Scientific research' },
   { id: 'software', title: isZh ? '科研与教学软件' : 'Research infrastructure' },
   { id: 'engineering', title: isZh ? 'AI 工程实践' : 'AI engineering' },
-];
+].map((group) => ({ ...group, items: projects.filter((project) => project.group === group.id) }));
 ---
 
 <div class="portfolio-groups">
@@ -24,9 +24,7 @@ const groups = [
       <section class="portfolio-group" aria-label={group.title}>
         <GroupHeading class="group-name">{group.title}</GroupHeading>
         <div class="project-grid">
-          {projects
-            .filter((project) => project.group === group.id)
-            .map((project) => <ProjectEntry {project} {lang} {nested} />)}
+          {group.items.map((project) => <ProjectEntry {project} {lang} {nested} />)}
         </div>
       </section>
     ))

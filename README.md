@@ -2,7 +2,7 @@
 
 这是一个基于 Astro 6 的双语品牌站、公开简历与科研课程平台。
 
-- `/` 与 `/en/`：品牌首页，连接文章、资源、课程与关于页面。
+- `/` 与 `/en/`：品牌首页，集中展示个人介绍、经历、项目、文章、资源和联系方式。
 - `/profile/` 与 `/en/profile/`：独立的公开简历入口。
 - `/silicon-ashes/courses/ai-research-efficiency/`：12 小时中文完整课程。
 - 英文课程入口明确说明：完整教学内容为中文。
@@ -69,12 +69,10 @@ node scripts/course-route-qa.mjs
 
 | 领域     | 中文路径                                         | 英文路径                                            | 用途                         |
 | -------- | ------------------------------------------------ | --------------------------------------------------- | ---------------------------- |
-| 品牌首页 | `/`                                              | `/en/`                                              | 文章、资源、课程、关于分流   |
+| 品牌首页 | `/`                                              | `/en/`                                              | 个人介绍、经历、作品与资源   |
 | 文章     | `/silicon-ashes/writing/`                        | `/en/silicon-ashes/writing/`                        | 长期内容沉淀                 |
 | 资源     | `/silicon-ashes/resources/`                      | `/en/silicon-ashes/resources/`                      | 模板、清单、课程与工作流入口 |
-| 课程网关 | `/silicon-ashes/courses/`                        | `/en/silicon-ashes/courses/`                        | 课程结构与入口               |
 | 完整课程 | `/silicon-ashes/courses/ai-research-efficiency/` | `/en/silicon-ashes/courses/ai-research-efficiency/` | 中文正文 / 英文说明入口      |
-| 关于     | `/silicon-ashes/about/`                          | `/en/silicon-ashes/about/`                          | 品牌、背景与联系             |
 | 公开简历 | `/profile/`                                      | `/en/profile/`                                      | 教育、项目、荣誉与能力       |
 | 证据     | `/evidence/`                                     | `/en/evidence/`                                     | 公开证书与证明材料           |
 | 材料     | `/materials/`                                    | `/en/materials/`                                    | 场景化公开材料入口           |

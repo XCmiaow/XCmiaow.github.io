@@ -8,24 +8,15 @@ const allowedSaControl = new Set([
   'src/components/silicon-embers/CopyButton.astro',
 ]);
 const shellContentComponents = [
-  'src/components/AboutPage.astro',
-  'src/components/CoursesHub.astro',
   'src/components/ResourcesHub.astro',
   'src/components/ResourceTemplatePage.astro',
   'src/components/SiliconAshesHome.astro',
   'src/components/WritingHub.astro',
   'src/components/silicon-embers/SiliconEmbersArticlePage.astro',
-  'src/components/silicon-embers/SiliconEmbersFeedPage.astro',
 ];
 const staticBrandPages = [
   'src/pages/index.astro',
   'src/pages/en/index.astro',
-  'src/pages/silicon-ashes/about.astro',
-  'src/pages/en/silicon-ashes/about.astro',
-  'src/pages/silicon-ashes/courses.astro',
-  'src/pages/en/silicon-ashes/courses.astro',
-  'src/pages/silicon-ashes/feed.astro',
-  'src/pages/en/silicon-ashes/feed.astro',
   'src/pages/silicon-ashes/resources.astro',
   'src/pages/en/silicon-ashes/resources.astro',
   'src/pages/silicon-ashes/writing.astro',
@@ -236,13 +227,6 @@ for (const file of files) {
 }
 if (/variant:\s*'(?:quiet|secondary)'/.test(homeCopySource)) {
   failures.push('Brand data must use only default/primary/text control variants');
-}
-
-for (const relative of [
-  'src/components/CoursesHub.astro',
-  'src/components/silicon-embers/SiliconEmbersFeedPage.astro',
-]) {
-  if (read(relative).includes('订阅')) failures.push(`${relative}: brand chrome must not use the literal “订阅”`);
 }
 
 const resourceSource = read('src/data/siliconAshesResources.ts');

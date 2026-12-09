@@ -41,8 +41,8 @@ const wecomLabel = lang === 'zh' ? '企业微信' : 'WeCom';
 const resumeLabel = lang === 'zh' ? '个人信息' : 'Personal info';
 const feedLabel = lang === 'zh' ? '公众号' : 'WeChat';
 const resumeHref = routePath('profile', lang);
-const feedHref = routePath('feed', lang);
-const wecomHref = `${routePath('about', lang)}#wecom`;
+const feedHref = `${routePath('brand-home', lang)}#wechat`;
+const wecomHref = `${routePath('brand-home', lang)}#wecom`;
 const links = footerLinks ?? [
   { label: emailLabel, href: `mailto:${common.person.email}`, icon: 'mail' },
   { label: wecomLabel, href: wecomHref, icon: 'wecom' },
