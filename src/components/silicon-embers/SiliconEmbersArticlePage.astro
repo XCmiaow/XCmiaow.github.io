@@ -148,7 +148,7 @@ const formatDate = (date: Date) => {
     justify-content: center;
   }
 
-  .article-reading:has(.reading-guide[hidden]) {
+  .article-reading:has(:global(.reading-guide[hidden])) {
     grid-template-columns: minmax(0, var(--reading-width));
   }
 
