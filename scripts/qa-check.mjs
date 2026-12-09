@@ -292,6 +292,41 @@ async function checkInteractions(page) {
   await page.setViewportSize({ width: 1440, height: 1000 });
 }
 
+async function checkResumeAlignment(page) {
+  for (const prefix of ['', '/en']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${previewBase}${prefix}/profile`, { waitUntil: 'load' });
+    const columns = await page.locator('#honors .compact-award').evaluateAll((rows) =>
+      rows.map((row) => {
+        const children = [...row.children];
+        return children.map((child) => Math.round(child.getBoundingClientRect().left));
+      }),
+    );
+    if (columns.length === 0 || columns.some((row) => row.length !== 3)) {
+      fail(`${prefix}/profile: award rows must contain date, level and title`);
+    } else if (columns.some((row) => row.some((x, index) => Math.abs(x - columns[0][index]) > 1))) {
+      fail(`${prefix}/profile: award columns are not aligned`);
+    }
+
+    for (const width of [360, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`${previewBase}${prefix}/profile`, { waitUntil: 'load' });
+      const overflow = await page.locator('.profile-hero, .profile-sections, .compact-award').evaluateAll(
+        (nodes) => nodes.some((node) => node.scrollWidth > node.clientWidth + 2),
+      );
+      if (overflow) fail(`${prefix}/profile: resume content overflows at ${width}px`);
+    }
+
+    for (const route of ['resume-onepage', 'resume-academic', 'resume-career']) {
+      await page.goto(`${previewBase}${prefix}/${route}`, { waitUntil: 'load' });
+      if ((await page.locator('.metric-strip .metric').count()) !== 3) {
+        fail(`${prefix}/${route}: expected GPA, class rank and major rank only`);
+      }
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
 async function checkPrint(page) {
   for (const route of printRoutes) {
     await page.goto(`${previewBase}${route}`, { waitUntil: 'load' });
@@ -334,6 +369,7 @@ await withPreview(async () => {
     await checkCourse(page);
     await checkMobileContactRow(page);
     await checkInteractions(page);
+    await checkResumeAlignment(page);
     await checkPrint(page);
   } finally {
     await browser.close();
