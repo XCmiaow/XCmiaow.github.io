@@ -535,3 +535,14 @@ html[data-theme='dark'] body.silicon-embers-document {
     color: var(--ember-strong);
   }
 }
+
+/* The editorial home uses the existing palette and a single document scroll. */
+.sa-shell[data-page='editorial'] {
+  overflow-x: clip;
+  background: var(--coal);
+}
+
+.sa-shell[data-page='editorial']::before,
+.sa-shell[data-page='editorial']::after {
+  opacity: 0;
+}
