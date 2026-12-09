@@ -1,5 +1,5 @@
 import { readDraft, writeDraft, clearDraft } from './draft-store.js';
-const repo='XCmiaow/XCmiaow.github.io',root='public/study-materials/',manifest='src/data/study-order.json';
+const repo='XCmiaow/XCmiaow.github.io',root='public/study-materials/',manifest='study-order.json';
 const $=id=>document.getElementById(id),S={token:'',head:'',tree:'',files:[],folders:[],before:[],original:'',folder:'',undo:[],redo:[],selected:new Set(),busy:false,scope:'',pending:'',lastCommit:'',conflict:false,connected:false,storageReady:false};
 const ext=/\.(pdf|docx|pptx|xlsx|txt|md|zip|png|jpe?g)$/i,parent=p=>p.split('/').slice(0,-1).join('/'),name=p=>p.split('/').at(-1);
 const valid=n=>Boolean(typeof n==='string'&&n&&n.length<=120&&!/^\./.test(n)&&!/[\\/:*?"<>|\x00-\x1f]/.test(n)&&!/[. ]$/.test(n)),validPath=p=>typeof p==='string'&&p.split('/').every(valid);

@@ -208,7 +208,7 @@ async function checkStudyManager(browser) {
       head = publishedHead;
       currentTree = publishedTree;
       entries = pendingEntries.filter(x => x.sha !== null).map(x => {
-        if (x.path === 'src/data/study-order.json') {
+        if (x.path === 'study-order.json') {
           order = x.content;
           return { path: x.path, type: 'blob', sha: '9'.repeat(40) };
         }

@@ -59,7 +59,7 @@ try {
 } finally {
   rmSync(fixture, { recursive: true, force: true });
 }
-const order = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/study-order.json'), 'utf8'));
+const order = JSON.parse(readFileSync(resolve(process.cwd(), 'study-order.json'), 'utf8'));
 assert.ok(Array.isArray(order.folders) && Array.isArray(order.files));
 const materials = getStudyMaterials(root, order);
 writeFileSync(resolve(process.cwd(), 'src/data/study-index.json'), JSON.stringify(materials, null, 2) + '\n');

@@ -15,7 +15,7 @@ const paths = [
   subjects[0] + '/第二份.pdf',
   subjects[1] + '/复习（测试）.pdf',
 ];
-const orderPath = path.join(root, 'src/data/study-order.json');
+const orderPath = path.join(root, 'study-order.json');
 const indexPath = path.join(root, 'src/data/study-index.json');
 const metaPath = path.join(root, 'public/build-meta.json');
 const restore = [orderPath, indexPath, metaPath].map(p => [p, fs.existsSync(p) ? fs.readFileSync(p) : null]);
