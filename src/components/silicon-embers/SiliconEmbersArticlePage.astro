@@ -148,6 +148,10 @@ const formatDate = (date: Date) => {
     justify-content: center;
   }
 
+  .article-reading:has(.reading-guide[hidden]) {
+    grid-template-columns: minmax(0, var(--reading-width));
+  }
+
   .article-header {
     margin-bottom: var(--space-6);
     border-bottom: 1px solid var(--line);
@@ -167,7 +171,7 @@ const formatDate = (date: Date) => {
     color: var(--paper);
     font-family: var(--font-display);
     font-size: var(--display-page-size);
-    font-weight: 750;
+    font-weight: 650;
     line-height: var(--page-title-leading);
     text-wrap: balance;
   }
@@ -286,6 +290,8 @@ const formatDate = (date: Date) => {
   }
 
   .prose :global(table) {
+    display: block;
+    overflow-x: auto;
     width: 100%;
     margin: 26px 0;
     border-collapse: collapse;
