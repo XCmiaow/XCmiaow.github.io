@@ -20,28 +20,28 @@ const copy = isZh
   ? {
       title: '方绪杰 | 证明材料墙',
       h1: '证明材料墙',
-      lead: '竞赛、学业荣誉与实践证明。点击证书查看完整大图。',
+      lead: '竞赛、学业荣誉与活动证明。点击材料查看大图。',
       profile: '回到简历荣誉区',
       materials: '查看材料中心',
       proof: '证明类型',
       issuer: '颁发方',
-      lightbox: '证书大图',
+      lightbox: '证明材料大图',
       close: '关闭大图',
-      previous: '上一张证书',
-      next: '下一张证书',
+      previous: '上一份材料',
+      next: '下一份材料',
     }
   : {
       title: 'Xujie Fang | Evidence Gallery',
       h1: 'Evidence Gallery',
-      lead: 'Certificates for competitions, academic honors, and practical experience. Select a certificate to view it in full.',
+      lead: 'Evidence of competitions, academic honors, and activities. Select an item to enlarge it.',
       profile: 'Back to profile honors',
       materials: 'View materials hub',
       proof: 'Proof type',
       issuer: 'Issuer',
-      lightbox: 'Certificate preview',
+      lightbox: 'Evidence preview',
       close: 'Close preview',
-      previous: 'Previous certificate',
-      next: 'Next certificate',
+      previous: 'Previous item',
+      next: 'Next item',
     };
 ---
 
@@ -54,7 +54,7 @@ const copy = isZh
         <a class="btn primary" href={`${base}/profile/#honors`}>{copy.profile}</a>
         <a class="btn" href={`${base}/materials`}>{copy.materials}</a>
       </div>
-      <nav class="category-links" aria-label={isZh ? '证书分类' : 'Certificate categories'}>
+      <nav class="category-links" aria-label={isZh ? '证明材料分类' : 'Evidence categories'}>
         {
           groups.map((group) => (
             <a href={`#evidence-${group.category}`}>

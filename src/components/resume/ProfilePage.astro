@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PortfolioProjects from './PortfolioProjects.astro';
 import { getProfile } from '../../lib/resumeData';
+import { evidenceById } from '../../data/credibilityCatalog';
 import type { SiteLang } from '../../data/resumeCatalog';
 
 interface Props {
@@ -20,7 +21,7 @@ const copy = isZh
       honors: '获奖与荣誉',
       skills: '技能结构',
       projects: '核心作品',
-      experience: '学生工作与服务',
+      experience: '学生工作与活动',
       research: '研究兴趣',
       evidence: '查看证明材料',
       materials: '材料中心',
@@ -33,7 +34,7 @@ const copy = isZh
       honors: 'Awards & Honors',
       skills: 'Skills',
       projects: 'Selected works',
-      experience: 'Leadership & Service',
+      experience: 'Leadership & Activities',
       research: 'Research Interests',
       evidence: 'View evidence',
       materials: 'Materials hub',
@@ -171,7 +172,20 @@ const copy = isZh
           ))
         }
       </div>
-      <ul class="service-list">{data.service.map((item) => <li>{item.summary}</li>)}</ul>
+      <ul class="service-list">
+        {
+          data.service.map((item) => (
+            <li>
+              {item.summary}
+              {evidenceById.has(item.id) && (
+                <a href={`${base}/evidence/#${item.id}`} aria-label={`${copy.evidence} · ${item.summary}`}>
+                  {isZh ? '证明' : 'Evidence'}
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
     <section id="research">
@@ -429,6 +443,15 @@ const copy = isZh
   .service-list {
     margin: 16px 0 0;
     padding-left: 1.25rem;
+  }
+
+  .service-list a {
+    display: inline-block;
+    min-height: 28px;
+    margin-inline-start: 0.6em;
+    color: var(--secondary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .research-summary {

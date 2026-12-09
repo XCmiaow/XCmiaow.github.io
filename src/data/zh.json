@@ -211,6 +211,18 @@
     }
   ],
   "volunteer": [
+    {
+      "id": "nanjing-marathon-volunteer-badge-2026",
+      "summary": "2026 年 担任南京马拉松志愿者"
+    },
+    {
+      "id": "chemical-innovation-salon-volunteer-2026",
+      "summary": "2026 年 11 月 1 日 参与南京林业大学化工创新协会「薪火相叙」交流沙龙志愿服务，获认定 4 小时"
+    },
+    {
+      "id": "ai-youth-salon-2026",
+      "summary": "2026 年 10 月 24 日 参加人工智能青年科技沙龙（南京林业大学站）"
+    },
     { "id": "volleyball-organizer-2024", "summary": "2024 年 白马校区第一届排球新生杯第一组织责任人" },
     { "id": "card-house-volunteer-2024", "summary": "2024 年 参与材料院'纸牌搭屋'志愿服务活动" },
     { "id": "blood-donation-2025", "summary": "2025 年 参与红十字会无偿献血活动" },
