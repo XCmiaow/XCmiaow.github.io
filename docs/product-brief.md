@@ -41,3 +41,6 @@ Resource URLs are /resources/ and /en/resources/, containing only the study arch
 
 ## Core case studies
 After the study archive release, the benzene-replacement scaffold research and EngiFlow detail pages gain bilingual question, workflow, validation, contribution and disclosure sections. Existing illustrative diagrams remain explicitly labeled. ChemExam keeps its actual published software release and parsing validation. No unpublished research data, fabricated metrics or invented screenshots are added.
+
+## Next refinement without new evidence
+Search includes ranked, normalized keywords, deduplicated destinations, descriptive result snippets and direct archive/portfolio shortcuts. Reading adds a generated contents panel from existing document heading IDs, a visible percentage and bounded local resume state. All other project facts and assets remain unchanged. Core software case pages use compact section navigation and editorial dividers. No new evidence is invented.

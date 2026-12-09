@@ -7,7 +7,12 @@ const { lang } = Astro.props;
 
 <div class="reading-tools" hidden data-reading-tools>
   <progress max="100" value="0" aria-label={lang === 'zh' ? '阅读进度' : 'Reading progress'}></progress>
+  <span class="reading-percent" data-reading-percent aria-hidden="true">0%</span>
   <button type="button" data-reading-resume hidden>{lang === 'zh' ? '继续上次阅读' : 'Resume reading'}</button>
+  <details data-reading-outline hidden>
+    <summary>{lang === 'zh' ? '目录' : 'Contents'}</summary>
+    <nav aria-label={lang === 'zh' ? '文章目录' : 'Article contents'}></nav>
+  </details>
 </div>
 
 <script>
@@ -19,12 +24,14 @@ const { lang } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
     margin-bottom: 20px;
   }
 
   .reading-tools[hidden],
-  button[hidden] {
+  button[hidden],
+  details[hidden] {
     display: none;
   }
 
@@ -43,6 +50,51 @@ const { lang } = Astro.props;
     background: transparent;
     color: inherit;
     font-size: 0.8rem;
+  }
+
+  .reading-percent {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  details {
+    width: 100%;
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    min-height: 44px;
+    padding: 10px 0;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  nav {
+    display: grid;
+    padding-bottom: 8px;
+  }
+
+  nav :global(a) {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-left: 2px solid transparent;
+    font-size: var(--text-small);
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  nav :global(a.subheading) {
+    padding-left: 24px;
+    color: var(--muted);
+  }
+
+  nav :global(a[aria-current='location']) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
 
   @media print {

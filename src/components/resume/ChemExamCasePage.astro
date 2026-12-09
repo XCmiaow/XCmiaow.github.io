@@ -151,6 +151,14 @@ const copy = isZh
   </section>
 
   <div class="container case-sections">
+    <nav class="case-toc" aria-label={isZh ? '案例目录' : 'Case contents'}>
+      <a href="#background">{copy.background}</a>
+      <a href="#responsibilities">{copy.responsibilities}</a>
+      <a href="#implementation">{copy.implementation}</a>
+      <a href="#technology">{copy.stack}</a>
+      <a href="#validation">{copy.verification}</a>
+      <a href="#outcomes">{copy.outcomes}</a>
+    </nav>
     <section id="background">
       <h2>{copy.background}</h2>
       <p>{copy.backgroundText}</p>
@@ -221,6 +229,27 @@ const copy = isZh
     gap: 3rem;
     padding-bottom: 5rem;
   }
+  .case-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-block: 8px;
+    border-block: 1px solid var(--line);
+  }
+  .case-toc a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--secondary);
+    font-size: var(--text-small);
+  }
+  .case-toc a:hover {
+    text-decoration: underline;
+  }
+  .case-sections > section {
+    padding: 0;
+    scroll-margin-top: 96px;
+  }
   .case-sections p,
   .case-sections li {
     color: var(--muted);
@@ -241,10 +270,8 @@ const copy = isZh
     gap: var(--space-4);
   }
   .feature-grid article {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    padding: var(--space-5);
+    border-top: 1px solid var(--line);
+    padding: var(--space-4) 0;
   }
   .feature-grid h3 {
     margin: 0 0 var(--space-3);
@@ -273,7 +300,7 @@ const copy = isZh
       gap: 18px;
     }
     .feature-grid article {
-      padding: 20px;
+      padding: var(--space-3) 0;
     }
     .stack-list > div {
       gap: 6px;

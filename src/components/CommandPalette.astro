@@ -140,6 +140,23 @@ const isZh = lang === 'zh';
     background: var(--accent-soft);
   }
 
+  .command-results :global(.command-copy) {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .command-results :global(.command-description) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
   .command-results :global(.command-kind) {
     flex-shrink: 0;
     color: var(--muted);

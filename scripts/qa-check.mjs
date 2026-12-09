@@ -597,10 +597,11 @@ async function checkCommandPalette(page) {
     await page.locator('[data-command-open]').click();
     const panel = page.locator('#fluxian-command');
     await panel.waitFor({ state: 'visible' });
-    await panel.locator('input').fill('ChemExam');
+    await panel.locator('input').fill('ＣｈｅｍＥｘａｍ');
     const result = panel.locator('.command-item').filter({ hasText: 'ChemExam' }).first();
     await result.waitFor();
     if (!(await result.getAttribute('href'))?.endsWith('/chemexam')) fail(route + ': incorrect search result');
+    if (!(await result.locator('.command-description').count())) fail(route + ': result description missing');
     await page.keyboard.press('Escape');
     await panel.waitFor({ state: 'hidden' });
     if (!(await page.locator('[data-command-open]').evaluate((el) => el === document.activeElement))) {

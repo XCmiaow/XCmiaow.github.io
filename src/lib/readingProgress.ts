@@ -9,10 +9,31 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement) {
   const key = 'fluxian-reading:' + location.pathname.replace(/\/$/, '');
   let saved = 0;
   try {
-    saved = Number(localStorage.getItem(key)) || 0;
+    const value = Number(localStorage.getItem(key));
+    saved = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
   } catch {}
   prose.before(panel);
+  if (prose.scrollHeight <= innerHeight) return;
   panel.hidden = false;
+  const indicator = panel.querySelector<HTMLElement>('[data-reading-percent]');
+  const outline = panel.querySelector<HTMLDetailsElement>('[data-reading-outline]');
+  const headings = Array.from(prose.querySelectorAll<HTMLElement>('h2[id], h3[id]'));
+  const outlineLinks: HTMLAnchorElement[] = [];
+  if (outline && headings.length >= 2) {
+    const list = outline.querySelector('nav');
+    for (const heading of headings) {
+      const link = document.createElement('a');
+      link.href = '#' + encodeURIComponent(heading.id);
+      link.textContent = heading.textContent?.trim() || heading.id;
+      if (heading.tagName === 'H3') link.classList.add('subheading');
+      list?.append(link);
+      outlineLinks.push(link);
+    }
+    outline.hidden = false;
+    list?.addEventListener('click', () => {
+      outline.open = false;
+    });
+  }
   resume.hidden = saved < 0.05 || saved >= 0.98 || Boolean(location.hash);
   let started = false;
   let frame = 0;
@@ -38,6 +59,15 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement) {
   const update = () => {
     frame = 0;
     progress.value = Math.round(current() * 100);
+    if (indicator) indicator.textContent = `${progress.value}%`;
+    let active = -1;
+    headings.forEach((heading, index) => {
+      if (heading.getBoundingClientRect().top <= 120) active = index;
+    });
+    outlineLinks.forEach((link, index) => {
+      if (active === index) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
   };
 
   const scroll = () => {
