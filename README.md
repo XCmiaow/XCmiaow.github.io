@@ -67,14 +67,12 @@ node scripts/course-route-qa.mjs
 
 ## 主要页面
 
-| 领域     | 中文路径                                         | 英文路径                                            | 用途                         |
-| -------- | ------------------------------------------------ | --------------------------------------------------- | ---------------------------- |
-| 品牌首页 | `/`                                              | `/en/`                                              | 个人介绍、经历、作品与资源   |
-| 文章     | `/silicon-ashes/writing/`                        | `/en/silicon-ashes/writing/`                        | 长期内容沉淀                 |
-| 资源     | `/silicon-ashes/resources/`                      | `/en/silicon-ashes/resources/`                      | 模板、清单、课程与工作流入口 |
-| 完整课程 | `/silicon-ashes/courses/ai-research-efficiency/` | `/en/silicon-ashes/courses/ai-research-efficiency/` | 中文正文 / 英文说明入口      |
-| 公开简历 | `/profile/`                                      | `/en/profile/`                                      | 教育、项目、荣誉与能力       |
-| 材料     | `/materials/`                                    | `/en/materials/`                                    | 简历、证明材料与项目资料           |
+- 首页：`/`、`/en/`，个人介绍、经历、作品、文章和联系。
+- 作品档案：`/projects`、`/en/projects`，核心作品与补充实践。
+- 学术档案与材料：`/profile`、`/materials` 及对应英文页面。
+- 文章：`/silicon-ashes/writing/` 及对应英文页面。
+- 资源：`/silicon-ashes/resources/` 及对应英文页面。
+- 课程：`/silicon-ashes/courses/ai-research-efficiency/`，中文正文及英文说明入口。
 
 旧品牌首页、旧博客、重复课程网关、公众号/关于、独立证书墙及小型实践页均已删除；内容统一到维护中的入口。
 

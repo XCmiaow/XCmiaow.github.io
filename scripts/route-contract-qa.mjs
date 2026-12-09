@@ -211,8 +211,6 @@ if (!fs.existsSync(contractPath)) {
     'missing required route id: profile',
     'unexpected route id: profile-drift',
   ]);
-
-
 }
 
 if (failures.length) {
