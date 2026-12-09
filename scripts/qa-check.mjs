@@ -618,6 +618,41 @@ async function checkCommandPalette(page) {
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
+async function checkReadingAndCases(page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ['/research/bioisosteres', '/engiflow', '/chemexam', '/en/research/bioisosteres', '/en/engiflow', '/en/chemexam']) {
+    await page.goto(previewBase + route, { waitUntil: 'load' });
+    const links = await page.locator('.case-nav a, .case-toc a').evaluateAll(nodes => nodes.map(node => node.hash.slice(1)));
+    if (links.length < 5 || !await page.evaluate(ids => ids.every(id => document.getElementById(id)), links)) {
+      fail(route + ': case navigation missing section targets');
+    }
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) fail(route + ': case page overflow');
+  }
+  const article = '/silicon-ashes/writing/ai-research-efficiency-101/';
+  const key = 'fluxian-reading:' + article.replace(/\/$/, '');
+  await page.goto(previewBase + '/', { waitUntil: 'load' });
+  await page.evaluate(k => localStorage.setItem(k, '0.45'), key);
+  await page.goto(previewBase + article, { waitUntil: 'load' });
+  const tools = page.locator('[data-reading-tools]');
+  if (await tools.isVisible()) {
+    const resume = tools.locator('[data-reading-resume]');
+    await resume.waitFor({ state: 'visible' });
+    await resume.click();
+    await page.waitForFunction(() => {
+      const bar = document.querySelector('[data-reading-tools] progress');
+      return bar && bar.value >= 35 && bar.value <= 55;
+    });
+    const outline = tools.locator('[data-reading-outline]');
+    if (await outline.isVisible()) {
+      await outline.locator('summary').click();
+      const links = await outline.locator('a').evaluateAll(nodes => nodes.map(node => decodeURIComponent(node.hash.slice(1))));
+      if (links.length < 2 || !await page.evaluate(ids => ids.every(id => document.getElementById(id)), links)) fail('Reading contents contains invalid anchors');
+    }
+  }
+  await page.evaluate(k => localStorage.removeItem(k), key);
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
 async function checkPrint(page) {
   for (const route of printRoutes) {
     await page.goto(`${previewBase}${route}`, { waitUntil: 'load' });
@@ -667,6 +702,7 @@ await withPreview(async () => {
     await checkWebsiteQr(page);
     await checkResumeAlignment(page);
     await checkCommandPalette(page);
+    await checkReadingAndCases(page);
     await checkPrint(page);
   } finally {
     await browser.close();

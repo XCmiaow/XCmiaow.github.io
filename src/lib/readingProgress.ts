@@ -12,8 +12,8 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement) {
     const value = Number(localStorage.getItem(key));
     saved = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
   } catch {}
-  prose.before(panel);
   if (prose.scrollHeight <= innerHeight) return;
+  prose.before(panel);
   panel.hidden = false;
   const indicator = panel.querySelector<HTMLElement>('[data-reading-percent]');
   const outline = panel.querySelector<HTMLDetailsElement>('[data-reading-outline]');
@@ -73,6 +73,7 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement) {
   const scroll = () => {
     if (!frame) frame = requestAnimationFrame(update);
     if (current() > 0.01) started = true;
+    if (started && !resume.hidden) resume.hidden = true;
     clearTimeout(timer);
     timer = window.setTimeout(persist, 300);
   };
@@ -83,6 +84,7 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement) {
     resume.hidden = true;
     started = true;
     update();
+    persist();
   });
   addEventListener('scroll', scroll, { passive: true });
   addEventListener('resize', update);

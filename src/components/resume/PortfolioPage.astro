@@ -56,10 +56,15 @@ const description = detail?.summary ?? title;
         </>
       ) : detail ? (
         <>
+          <nav class="case-nav" aria-label={isZh ? '案例目录' : 'Case contents'}>
+            {featuredId && <a href="#case-question">{isZh ? '核心问题' : 'Core question'}</a>}
+            {featuredId && <a href="#case-method-title">{isZh ? '工作流' : 'Workflow'}</a>}
+            {sections.map(([heading], index) => <a href={`#case-section-${index + 1}`}>{heading}</a>)}
+          </nav>
           {featuredId && <FeaturedCaseStudy id={featuredId} {lang} />}
           <div class="case-index">
-            {sections.map(([heading, body]) => (
-              <section>
+            {sections.map(([heading, body], index) => (
+              <section id={`case-section-${index + 1}`}>
                 <h2>{heading}</h2>
                 <p>{body}</p>
               </section>
@@ -177,6 +182,26 @@ const description = detail?.summary ?? title;
     display: grid;
     gap: var(--space-6);
     padding-bottom: var(--space-8);
+  }
+
+  .case-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    border-block: 1px solid var(--line);
+    padding-block: 8px;
+  }
+
+  .case-nav a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--secondary);
+    font-size: var(--text-small);
+  }
+
+  .case-nav a:hover {
+    text-decoration: underline;
   }
 
   .case-index {
