@@ -160,22 +160,6 @@
     "pwa": true
   },
   {
-    "id": "evidence",
-    "domain": "resume",
-    "kind": "static",
-    "zh": {
-      "path": "/evidence",
-      "h1": "证明材料墙"
-    },
-    "en": {
-      "path": "/en/evidence",
-      "h1": "Certificate Gallery"
-    },
-    "canonical": true,
-    "sitemap": true,
-    "pwa": true
-  },
-  {
     "id": "modeling",
     "domain": "resume",
     "kind": "static",

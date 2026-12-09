@@ -333,7 +333,6 @@ for (const pattern of [/\b1[3-9]\d{9}\b/, /\b\d{17}[\dX]\b/i, /[A-Z]:\\Users\\/i
 
 const sharedAdapters = [
   ['profile.astro', 'ProfilePage'],
-  ['evidence.astro', 'EvidencePage'],
   ['materials.astro', 'MaterialsPage'],
   ['modeling.astro', 'ModelingCasePage'],
   ['chem-ai-lab.astro', 'ChemAiCasePage'],
@@ -351,6 +350,7 @@ for (const [route, component] of sharedAdapters) {
   }
 }
 
+assert.ok((await source('src/components/resume/MaterialsPage.astro')).includes('<EvidencePage'), 'Materials hub must include the evidence gallery');
 const evidenceComponent = await source('src/components/resume/EvidencePage.astro');
 assert.ok(!evidenceComponent.includes("claim: '支撑叙事'"), 'EvidencePage must not label a supported-claim block');
 assert.ok(

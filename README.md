@@ -74,8 +74,7 @@ node scripts/course-route-qa.mjs
 | 资源     | `/silicon-ashes/resources/`                      | `/en/silicon-ashes/resources/`                      | 模板、清单、课程与工作流入口 |
 | 完整课程 | `/silicon-ashes/courses/ai-research-efficiency/` | `/en/silicon-ashes/courses/ai-research-efficiency/` | 中文正文 / 英文说明入口      |
 | 公开简历 | `/profile/`                                      | `/en/profile/`                                      | 教育、项目、荣誉与能力       |
-| 证据     | `/evidence/`                                     | `/en/evidence/`                                     | 公开证书与证明材料           |
-| 材料     | `/materials/`                                    | `/en/materials/`                                    | 场景化公开材料入口           |
+| 材料     | `/materials/`                                    | `/en/materials/`                                    | 简历、证明材料与项目资料           |
 
 旧 `/silicon-ashes/` 与 `/blog/` 仅保留无重复正文的兼容入口；旧静态课程 `.html` 不再保留。
 

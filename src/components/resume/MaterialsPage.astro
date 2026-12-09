@@ -1,4 +1,5 @@
 ---
+import EvidencePage from './EvidencePage.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getMaterials } from '../../lib/resumeData';
 import type { SiteLang } from '../../data/resumeCatalog';
@@ -56,7 +57,7 @@ const groups = audienceOrder
       <p class="lead">{copy.lead}</p>
       <div class="hero-actions">
         <a class="btn primary" href={`${base}/profile`}>{copy.profile}</a>
-        <a class="btn" href={`${base}/evidence`}>{copy.evidence}</a>
+        <a class="btn" href="#evidence">{copy.evidence}</a>
       </div>
     </div>
   </section>
@@ -92,6 +93,7 @@ const groups = audienceOrder
       ))
     }
   </div>
+  <EvidencePage {lang} />
 </BaseLayout>
 
 <style>

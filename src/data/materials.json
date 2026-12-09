@@ -131,7 +131,7 @@
       ],
       "riskNote": "Certificate images are public-facing but should be reviewed before broad forwarding.",
       "lastReviewed": "2026-08-23",
-      "href": { "zh": "/evidence", "en": "/en/evidence" },
+      "href": { "zh": "/materials#evidence", "en": "/en/materials#evidence" },
       "zh": {
         "title": "证明材料墙",
         "desc": "集中展示已筛选的奖项证书与荣誉证明，支持点击查看大图。",

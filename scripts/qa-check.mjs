@@ -254,7 +254,7 @@ async function checkInteractions(page) {
   await page.keyboard.press('Escape');
   if ((await page.locator('#menuToggle').getAttribute('aria-expanded')) !== 'false') fail('Escape did not close menu');
 
-  await page.goto(`${previewBase}/evidence`, { waitUntil: 'load' });
+  await page.goto(`${previewBase}/materials`, { waitUntil: 'load' });
   await page.locator('a.cert-card').first().click();
   if ((await page.locator('#lightbox[open]').count()) !== 1) fail('Evidence lightbox did not open');
   await page.keyboard.press('Escape');

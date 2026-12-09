@@ -880,7 +880,7 @@ try {
   checks.push({ route: '/en/ai-km', viewport: '390x844', mobileMenuOpen });
   await page.screenshot({ path: path.join(screenshotDir, 'en-ai-km-dark-mobile-menu.png'), fullPage: false });
 
-  await page.goto(`${base}/evidence`, { waitUntil: 'load' });
+  await page.goto(`${base}/materials`, { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   await waitForSettledPage(page);
   await page.locator('a.cert-card').first().click();
@@ -893,7 +893,7 @@ try {
     },
     { timeout: 10000 },
   );
-  checks.push({ route: '/evidence', lightboxReady: true });
+  checks.push({ route: '/materials', lightboxReady: true });
   await page.screenshot({ path: path.join(screenshotDir, 'evidence-dark-lightbox.png'), fullPage: false });
 
   await browser.close();

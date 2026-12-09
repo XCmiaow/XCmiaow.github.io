@@ -13,7 +13,6 @@ export const routeIds = [
   'wood-architecture',
   'momo',
   'materials',
-  'evidence',
   'modeling',
   'ai-km',
   'chemexam',
