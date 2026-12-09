@@ -305,6 +305,7 @@ async function checkStudyLibrary(page) {
     if ((await entry.count()) !== 1) fail(prefix + ': study archive entry missing');
     await entry.click();
     await page.locator('#study-materials').waitFor();
+    if ((await page.locator('main h1').count()) !== 1 || (await page.locator('.resource-groups, .resource-row').count())) fail('Resource page contains obsolete sections');
     if (new URL(page.url()).pathname.replace(/\/$/, '') !== prefix + '/resources') fail('Study archive must open /resources');
     await page.locator('[data-study-query]').waitFor({ state: 'visible' });
     const total = await page.locator('[data-study-file]').count();
@@ -328,8 +329,8 @@ async function checkStudyLibrary(page) {
 }
 
 async function checkCourse(page) {
-  await page.goto(`${previewBase}/resources/`, { waitUntil: 'load' });
-  const courseHref = await page.locator('.resource-row[href="/silicon-ashes/courses/ai-research-efficiency/"]').first().getAttribute('href');
+  await page.goto(previewBase + '/', { waitUntil: 'load' });
+  const courseHref = await page.locator('#learning a[href="/silicon-ashes/courses/ai-research-efficiency/"]').first().getAttribute('href');
   if (normalizePathname(courseHref || '/') !== normalizePathname(courseRoutes[0])) {
     fail(`Course CTA points to ${courseHref}; expected ${courseRoutes[0]}`);
   }

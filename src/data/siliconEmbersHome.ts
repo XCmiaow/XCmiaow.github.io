@@ -16,7 +16,7 @@ export const siliconEmbersHomeCopy = {
     switchLabel: 'EN',
     nav: [
       { label: '博客', href: '/silicon-ashes/writing/' },
-      { label: '资源', href: '/resources/' },
+      { label: '复习资料', href: '/resources/' },
       { label: '关于', href: '/#contact' },
     ],
     hero: {
@@ -27,7 +27,7 @@ export const siliconEmbersHomeCopy = {
       actionsLabel: '主要入口',
       actions: [
         { label: '读博客', href: '/silicon-ashes/writing/', variant: 'primary' },
-        { label: '看资源', href: '/resources/', variant: 'default' },
+        { label: '复习资料', href: '/resources/', variant: 'default' },
       ],
     },
     thesis: {
@@ -88,7 +88,6 @@ export const siliconEmbersHomeCopy = {
       postCountLabel: '篇文章',
       stats: [
         { value: '8h', label: '课程起步' },
-        { value: '3+', label: '资源入口' },
       ],
       lanes: [
         {
@@ -102,13 +101,13 @@ export const siliconEmbersHomeCopy = {
           code: 'learn',
           title: '学流程',
           body: '把方法落到个人工作。',
-          href: '/resources/#course-materials',
+          href: '/resources/',
           cta: '课程资料',
         },
         {
           code: 'use',
-          title: '用模板',
-          body: '让协作更清楚。',
+          title: '查找复习资料',
+          body: '按课程检索和下载。',
           href: '/resources/',
           cta: '进入资源',
         },
@@ -119,7 +118,7 @@ export const siliconEmbersHomeCopy = {
       title: 'AI 编程与科研效率基础课',
       body: '面向非计算机背景。目标是一套可执行的科研 AI 工作流。',
       links: [
-        { label: '课程资料', href: '/resources/#course-materials' },
+        { label: '课程资料', href: '/resources/' },
         { label: '课程首页', href: courseBase },
         { label: '课程安排', href: `${courseBase}schedule/` },
         { label: '连续讲义', href: `${courseBase}handout/` },
@@ -128,12 +127,9 @@ export const siliconEmbersHomeCopy = {
     resources: {
       kicker: 'resources',
       title: '资源',
-      body: '课程资料、模板和清单。够用优先。',
+      body: '按科目查找和下载复习资料。',
       links: [
-        { label: '课程资料', href: '/resources/#course-materials' },
-        { label: '任务说明模板', href: '/resources/task-brief/' },
-        { label: 'Prompt 模板', href: '/resources/prompt-template/' },
-        { label: '验收清单', href: '/resources/review-checklist/' },
+        { label: '课程资料', href: '/resources/' },
       ],
     },
     footer: {
@@ -153,7 +149,7 @@ export const siliconEmbersHomeCopy = {
     switchLabel: '中文',
     nav: [
       { label: 'Blog', href: '/en/silicon-ashes/writing/' },
-      { label: 'Resources', href: '/en/resources/' },
+      { label: 'Study archive', href: '/en/resources/' },
       { label: 'About', href: '/en/#contact' },
     ],
     hero: {
@@ -164,7 +160,7 @@ export const siliconEmbersHomeCopy = {
       actionsLabel: 'Primary links',
       actions: [
         { label: 'Read blog', href: '/en/silicon-ashes/writing/', variant: 'primary' },
-        { label: 'Resources', href: '/en/resources/', variant: 'default' },
+        { label: 'Study archive', href: '/en/resources/', variant: 'default' },
       ],
     },
     thesis: {
@@ -225,7 +221,6 @@ export const siliconEmbersHomeCopy = {
       postCountLabel: 'essays',
       stats: [
         { value: '8h', label: 'course start' },
-        { value: '3+', label: 'resource entries' },
       ],
       lanes: [
         {
@@ -239,13 +234,13 @@ export const siliconEmbersHomeCopy = {
           code: 'learn',
           title: 'Learn a workflow',
           body: 'Bring methods into personal work.',
-          href: '/en/resources/#course-materials',
+          href: '/en/resources/',
           cta: 'Course materials',
         },
         {
           code: 'use',
-          title: 'Use a template',
-          body: 'Make the next collaboration clearer.',
+          title: 'Find study materials',
+          body: 'Search and download by subject.',
           href: '/en/resources/',
           cta: 'Open resources',
         },
@@ -256,7 +251,7 @@ export const siliconEmbersHomeCopy = {
       title: 'AI Programming and Research Efficiency Basics',
       body: 'For non-CS backgrounds. The goal is an executable research AI workflow.',
       links: [
-        { label: 'Course materials', href: '/en/resources/#course-materials' },
+        { label: 'Course materials', href: '/en/resources/' },
         { label: 'English course overview', href: `${coursePaths.en}/` },
         { label: 'Schedule · Chinese', href: `${courseBase}schedule/` },
         { label: 'Handout · Chinese', href: `${courseBase}handout/` },
@@ -265,12 +260,9 @@ export const siliconEmbersHomeCopy = {
     resources: {
       kicker: 'resources',
       title: 'Resources',
-      body: 'Course materials, templates, and checklists. Useful first.',
+      body: 'Find and download study materials by subject.',
       links: [
-        { label: 'Course materials', href: '/en/resources/#course-materials' },
-        { label: 'Task brief', href: '/en/resources/task-brief/' },
-        { label: 'Prompt template', href: '/en/resources/prompt-template/' },
-        { label: 'Review checklist', href: '/en/resources/review-checklist/' },
+        { label: 'Course materials', href: '/en/resources/' },
       ],
     },
     footer: {

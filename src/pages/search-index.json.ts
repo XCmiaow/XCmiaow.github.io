@@ -4,7 +4,6 @@ import { canonicalRoutes, routePath } from '../lib/siteRoutes';
 import { coursePaths } from '../data/courseCatalog';
 import projects from '../data/portfolio.json';
 import { getStudyMaterials } from '../lib/studyMaterials';
-import { resourceTemplates } from '../data/siliconAshesResources';
 
 export const prerender = true;
 
@@ -19,7 +18,7 @@ export const GET: APIRoute = async () => {
       : { page: 'Page', project: 'Project', article: 'Article', resource: 'Resource', course: 'Course' };
     return [
       ...canonicalRoutes
-        .filter((route) => route.kind === 'static' && !projects.some((project) => project.id === route.id))
+        .filter((route) => route.kind === 'static' && route.id !== 'resources' && !projects.some((project) => project.id === route.id))
         .map((route) => ({
           lang,
           title: route[lang].h1,
@@ -56,13 +55,6 @@ export const GET: APIRoute = async () => {
         href: routePath('resources', lang) + '#' + item.id,
         kind: labels.resource,
         description: [item.subject, item.format, item.size].join(' · '),
-      })),
-      ...resourceTemplates.map((resource) => ({
-        lang,
-        title: resource[lang].title,
-        href: routePath('resources', lang) + resource.slug + '/',
-        kind: labels.resource,
-        description: resource[lang].summary,
       })),
       {
         lang,

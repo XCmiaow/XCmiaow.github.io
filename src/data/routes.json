@@ -245,11 +245,11 @@
     "kind": "static",
     "zh": {
       "path": "/resources/",
-      "h1": "资源"
+      "h1": "复习资料库"
     },
     "en": {
       "path": "/en/resources/",
-      "h1": "Resources"
+      "h1": "Study archive"
     },
     "canonical": true,
     "sitemap": true,
@@ -267,23 +267,6 @@
     "en": {
       "path": "/en/silicon-ashes/writing/:slug/",
       "h1": "Article title"
-    },
-    "canonical": true,
-    "sitemap": true,
-    "pwa": false
-  },
-  {
-    "id": "resource-entry",
-    "domain": "brand",
-    "kind": "pattern",
-    "source": "resources",
-    "zh": {
-      "path": "/resources/:slug/",
-      "h1": "资源标题"
-    },
-    "en": {
-      "path": "/en/resources/:slug/",
-      "h1": "Resource title"
     },
     "canonical": true,
     "sitemap": true,

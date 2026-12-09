@@ -253,8 +253,16 @@ const isActive = (href: string) => {
       flex-shrink: 0;
     }
 
-    .sa-nav[data-home='true'] .primary-link {
+    .sa-nav[data-home='true'] .primary-link:not([href$='/resources/']) {
       display: none;
+    }
+
+    .sa-nav[data-home='true'] .primary-link[href$='/resources/'] {
+      display: inline-flex;
+      min-height: 44px;
+      padding-inline: 4px;
+      white-space: nowrap;
+      font-size: 0.75rem;
     }
 
     .sa-nav[data-home='true'] :is(.language-link, .theme-toggle) {
@@ -267,6 +275,7 @@ const isActive = (href: string) => {
     }
 
     .sa-nav[data-home='true'] .sa-brand {
+      min-width: 0;
       gap: 6px;
     }
 

@@ -13,9 +13,9 @@ const formats = [...new Set(materials.map((item) => item.format))].sort();
 const copy = isZh
   ? {
       title: '复习资料库',
-      lead: '按科目查找原创复习笔记、知识框架与习题整理。',
+      lead: '按科目查找、预览和下载复习资料。',
       search: '搜索科目或资料名称',
-      placeholder: '输入关键词，例如 化工原理、干燥…',
+      placeholder: '搜索科目、章节或文件名…',
       subject: '科目',
       all: '全部科目',
       format: '文件格式',
@@ -33,7 +33,7 @@ const copy = isZh
     }
   : {
       title: 'Study archive',
-      lead: 'Find original notes, knowledge outlines and practice summaries by subject.',
+      lead: 'Find, preview and download study materials by subject.',
       search: 'Search subjects or files',
       placeholder: 'Search by subject or file name…',
       subject: 'Subject',
@@ -57,7 +57,7 @@ const copy = isZh
   <header class="study-head">
     <div>
       <p class="study-kicker">STUDY ARCHIVE / FLUXIAN</p>
-      <h2 id="study-title">{copy.title}</h2>
+      <h1 id="study-title">{copy.title}</h1>
       <p class="study-lead">{copy.lead}</p>
     </div>
     <p class="study-count">
@@ -186,8 +186,7 @@ const copy = isZh
 <style>
   .study-library {
     scroll-margin-top: 96px;
-    border-bottom: 1px solid var(--line);
-    padding: 30px 0 48px;
+    padding: 24px 0 var(--space-section);
   }
 
   .study-head {
@@ -207,10 +206,10 @@ const copy = isZh
     letter-spacing: 0.08em;
   }
 
-  h2 {
+  h1 {
     margin: 0;
     color: var(--paper);
-    font-size: var(--section-title-size);
+    font-size: clamp(1.85rem, 3.3vw, 2.75rem);
     font-weight: 600;
     line-height: 1.25;
   }

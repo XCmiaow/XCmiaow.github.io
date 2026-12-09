@@ -8,8 +8,7 @@ const allowedSaControl = new Set([
   'src/components/silicon-embers/CopyButton.astro',
 ]);
 const shellContentComponents = [
-  'src/components/ResourcesHub.astro',
-  'src/components/ResourceTemplatePage.astro',
+  'src/components/StudyLibrary.astro',
   'src/components/SiliconAshesHome.astro',
   'src/components/WritingHub.astro',
   'src/components/silicon-embers/SiliconEmbersArticlePage.astro',
@@ -193,8 +192,8 @@ for (const [relative, marker] of [
 
 const navBlocks = [...homeCopySource.matchAll(/nav:\s*\[([\s\S]*?)\],/g)].map((match) => match[1]);
 const expectedNavLabels = [
-  ['博客', '资源', '关于'],
-  ['Blog', 'Resources', 'About'],
+  ['博客', '复习资料', '关于'],
+  ['Blog', 'Study archive', 'About'],
 ];
 if (navBlocks.length !== expectedNavLabels.length) {
   failures.push('Brand copy must define exactly one Chinese and one English primary nav');
@@ -221,20 +220,14 @@ if (/variant:\s*'(?:quiet|secondary)'/.test(homeCopySource)) {
   failures.push('Brand data must use only default/primary/text control variants');
 }
 
-const resourceSource = read('src/data/siliconAshesResources.ts');
-const templateDefinitions = [
-  ...resourceSource.matchAll(/slug:\s*'([^']+)',\s*\r?\n\s*category:\s*'(templates|checklists)'/g),
-].map((match) => match[1]);
-if (templateDefinitions.length !== new Set(templateDefinitions).size || templateDefinitions.length === 0) {
-  failures.push('Every resource template must define one unique category');
+for (const relative of ['src/pages/resources.astro', 'src/pages/en/resources.astro']) {
+  const source = read(relative);
+  if (!source.includes('<StudyLibrary lang={lang} />') || /ResourceTemplatePage|ResourcesHub/.test(source)) {
+    failures.push(relative + ': resource page must contain only the study archive');
+  }
 }
-for (const slug of templateDefinitions) {
-  const occurrences = (resourceSource.match(new RegExp(`'${slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`, 'g')) ?? [])
-    .length;
-  if (occurrences !== 1) failures.push(`Resource template ${slug} must be registered exactly once`);
-}
-if (!/resourceCategories\.map/.test(resourceSource) || !/resourceRegistry\.filter/.test(resourceSource)) {
-  failures.push('getResourceIndexGroups must be derived from resourceCategories and resourceRegistry');
+for (const relative of ['src/pages/resources/[slug].astro', 'src/pages/en/resources/[slug].astro', 'src/data/siliconAshesResources.ts']) {
+  if (fs.existsSync(path.join(root, relative))) failures.push(relative + ': obsolete resource template remains');
 }
 
 for (const relative of staticBrandPages) {

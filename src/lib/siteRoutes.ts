@@ -20,7 +20,6 @@ export const routeIds = [
   'writing',
   'resources',
   'writing-entry',
-  'resource-entry',
 ] as const;
 
 export type RouteId = (typeof routeIds)[number];
@@ -29,7 +28,7 @@ export interface SiteRoute {
   id: RouteId;
   domain: 'brand' | 'resume' | 'course' | 'compatibility';
   kind: 'static' | 'pattern';
-  source?: 'blog' | 'resources';
+  source?: 'blog';
   zh: { path: string; h1: string };
   en: { path: string; h1: string };
   canonical: boolean;
@@ -39,7 +38,7 @@ export interface SiteRoute {
 
 const domains = new Set<SiteRoute['domain']>(['brand', 'resume', 'course', 'compatibility']);
 const kinds = new Set<SiteRoute['kind']>(['static', 'pattern']);
-const patternSources = new Set<NonNullable<SiteRoute['source']>>(['blog', 'resources']);
+const patternSources = new Set<NonNullable<SiteRoute['source']>>(['blog']);
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 

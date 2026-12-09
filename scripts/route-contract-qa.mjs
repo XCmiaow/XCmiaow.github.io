@@ -20,7 +20,6 @@ const requiredIds = [
   'writing',
   'resources',
   'writing-entry',
-  'resource-entry',
 ];
 const expectedStaticPaths = {
   'brand-home': { zh: '/', en: '/en/' },
@@ -47,16 +46,10 @@ const expectedPatternRoutes = {
     zh: '/silicon-ashes/writing/:slug/',
     en: '/en/silicon-ashes/writing/:slug/',
   },
-  'resource-entry': {
-    domain: 'brand',
-    source: 'resources',
-    zh: '/resources/:slug/',
-    en: '/en/resources/:slug/',
-  },
 };
 const domains = new Set(['brand', 'resume', 'course', 'compatibility']);
 const kinds = new Set(['static', 'pattern']);
-const patternSources = new Set(['blog', 'resources']);
+const patternSources = new Set(['blog']);
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -157,7 +150,6 @@ export function validateRoutes(value) {
 
   const dynamicParents = [
     ['/silicon-ashes/writing/', '/en/silicon-ashes/writing/'],
-    ['/resources/', '/en/resources/'],
   ];
   for (const route of value.filter(isRecord)) {
     if (route.kind !== 'static') continue;

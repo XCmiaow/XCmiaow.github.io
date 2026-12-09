@@ -1,5 +1,5 @@
 ---
-import ResourcesHub from '../../components/ResourcesHub.astro';
+import StudyLibrary from '../../components/StudyLibrary.astro';
 import SiliconEmbersLayout from '../../layouts/SiliconEmbersLayout.astro';
 import { alternatePath as routeAlternatePath, routePath, type RouteId } from '../../lib/siteRoutes';
 
@@ -11,10 +11,10 @@ const alternatePath = routeAlternatePath(routeId, lang);
 
 <SiliconEmbersLayout
   lang={lang}
-  title="Resources | Silicon Ashes"
-  description="Silicon Ashes resources: course materials, templates, and checklists."
+  title="Study archive | FLUXIAN"
+  description="Find, preview and download study materials by subject."
   canonicalPath={canonicalPath}
   alternatePath={alternatePath}
 >
-  <ResourcesHub lang={lang} />
+  <StudyLibrary lang={lang} />
 </SiliconEmbersLayout>

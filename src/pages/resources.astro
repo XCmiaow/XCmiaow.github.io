@@ -1,5 +1,5 @@
 ---
-import ResourcesHub from '../components/ResourcesHub.astro';
+import StudyLibrary from '../components/StudyLibrary.astro';
 import SiliconEmbersLayout from '../layouts/SiliconEmbersLayout.astro';
 import { alternatePath as routeAlternatePath, routePath, type RouteId } from '../lib/siteRoutes';
 
@@ -11,10 +11,10 @@ const alternatePath = routeAlternatePath(routeId, lang);
 
 <SiliconEmbersLayout
   lang={lang}
-  title="资源与工具 | 硅基余烬"
-  description="硅基余烬资源页：课程资料、模板与清单。"
+  title="复习资料库 | FLUXIAN"
+  description="按科目检索、预览和下载复习资料。"
   canonicalPath={canonicalPath}
   alternatePath={alternatePath}
 >
-  <ResourcesHub lang={lang} />
+  <StudyLibrary lang={lang} />
 </SiliconEmbersLayout>

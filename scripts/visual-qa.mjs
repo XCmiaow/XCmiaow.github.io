@@ -678,15 +678,10 @@ async function checkFooterVariants(page) {
 }
 
 async function checkBrandLightThemeAndAlignment(page) {
-  await page.goto(`${base}/resources/`, { waitUntil: 'load' });
-  const templateRoute = await page
-    .locator('.resource-row[href^="/resources/"]')
-    .first()
-    .getAttribute('href');
   const cases = [
     { route: '/', lead: null },
-    { route: '/resources/', lead: '.group-copy > p' },
-    { route: templateRoute, lead: '.purpose > p' },
+    { route: '/resources/', lead: '.study-lead' },
+    { route: '/en/resources/', lead: '.study-lead' },
   ];
 
   for (const { route, lead } of cases) {
