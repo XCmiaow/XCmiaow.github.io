@@ -17,9 +17,7 @@ const requiredIds = [
   'resume-onepage',
   'resume-academic',
   'resume-career',
-  'writing',
   'resources',
-  'writing-entry',
 ];
 const expectedStaticPaths = {
   'brand-home': { zh: '/', en: '/en/' },
@@ -36,17 +34,9 @@ const expectedStaticPaths = {
   'resume-onepage': { zh: '/resume-onepage', en: '/en/resume-onepage' },
   'resume-academic': { zh: '/resume-academic', en: '/en/resume-academic' },
   'resume-career': { zh: '/resume-career', en: '/en/resume-career' },
-  writing: { zh: '/silicon-ashes/writing/', en: '/en/silicon-ashes/writing/' },
   resources: { zh: '/resources/', en: '/en/resources/' },
 };
-const expectedPatternRoutes = {
-  'writing-entry': {
-    domain: 'brand',
-    source: 'blog',
-    zh: '/silicon-ashes/writing/:slug/',
-    en: '/en/silicon-ashes/writing/:slug/',
-  },
-};
+const expectedPatternRoutes = {};
 const domains = new Set(['brand', 'resume', 'course', 'compatibility']);
 const kinds = new Set(['static', 'pattern']);
 const patternSources = new Set(['blog']);
@@ -148,9 +138,7 @@ export function validateRoutes(value) {
   };
   for (const [id, expected] of Object.entries(expectedPatternRoutes)) requirePattern(id, expected);
 
-  const dynamicParents = [
-    ['/silicon-ashes/writing/', '/en/silicon-ashes/writing/'],
-  ];
+  const dynamicParents = [];
   for (const route of value.filter(isRecord)) {
     if (route.kind !== 'static') continue;
     for (const [zhParent, enParent] of dynamicParents) {
@@ -183,8 +171,8 @@ if (!fs.existsSync(contractPath)) {
   failures.push(...validateRoutes(routes));
 
   const badDynamic = structuredClone(routes);
-  badDynamic.find((route) => route.id === 'writing-entry').kind = 'static';
-  expectInvalid('dynamic contract', badDynamic, ['writing-entry must be kind=pattern']);
+  badDynamic.find((route) => route.id === 'profile').kind = 'pattern';
+  expectInvalid('dynamic contract', badDynamic, ['profile must be kind=static']);
 
   const missingLocale = structuredClone(routes);
   delete missingLocale.find((route) => route.id === 'profile').en;

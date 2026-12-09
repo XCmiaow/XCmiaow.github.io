@@ -645,7 +645,7 @@ async function checkFooterVariants(page) {
   const cases = [
     { route: '/', expected: 'contact' },
     { route: '/en/', expected: 'contact' },
-    { route: '/silicon-ashes/writing/', expected: 'default' },
+    { route: '/resources/', expected: 'default' },
     { route: '/silicon-ashes/courses/ai-research-efficiency/', expected: 'default' },
   ];
 
@@ -825,7 +825,7 @@ try {
     checks.push(check);
   }
 
-  for (const route of ['/materials', '/en/materials', '/projects#chem-ai-lab', '/en/projects#chem-ai-lab', '/silicon-ashes/writing/', '/en/silicon-ashes/writing/']) {
+  for (const route of ['/materials', '/en/materials', '/projects#chem-ai-lab', '/en/projects#chem-ai-lab', '/resources/', '/en/resources/']) {
     await checkDarkRoute(page, route);
   }
 
@@ -888,7 +888,7 @@ try {
       const wordmark = page.locator('.editorial-identity h1 [data-fuzzy-text]');
       if ((await wordmark.count()) !== 1) fail(`${route}: animated FLUXIAN wordmark missing`);
       const initialGravity = await page.locator('.gravity-background').evaluate((el) => Number(getComputedStyle(el).opacity));
-      await page.locator('#writing').scrollIntoViewIfNeeded();
+      await page.locator('#experience').scrollIntoViewIfNeeded();
       await page.waitForSelector('.section-dock[data-docked]');
       await page.waitForTimeout(300);
       const reading = await page.evaluate(() => ({

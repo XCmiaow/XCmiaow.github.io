@@ -215,6 +215,3 @@ body.study-manager {
 .history-row>div{min-width:0;overflow-wrap:anywhere}.history-row small{display:block}
 @media(max-width:720px){.study-manager .studio-dialog{width:100%;max-width:100%}.history-row{flex-wrap:wrap}}
 
-#studio-create { display:grid;gap:8px;padding-block:12px;border-block:1px solid var(--line); }
-#studio-create[hidden] { display:none; }
-#studio-create input,#studio-create select { margin-bottom:0; }

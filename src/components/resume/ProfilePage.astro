@@ -14,7 +14,9 @@ const { lang } = Astro.props;
 const data = getProfile(lang);
 const isZh = lang === 'zh';
 const base = isZh ? '' : '/en';
-const featured = ['bioisosteres', 'engiflow', 'chemexam'].flatMap((id) => projects.filter((project) => project.id === id));
+const featured = ['bioisosteres', 'engiflow', 'chemexam'].flatMap((id) =>
+  projects.filter((project) => project.id === id),
+);
 const copy = isZh
   ? {
       title: `${data.person.name} | 计算化学与 AI 工程`,
@@ -75,107 +77,109 @@ const copy = isZh
       </nav>
     </aside>
     <div class="profile-sections">
-    <section id="research">
-      <h2>{copy.research}</h2>
-      <p class="research-summary">{data.research.summary}</p>
-      <ul class="research-tags">
-        {data.research.areas.map((item) => <li>{item.title}</li>)}
-      </ul>
-    </section>
-    <section id="projects">
-      <div class="section-line">
-        <h2>{copy.projects}</h2>
-        <a href={`${base}/projects`}>{isZh ? '全部作品' : 'All projects'}</a>
-      </div>
-      <div class="profile-projects">
-        {featured.map((project) => <ProjectEntry {project} {lang} home />)}
-        {projects.filter((project) => !featured.includes(project)).map((project) => <ProjectEntry {project} {lang} home compact />)}
-      </div>
-    </section>
+      <section id="research">
+        <h2>{copy.research}</h2>
+        <p class="research-summary">{data.research.summary}</p>
+        <ul class="research-tags">
+          {data.research.areas.map((item) => <li>{item.title}</li>)}
+        </ul>
+      </section>
+      <section id="projects">
+        <div class="section-line">
+          <h2>{copy.projects}</h2>
+          <a href={`${base}/projects`}>{isZh ? '全部作品' : 'All projects'}</a>
+        </div>
+        <div class="profile-projects">
+          {featured.map((project) => <ProjectEntry {project} {lang} home />)}
+          {
+            projects
+              .filter((project) => !featured.includes(project))
+              .map((project) => <ProjectEntry {project} {lang} home compact />)
+          }
+        </div>
+      </section>
 
-    <section id="education">
-      <h2>{copy.education}</h2>
-      <article class="panel">
-        <h3>{data.education.school} · {data.education.college}</h3>
-        <p>{data.education.major} · {data.education.degree} · {data.education.period}</p>
-        <dl class="education-stats">
-          <div><dt>GPA</dt><dd>{data.education.gpa}</dd></div>
-          <div><dt>{isZh ? '班级排名' : 'Class rank'}</dt><dd>{data.education.rankClass}</dd></div>
-          <div><dt>{isZh ? '专业排名' : 'Major rank'}</dt><dd>{data.education.rankMajor}</dd></div>
-        </dl>
-      </article>
-    </section>
+      <section id="education">
+        <h2>{copy.education}</h2>
+        <article class="panel">
+          <h3>{data.education.school} · {data.education.college}</h3>
+          <p>{data.education.major} · {data.education.degree} · {data.education.period}</p>
+          <dl class="education-stats">
+            <div><dt>GPA</dt><dd>{data.education.gpa}</dd></div>
+            <div><dt>{isZh ? '班级排名' : 'Class rank'}</dt><dd>{data.education.rankClass}</dd></div>
+            <div><dt>{isZh ? '专业排名' : 'Major rank'}</dt><dd>{data.education.rankMajor}</dd></div>
+          </dl>
+        </article>
+      </section>
 
-    <section id="honors">
-      <div class="section-line"><h2>{copy.honors}</h2><a href={`${base}/materials#evidence`}>{copy.evidence}</a></div>
-      <div class="award-list">
-        {
-          data.achievements.map((item) => (
-            <article class="compact-award">
-              <span class="award-date">{item.period}</span>
-              <span class="award-level">{copy.level[item.level]}</span>
-              <h3>
-                {item.evidenceIds.length ? (
-                  <a href={`${base}/materials#${item.evidenceIds[0]}`}>
-                    {item.title}
-                    <span aria-hidden="true"> ↗</span>
-                  </a>
-                ) : (
-                  item.title
-                )}
-              </h3>
-            </article>
-          ))
-        }
-      </div>
-    </section>
+      <section id="honors">
+        <div class="section-line"><h2>{copy.honors}</h2><a href={`${base}/materials#evidence`}>{copy.evidence}</a></div>
+        <div class="award-list">
+          {
+            data.achievements.map((item) => (
+              <article class="compact-award">
+                <span class="award-date">{item.period}</span>
+                <span class="award-level">{copy.level[item.level]}</span>
+                <h3>
+                  {item.evidenceIds.length ? (
+                    <a href={`${base}/materials#${item.evidenceIds[0]}`}>
+                      {item.title}
+                      <span aria-hidden="true"> ↗</span>
+                    </a>
+                  ) : (
+                    item.title
+                  )}
+                </h3>
+              </article>
+            ))
+          }
+        </div>
+      </section>
 
-    <section id="skills">
-      <h2>{copy.skills}</h2>
-      <div class="skill-list">
-        {
-          data.skills.map((item) => (
-            <article class="skill-line">
-              <h3>{item.title}</h3>
-              <p>{item.items.join(' · ')}</p>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <section id="experience">
-      <h2>{copy.experience}</h2>
-      <div class="experience-list">
-        {
-          data.experience.map((item) => (
-            <article class="experience-row">
-              <span class="award-date">{item.period}</span>
-              <div>
+      <section id="skills">
+        <h2>{copy.skills}</h2>
+        <div class="skill-list">
+          {
+            data.skills.map((item) => (
+              <article class="skill-line">
                 <h3>{item.title}</h3>
-                <p>{item.summary}</p>
-              </div>
-            </article>
-          ))
-        }
-      </div>
-      <ul class="service-list">
-        {
-          data.service.map((item) => (
-            <li>
-              {item.summary}
-              {evidenceById.has(item.id) && (
-                <a href={`${base}/materials#${item.id}`} aria-label={`${copy.evidence} · ${item.summary}`}>
-                  {isZh ? '证明' : 'Evidence'}
-                </a>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+                <p>{item.items.join(' · ')}</p>
+              </article>
+            ))
+          }
+        </div>
+      </section>
 
-
+      <section id="experience">
+        <h2>{copy.experience}</h2>
+        <div class="experience-list">
+          {
+            data.experience.map((item) => (
+              <article class="experience-row">
+                <span class="award-date">{item.period}</span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.summary}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <ul class="service-list">
+          {
+            data.service.map((item) => (
+              <li>
+                {item.summary}
+                {evidenceById.has(item.id) && (
+                  <a href={`${base}/materials#${item.id}`} aria-label={`${copy.evidence} · ${item.summary}`}>
+                    {isZh ? '证明' : 'Evidence'}
+                  </a>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
     </div>
   </div>
 </BaseLayout>

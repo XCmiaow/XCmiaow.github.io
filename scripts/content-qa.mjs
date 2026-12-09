@@ -103,13 +103,12 @@ for (const post of posts) {
   seenRoutes.add(route);
 
   const built = fs.existsSync(distPathForRoute(route));
-  if (post.draft && built) fail(`draft post was generated publicly: ${route}`);
-  if (!post.draft && !built) fail(`published post route was not generated: ${route}`);
+  if (built) fail(`retired blog post was generated publicly: ${route}`);
 }
 
 const publishedCountByLang = posts.reduce(
   (counts, post) => {
-    if (!post.draft && post.lang) counts[post.lang] += 1;
+    if (fs.existsSync(distPathForRoute(routeForPost(post))) && post.lang) counts[post.lang] += 1;
     return counts;
   },
   { zh: 0, en: 0 },
@@ -119,6 +118,13 @@ for (const deleted of ['blog', 'en/blog', 'silicon-ashes/about', 'en/silicon-ash
   if (fs.existsSync(path.join(distDir, deleted, 'index.html'))) fail(`obsolete route still generated: /${deleted}`);
 }
 
+for (const locale of ['', 'en/']) {
+  if (fs.existsSync(path.join(distDir, locale, 'silicon-ashes/writing'))) fail('Retired blog directory is public');
+  if (fs.existsSync(path.join(distDir, locale, 'silicon-ashes/rss.xml'))) fail('Retired blog RSS is public');
+}
+for (const file of ['sitemap.xml', 'search-index.json']) {
+  if (/silicon-ashes\/writing\//.test(fs.readFileSync(path.join(distDir, file), 'utf8'))) fail(file + ': retired blog link');
+}
 assertNoPublicWriteEntry();
 assertNoTokenPersistence();
 

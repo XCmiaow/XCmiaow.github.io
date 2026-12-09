@@ -147,7 +147,7 @@ async function checkRoute(page, route) {
 }
 
 async function checkXml(page) {
-  for (const route of ['/sitemap.xml', '/silicon-ashes/rss.xml', '/en/silicon-ashes/rss.xml']) {
+  for (const route of ['/sitemap.xml']) {
     const response = await page.request.get(`${previewBase}${route}`, { failOnStatusCode: false });
     const body = await response.text();
     if (!response.ok()) fail(`${route}: returned HTTP ${response.status()}`);
@@ -183,6 +183,7 @@ async function checkStudyManager(browser) {
     if (method === 'GET' && path.endsWith('/git/ref/heads/main')) return reply({ object: { sha: head } });
     if (method === 'GET' && path.includes('/git/commits/')) return reply({ tree: { sha: currentTree } });
     if (method === 'GET' && path.includes('/git/trees/')) return reply({ truncated: false, tree: entries });
+    if (method === 'GET' && path.endsWith('/git/blobs/' + '7'.repeat(40))) return reply({ content: Buffer.from(JSON.stringify([{id:'mock-project',path:'/mock',group:'research',zh:{title:'测试项目',summary:'原始内容'},en:{title:'Mock project',summary:'Original'}}])).toString('base64') });
     if (method === 'GET' && path.includes('/git/blobs/')) return reply({ content: Buffer.from(order).toString('base64') });
     if (path.includes('/actions/runs')) return reply({ workflow_runs: [] });
     if (method === 'GET' && path.endsWith('/commits')) return reply([{sha: publishedHead, commit: { message: 'Mock study revision', committer: { date: '2026-12-09T00:00:00Z' }}}]);
@@ -302,18 +303,15 @@ async function checkStudyManager(browser) {
     await page.locator('#history-list .history-row').first().waitFor();
     await page.locator('#close-history').click();
     const beforeStudioWrites = writes;
+    entries.push({path:'src/data/portfolio.json',type:'blob',sha:'7'.repeat(40)});
     await page.locator('#open-content').click();
-    await page.locator('#studio-new').click();
-    await page.locator('#studio-slug').fill('test-local-draft');
-    await page.locator('#studio-language').selectOption('en');
-    await page.locator('#studio-create button[type="submit"]').click();
-    await page.locator('#studio-fields textarea').waitFor();
-    await page.locator('#studio-fields textarea').fill('A local draft only.');
+    await page.locator('#studio-fields textarea').first().waitFor();
+    await page.locator('#studio-fields textarea').first().fill('A local project draft only.');
     await page.waitForFunction(() => document.querySelector('#studio-status').textContent.includes('草稿已保存'));
     await page.locator('#close-studio').click();
     await page.locator('#open-content').click();
-    await page.locator('#studio-fields textarea').waitFor();
-    if ((await page.locator('#studio-fields textarea').inputValue()) !== 'A local draft only.') fail('New article draft was not restored');
+    await page.locator('#studio-fields textarea').first().waitFor();
+    if ((await page.locator('#studio-fields textarea').first().inputValue()) !== 'A local project draft only.') fail('Project draft was not restored');
     if (writes !== beforeStudioWrites) fail('Content studio wrote before publish confirmation');
     await page.locator('#close-studio').click();
     for (const width of [320, 390, 1440]) {
@@ -495,7 +493,7 @@ async function checkEditorialHome(page) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
       const ids = await page.locator('.editorial-content > section').evaluateAll((sections) => sections.map((s) => s.id));
-      if (ids.join(',') !== 'about,works,experience,writing,learning') {
+      if (ids.join(',') !== 'about,works,experience,learning') {
         fail(`${prefix}: editorial section order changed: ${ids.join(',')}`);
       }
       if (await page.locator('.editorial-identity .identity-name').count()) fail(`${prefix}: real name remains in brand sidebar`);
@@ -535,10 +533,10 @@ async function checkPortfolio(page) {
       }
     }
     await page.goto(`${previewBase}${prefix}/profile`, { waitUntil: 'load' });
-    if ((await page.locator('#projects .work-card').count()) !== 6) {
+    if ((await page.locator('#projects .project-entry').count()) !== 6) {
       fail(`${prefix}/profile: selected works are incomplete`);
     }
-    await page.locator('#projects .work-card').first().click();
+    await page.locator('#projects .project-entry').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
     const expected = prefix
       ? ['Approach', 'Contribution', 'Results and progress', 'Validation']
@@ -666,7 +664,7 @@ async function checkReadingAndCases(page) {
     }
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) fail(route + ': case page overflow');
   }
-  const article = '/silicon-ashes/writing/ai-research-efficiency-101/';
+  const article = '/silicon-ashes/courses/ai-research-efficiency/01-ai-history/';
   const key = 'fluxian-reading:' + article.replace(/\/$/, '');
   await page.goto(previewBase + '/', { waitUntil: 'load' });
   await page.evaluate(k => localStorage.setItem(k, '0.45'), key);

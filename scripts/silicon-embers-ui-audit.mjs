@@ -10,16 +10,12 @@ const allowedSaControl = new Set([
 const shellContentComponents = [
   'src/components/StudyLibrary.astro',
   'src/components/SiliconAshesHome.astro',
-  'src/components/WritingHub.astro',
-  'src/components/silicon-embers/SiliconEmbersArticlePage.astro',
 ];
 const staticBrandPages = [
   'src/pages/index.astro',
   'src/pages/en/index.astro',
   'src/pages/resources.astro',
   'src/pages/en/resources.astro',
-  'src/pages/silicon-ashes/writing.astro',
-  'src/pages/en/silicon-ashes/writing.astro',
 ];
 const forbiddenLocalButtonSelectors = [
   '.gateway-link',
@@ -110,7 +106,7 @@ if (
 ) {
   failures.push('site frame must normalize home paths before selecting the footer variant');
 }
-if (!/routePath\('writing', lang\)/.test(siteFrameSource) || !/routePath\('resources', lang\)/.test(siteFrameSource)) {
+if (!/routePath\('resources', lang\)/.test(siteFrameSource)) {
   failures.push('Brand navigation paths must be derived from the route contract');
 }
 
@@ -144,7 +140,6 @@ for (const relative of ['src/pages/observatory.astro', 'src/pages/en/observatory
 }
 
 const editorialComponents = [
-  ['src/components/silicon-embers/WritingPreview.astro', 'writing-arrow'],
   ['src/components/silicon-embers/BrandNav.astro', 'aperture'],
   ['src/components/silicon-embers/SiliconEmbersFooter.astro', 'footer-link'],
 ];
@@ -169,14 +164,13 @@ if (!/font-size:\s*clamp\([^;]+5\.2rem\)/.test(heroSource)) {
 for (const [relative, marker] of [
   ['src/components/silicon-embers/BrandManifesto.astro', 'principle-trace'],
   ['src/components/silicon-embers/MethodStrip.astro', 'method-track'],
-  ['src/components/silicon-embers/WritingPreview.astro', 'writing-rule'],
   ['src/components/silicon-embers/SignalLinksSection.astro', 'resource-record'],
 ]) {
   if (!read(relative).includes(marker)) failures.push(`${relative}: missing precision marker ${marker}`);
 }
 for (const forbidden of ['7.4rem', '6.3rem']) {
   if (
-    [manifestoSource, read('src/components/silicon-embers/WritingPreview.astro')].some((source) =>
+    [manifestoSource].some((source) =>
       source.includes(forbidden),
     )
   ) {
@@ -192,8 +186,8 @@ for (const [relative, marker] of [
 
 const navBlocks = [...homeCopySource.matchAll(/nav:\s*\[([\s\S]*?)\],/g)].map((match) => match[1]);
 const expectedNavLabels = [
-  ['博客', '复习资料', '关于'],
-  ['Blog', 'Study archive', 'About'],
+  ['资源', '关于'],
+  ['Resources', 'About'],
 ];
 if (navBlocks.length !== expectedNavLabels.length) {
   failures.push('Brand copy must define exactly one Chinese and one English primary nav');
