@@ -60,8 +60,7 @@ const copy = isZh
           <a class="btn primary" href={`${base}/projects`}>
             {isZh ? '科研与工程作品集' : 'Research & engineering portfolio'}
           </a>
-          <a class="btn" href={`${base}/cv`}>{isZh ? '科研简历' : 'Curriculum vitae'}</a>
-          <a class="btn" href={`${base}/materials`}>{copy.materials}</a>
+          <a class="btn" href={`${base}/resume-academic`}>{isZh ? '科研简历' : 'Curriculum vitae'}</a>
         </div>
       </div>
       <aside class="profile-card" id="contact">
@@ -560,5 +559,37 @@ const copy = isZh
     grid-column: 1 / -1;
     justify-self: start;
     margin-top: var(--space-2);
+  }
+
+  @media (max-width: 640px) {
+    .profile-card {
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: var(--space-3);
+      padding: var(--space-3);
+    }
+
+    .profile-card > img {
+      width: 52px;
+      height: 52px;
+    }
+
+    .profile-card-copy a,
+    .section-line > a {
+      min-height: 44px;
+    }
+
+    .section-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0 8px;
+    }
+
+    .profile-sections {
+      gap: var(--space-6);
+    }
+
+    .panel {
+      padding: var(--space-3);
+    }
   }
 </style>
