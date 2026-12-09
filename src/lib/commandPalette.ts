@@ -8,9 +8,9 @@ type SearchItem = {
 };
 
 const dialog = document.querySelector<HTMLDialogElement>('#fluxian-command');
-if (dialog) initialize(dialog);
+if (dialog) initializePalette(dialog);
 
-function initialize(panel: HTMLDialogElement) {
+function initializePalette(panel: HTMLDialogElement) {
   const input = panel.querySelector<HTMLInputElement>('input');
   const results = panel.querySelector<HTMLElement>('.command-results');
   const status = panel.querySelector<HTMLElement>('.command-status');
@@ -142,7 +142,7 @@ function initialize(panel: HTMLDialogElement) {
       event.preventDefault();
       selected = (selected + (event.key === 'ArrowDown' ? 1 : -1) + nodes.length) % nodes.length;
       nodes.forEach((node, index) => node.toggleAttribute('data-selected', index === selected));
-      nodes[selected].scrollIntoView({ block: 'nearest' });
+      nodes[selected]?.scrollIntoView({ block: 'nearest' });
     } else if (event.key === 'Enter' && document.activeElement === input) {
       event.preventDefault();
       nodes[selected]?.click();

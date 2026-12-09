@@ -154,6 +154,10 @@ const sections = [
     <section id="learning">
       <h2>{sections[4].title}</h2>
       <div class="entry-list">
+        <a class="editorial-entry" href={`${routePath('resources', lang)}#study-materials`}>
+          <h3>{isZh ? '复习资料库' : 'Study archive'} ↗</h3>
+          <p>{isZh ? '课程复习笔记与原创整理，公开下载。' : 'Original study notes and course materials for download.'}</p>
+        </a>
         <a class="editorial-entry" href={`${coursePaths[lang]}/`}>
           <h3>{isZh ? 'AI 编程与科研效率' : 'AI programming and research efficiency'} ↗</h3>
         </a>

@@ -33,3 +33,6 @@ Reading progress now uses local path-specific state, a lightweight progress indi
 
 ## Owner refinements
 Keep the black hole at constant initial brightness; remove the legal name from the sidebar. Omit routine class and teaching liaison roles from public experience views. Do not display the main-site QR on any web page or printable resume; retain its static asset and the stable root URL for existing printed codes. Keep contact QR dialogs intact.
+
+## Study archive
+The public study archive lives at the top of the existing bilingual resources hub and is linked from the home learning section and search index. The build scans public/study-materials recursively, groups documents by their first folder, and exposes file size, format, preview (where supported), and direct downloads. No files are published until the owner places cleared materials in this public folder. Do not upload restricted course materials, exam papers, personal information, or third-party copyrighted work without permission.

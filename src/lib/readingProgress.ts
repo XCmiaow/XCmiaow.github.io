@@ -1,8 +1,8 @@
 const tools = document.querySelector<HTMLElement>('[data-reading-tools]');
 const content = document.querySelector<HTMLElement>('.article-page .prose, .course-prose');
-if (tools && content) initialize(tools, content);
+if (tools && content) initializeReading(tools, content);
 
-function initialize(panel: HTMLElement, prose: HTMLElement) {
+function initializeReading(panel: HTMLElement, prose: HTMLElement) {
   const progress = panel.querySelector<HTMLProgressElement>('progress');
   const resume = panel.querySelector<HTMLButtonElement>('[data-reading-resume]');
   if (!progress || !resume) return;
