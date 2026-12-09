@@ -31,6 +31,9 @@
   --reading-width: 760px;
   --editorial-width: 1120px;
   --control-height: 44px;
+  --motion-fast: 160ms;
+  --motion-normal: 240ms;
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
   --text-small: 0.875rem;
   --text-body: 1rem;
   --text-item: clamp(1rem, 1.35vw, 1.2rem);
@@ -1013,4 +1016,43 @@ body.resume-site {
 .resume-site .hero-actions .btn {
   white-space: normal;
   word-break: keep-all;
+}
+
+/* Interactive feedback without moving the reading surface. */
+@media (prefers-reduced-motion: no-preference) {
+  .resume-site :is(.nav-links a, .section-nav a, .btn, .work-card),
+  .sa-shell :is(.resource-row, .article-card, .footer-link, .sa-control) {
+    transition:
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      color var(--motion-fast) ease;
+  }
+
+  :is(.project-filters button, .index-search button, .btn, .sa-control, .theme-toggle, .theme-control):active {
+    opacity: 0.76;
+  }
+}
+
+.resume-site :is(.compact-award, .project-row, .skill-line) {
+  border-radius: 0;
+}
+
+.resume-site :is(.project-row, .compact-award):focus-within {
+  background: var(--surface);
+}
+
+.resume-site :is(.hero-actions, .related-links) {
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .resume-site .hero-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .resume-site .hero-actions .btn {
+    min-height: 44px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
