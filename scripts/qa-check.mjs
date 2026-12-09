@@ -167,37 +167,75 @@ async function checkXml(page) {
 async function checkStudyManager(browser) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   const errors = [];
-  let published = false;
+  const initialHead = 'a'.repeat(40), unrelatedHead = 'b'.repeat(40), publishedHead = 'c'.repeat(40);
+  const initialTree = 'd'.repeat(40), unrelatedTree = 'e'.repeat(40), publishedTree = 'f'.repeat(40);
+  let head = initialHead, currentTree = initialTree, writes = 0, patches = 0, rejectWrite = true;
+  let entries = [], pendingEntries = [], order = '', validAuth = false;
+  const blobs = new Map();
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route('https://api.github.com/**', async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    const path = url.pathname;
+    const request = route.request(), url = new URL(request.url()), path = url.pathname, method = request.method();
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, PATCH, OPTIONS' };
-    if (request.method() === 'OPTIONS') {
-      await route.fulfill({ status: 204, headers });
-      return;
+    const reply = (body, status = 200) => route.fulfill({ status, headers, json: body });
+    if (method === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    if (path === '/user') return validAuth ? reply({ login: 'XCmiaow' }) : reply({}, 401);
+    if (path === '/repos/XCmiaow/XCmiaow.github.io') return reply({ permissions: { push: true } });
+    if (method === 'GET' && path.endsWith('/git/ref/heads/main')) return reply({ object: { sha: head } });
+    if (method === 'GET' && path.includes('/git/commits/')) return reply({ tree: { sha: currentTree } });
+    if (method === 'GET' && path.includes('/git/trees/')) return reply({ truncated: false, tree: entries });
+    if (method === 'GET' && path.includes('/git/blobs/')) return reply({ content: Buffer.from(order).toString('base64') });
+    if (path.includes('/actions/runs')) return reply({ workflow_runs: [] });
+    writes++;
+    if (rejectWrite) return reply({}, 403);
+    const data = request.postDataJSON();
+    if (method === 'POST' && path.endsWith('/git/blobs')) {
+      const sha = (blobs.size + 1).toString(16).padStart(40, '0');
+      blobs.set(sha, Buffer.from(data.content, 'base64'));
+      return reply({ sha }, 201);
     }
-    let body;
-    if (request.method() === 'GET' && path.endsWith('/git/ref/heads/main')) body = { object: { sha: 'mock-head' } };
-    else if (request.method() === 'GET' && path.endsWith('/git/commits/mock-head')) body = { tree: { sha: 'mock-tree' } };
-    else if (request.method() === 'GET' && path.endsWith('/git/trees/mock-tree')) body = { truncated: false, tree: [] };
-    else {
-      published = true;
-      await route.fulfill({ status: 403, headers, body: '{}' });
-      return;
+    if (method === 'POST' && path.endsWith('/git/trees')) {
+      if (data.base_tree !== unrelatedTree) fail('Study manager did not rebase onto unrelated remote changes');
+      pendingEntries = data.tree;
+      return reply({ sha: publishedTree }, 201);
     }
-    await route.fulfill({ status: 200, headers, json: body });
+    if (method === 'POST' && path.endsWith('/git/commits')) {
+      if (data.parents[0] !== unrelatedHead) fail('Study manager used a stale commit parent');
+      return reply({ sha: publishedHead }, 201);
+    }
+    if (method === 'PATCH' && path.endsWith('/git/refs/heads/main')) {
+      if (data.force !== false || data.sha !== publishedHead) fail('Study manager used unsafe ref update');
+      patches++;
+      head = publishedHead;
+      currentTree = publishedTree;
+      entries = pendingEntries.filter(x => x.sha !== null).map(x => {
+        if (x.path === 'src/data/study-order.json') {
+          order = x.content;
+          return { path: x.path, type: 'blob', sha: '9'.repeat(40) };
+        }
+        return { path: x.path, type: 'blob', sha: x.sha, size: blobs.get(x.sha)?.length || 0 };
+      });
+      // Simulate a successful server write whose response was lost.
+      return route.abort('failed');
+    }
+    return reply({}, 400);
   });
   try {
     await page.goto(previewBase + '/admin/resources/', { waitUntil: 'load' });
-    await page.locator('#token').fill('mock-test-token');
+    await page.locator('#token').fill('mock-invalid-token');
     await page.locator('#connect-button').click();
-    await page.locator('#workspace').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('401'));
+    if (await page.locator('#workspace').isVisible()) fail('Invalid authorization opened the manager');
+    validAuth = true;
+    const connect = async () => {
+      await page.locator('#token').fill('mock-test-token');
+      await page.locator('#connect-button').click();
+      await page.locator('#workspace').waitFor({ state: 'visible' });
+    };
+    await connect();
     if (await page.locator('#token').inputValue()) fail('Study manager retained token in input');
     await page.locator('#new-course').click();
     await page.locator('#edit-value').fill('临时测试科目');
-    await page.locator('#edit-form button[type="submit"], #edit-form button.primary').last().click();
+    await page.locator('#edit-form button.primary').click();
     await page.locator('#files').setInputFiles({ name: '测试.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF') });
     await page.locator('#file-list .file-row').waitFor();
     await page.evaluate(() => {
@@ -214,10 +252,29 @@ async function checkStudyManager(browser) {
     await page.locator('#delete-selected').click();
     if (await page.locator('#file-list .file-row').count()) fail('Study manager batch deletion failed');
     await page.locator('#undo').click();
-    await page.locator('#publish').click();
-    if (!(await page.locator('#confirm-publish').isDisabled())) fail('Study manager publishes without approval');
-    await page.locator('#cancel-review').click();
-    if (published) fail('Study manager wrote remotely before confirmation');
+    await page.waitForFunction(() => document.querySelector('#draft-status').textContent.includes('草稿已保存'));
+    if (writes) fail('Study manager wrote remotely before confirmation');
+    await page.reload();
+    await connect();
+    if ((await page.locator('#file-list .file-row').count()) !== 2) fail('Study manager failed to restore uploaded files');
+    const review = async () => {
+      await page.locator('#publish').click();
+      if (!(await page.locator('#confirm-publish').isDisabled())) fail('Study manager publishes without approval');
+      await page.locator('#approved').check();
+      await page.locator('#confirm-publish').click();
+    };
+    await review();
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('403'));
+    if ((await page.locator('#file-list .file-row').count()) !== 2) fail('Failed upload lost draft files');
+    rejectWrite = false;
+    head = unrelatedHead;
+    currentTree = unrelatedTree;
+    await review();
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('提交成功'));
+    if (patches !== 1 || blobs.size !== 2 || ![...blobs.values()].every(b => b.subarray(0, 5).toString() === '%PDF-')) {
+      fail('Study manager failed to publish exact files once');
+    }
+    if (!(await page.locator('#publish').isDisabled())) fail('Study manager retained dirty state after successful commit');
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) fail('Study manager overflow at ' + width);
