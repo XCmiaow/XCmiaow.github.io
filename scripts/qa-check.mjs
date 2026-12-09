@@ -307,9 +307,11 @@ async function checkInteractions(page) {
   }
 
   await page.goto(`${previewBase}/`, { waitUntil: 'load' });
-  if ((await page.locator('.editorial-right .gravity-window .black-hole-scene').count()) !== 1) {
-    fail('Editorial home lost its right-column gravity background');
+  if ((await page.locator('.editorial-home > .gravity-background .black-hole-scene').count()) !== 1) {
+    fail('Editorial home lost its centered gravity background');
   }
+  if ((await page.locator('.gravity-background .lens-flow').count()) !== 9) fail('Gravity backdrop is missing its flowing contours');
+  if ((await page.locator('.editorial-content .project-entry .entry-meta').count()) !== 0) fail('Project index exposes redundant status labels');
   if ((await page.locator('.editorial-content .project-entry').count()) !== 6) {
     fail('Editorial home is missing selected projects');
   }
@@ -378,7 +380,7 @@ async function checkPortfolio(page) {
     }
     await page.locator('#projects .work-card').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
-    if ((await page.locator('.case-index section').count()) !== 6) {
+    if ((await page.locator('.case-index section').count()) !== 3) {
       fail(`${prefix}/research/bioisosteres: case structure is incomplete`);
     }
   }
