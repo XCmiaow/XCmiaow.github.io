@@ -279,7 +279,7 @@ async function checkInteractions(page) {
   if ((await page.locator('.editorial-home .black-hole-scene').count()) !== 1)
     fail('Brand home lost its black-hole visual');
   if ((await page.locator('canvas[data-ember-canvas]').count()) !== 1) fail('Brand home lost its ember canvas');
-  const homeChildren = page.locator('#main > *');
+  const homeChildren = page.locator('#main > :not(script)');
   if (
     (await homeChildren.count()) !== 1 ||
     !(await homeChildren.first().evaluate((element) => element.matches('.editorial-home')))
