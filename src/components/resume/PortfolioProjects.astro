@@ -19,18 +19,28 @@ const groups = [
 ];
 ---
 
-<div class="portfolio-groups">
+<div class="portfolio-groups" data-project-filter>
+  {
+    !nested && (
+      <div class="project-filters" hidden data-filter-controls role="group" aria-label={isZh ? '项目领域' : 'Project fields'}>
+        <button type="button" data-filter="all" aria-pressed="true">{isZh ? '全部' : 'All'}</button>
+        {groups.map((group) => (
+          <button type="button" data-filter={group.id} aria-pressed="false">{group.title}</button>
+        ))}
+      </div>
+    )
+  }
   {
     groups.map((group) => (
-      <section class="portfolio-group" aria-label={group.title}>
+      <section class="portfolio-group" data-project-group={group.id} aria-label={group.title}>
         <GroupHeading class="group-name">{group.title}</GroupHeading>
         <div class="project-grid">
           {projects
             .filter((project) => project.group === group.id)
             .map((project) => (
               <a class="work-card" href={`${base}${project.path}`}>
-                <span class="work-status">{project[lang].status}</span>
                 <WorkHeading class="work-title">{project[lang].title}</WorkHeading>
+                <span class="work-status">{project[lang].status}</span>
                 <p>{project[lang].summary}</p>
                 <span class="work-link">
                   {isZh ? '查看项目' : 'View project'} <span aria-hidden="true">↗</span>
@@ -43,7 +53,54 @@ const groups = [
   }
 </div>
 
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-project-filter]')) {
+    const controls = root.querySelector<HTMLElement>('[data-filter-controls]');
+    if (!controls) continue;
+    controls.hidden = false;
+    const buttons = controls.querySelectorAll<HTMLButtonElement>('button[data-filter]');
+    const groups = root.querySelectorAll<HTMLElement>('[data-project-group]');
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+        for (const group of groups) {
+          group.hidden = button.dataset.filter !== 'all' && group.dataset.projectGroup !== button.dataset.filter;
+        }
+      });
+    }
+  }
+</script>
+
 <style>
+  .project-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: var(--space-3);
+  }
+
+  .project-filters button {
+    min-height: var(--control-height);
+    padding: 0 var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    color: var(--muted);
+    background: transparent;
+  }
+
+  .project-filters button:hover,
+  .project-filters button[aria-pressed='true'] {
+    border-color: var(--line);
+    color: var(--primary);
+    background: var(--surface);
+  }
+
+  .project-filters[hidden],
+  .portfolio-group[hidden] {
+    display: none;
+  }
+
   .portfolio-groups {
     display: grid;
     gap: var(--space-6);
@@ -79,11 +136,13 @@ const groups = [
     border-radius: var(--radius);
     background: var(--surface);
     padding: var(--space-5);
+    transition: border-color 180ms ease, background-color 180ms ease;
   }
 
   .work-card:hover,
   .work-card:focus-visible {
     border-color: var(--accent);
+    background: var(--surface-strong);
   }
 
   .work-status {
@@ -115,6 +174,15 @@ const groups = [
     color: var(--secondary);
     font-size: var(--text-small);
     font-weight: 650;
+  }
+
+  .work-link span {
+    transition: transform 180ms ease;
+  }
+
+  .work-card:hover .work-link span,
+  .work-card:focus-visible .work-link span {
+    transform: translate(2px, -2px);
   }
 
   @media (max-width: 680px) {
