@@ -223,12 +223,18 @@ const { title, note, links, variant = 'default' } = Astro.props;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.8;
+    transition: transform 180ms ease;
   }
 
   .footer-link:hover,
   .footer-link:focus-visible {
     color: var(--paper);
     outline: none;
+  }
+
+  .footer-link:hover .footer-icon,
+  .footer-link:focus-visible .footer-icon {
+    transform: translateY(-2px);
   }
 
   .footer-link:hover::after,
@@ -253,6 +259,12 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
     .contact {
       gap: 3rem;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .contact .footer-link span {
+      display: none;
     }
   }
 
