@@ -1,11 +1,11 @@
 .sa-shell {
   --font-sans:
-    'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
+    'Glow Sans SC', 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
     'Microsoft YaHei', sans-serif;
   --font-display:
-    'Segoe UI Variable', 'Avenir Next', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei',
+    'Glow Sans SC', 'Segoe UI Variable', 'Avenir Next', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei',
     sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
 
 html:has(.silicon-embers-document) {
@@ -539,4 +539,34 @@ html[data-theme='dark'] body.silicon-embers-document {
     min-width: 0;
     overflow-wrap: anywhere;
   }
+}
+
+/* The personal homepage is a reading page, not a poster. */
+.sa-shell {
+  --editorial-ink: var(--paper);
+}
+
+.sa-shell[data-page='editorial'] {
+  overflow: clip;
+  background: var(--coal);
+}
+
+.sa-shell[data-page='editorial']::before,
+.sa-shell[data-page='editorial']::after {
+  opacity: 0;
+}
+
+.sa-shell[data-page='editorial'] .editorial-home h2 {
+  font-size: var(--editorial-section-size);
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.sa-shell[data-page='editorial'] .editorial-home h3 {
+  letter-spacing: 0;
+}
+
+.sa-shell[data-page='editorial'] .editorial-home a:focus-visible {
+  outline: 2px solid var(--ember-strong);
+  outline-offset: 3px;
 }
