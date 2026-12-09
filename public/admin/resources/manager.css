@@ -198,3 +198,5 @@ body.study-manager {
 @media (prefers-reduced-motion: reduce) {
   .study-manager *, .study-manager *::before, .study-manager *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+.study-manager .file-row .tools button { font-size: var(--text-small); }

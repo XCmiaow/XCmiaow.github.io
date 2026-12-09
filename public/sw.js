@@ -1,4 +1,4 @@
-const CACHE = 'resume-v26';
+const CACHE = 'resume-v27';
 const ROUTE_CONTRACT = '/route-contract.json';
 const CACHEABLE_PREFIXES = ['/assets/', '/styles/', '/silicon-ashes/courses/ai-research-efficiency/'];
 const BYPASS_PREFIXES = ['/admin/', '/write/'];
@@ -60,7 +60,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return;
+  if (url.origin !== location.origin || isBypassed(url)) return;
   e.respondWith(handleFetch(e.request, url));
 });
 
@@ -76,7 +76,7 @@ async function handleFetch(request, url) {
         }
         return res;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match('/')));
+      .catch(() => caches.match(request).then((cached) => cached || Response.error()));
   }
 
   if (!cacheable) {

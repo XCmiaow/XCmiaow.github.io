@@ -256,6 +256,14 @@ async function checkStudyManager(browser) {
       document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
     });
     await page.locator('#file-list .file-row').nth(1).waitFor();
+    const originalNames = await page.locator('#file-list .file-copy strong').allTextContents();
+    page.once('dialog', dialog => dialog.accept());
+    const chooser = page.waitForEvent('filechooser');
+    await page.locator('#file-list .file-row').first().getByRole('button', { name: '替换', exact: true }).click();
+    await (await chooser).setFiles({ name: '新版文件.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%replacement\n%%EOF') });
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('原下载地址不变'));
+    if (JSON.stringify(await page.locator('#file-list .file-copy strong').allTextContents()) !== JSON.stringify(originalNames)) fail('Replacement changed public filename');
+    await page.locator('#undo').click();
     await page.locator('#undo').click();
     if ((await page.locator('#file-list .file-row').count()) !== 1) fail('Study manager undo failed');
     await page.locator('#redo').click();

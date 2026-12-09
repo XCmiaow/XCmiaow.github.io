@@ -77,6 +77,14 @@ try {
     await page.locator('[data-study-query]').fill('');
     await page.locator('[data-study-subject]').selectOption(subjects[0]);
     assert.equal(await page.locator('[data-study-file]:visible').count(), 2, 'Mobile subject filter');
+    assert.equal(new URL(page.url()).searchParams.get('subject'), subjects[0], 'Shareable subject filter');
+    await page.reload();
+    await page.locator('[data-study-query]').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('[data-study-subject]').inputValue(), subjects[0], 'Subject restored from URL');
+    assert.equal(await page.locator('[data-study-file]:visible').count(), 2, 'Reload restores filter');
+    await page.goto(base + locale + '/resources/?q=nonmatching#' + index[0].id, { waitUntil: 'load' });
+    await page.locator('[data-study-query]').waitFor({ state: 'visible' });
+    assert.ok(await page.locator('#' + index[0].id).isVisible(), 'Direct resource link reveals target');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'Mobile resource overflow');
     await page.setViewportSize({ width: 1440, height: 900 });
   }

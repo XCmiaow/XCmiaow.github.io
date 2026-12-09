@@ -26,6 +26,7 @@ const copy = isZh
       view: '预览',
       download: '下载',
       reset: '清除筛选',
+      share: '复制链接',
       empty: '暂无已发布的复习资料。',
       noMatches: '没有匹配的资料，请尝试其他关键词或清除筛选。',
       other: '其他资料',
@@ -46,6 +47,7 @@ const copy = isZh
       view: 'View',
       download: 'Download',
       reset: 'Clear filters',
+      share: 'Copy link',
       empty: 'No study files have been published yet.',
       noMatches: 'No matching files. Try another keyword or clear filters.',
       other: 'Other materials',
@@ -77,9 +79,13 @@ const copy = isZh
       <span>{copy.search}</span>
       <input type="search" data-study-query placeholder={copy.placeholder} autocomplete="off" />
     </label>
-    <button type="button" data-study-reset>{copy.reset}</button>
+    <div class="study-search-actions">
+      <button type="button" data-study-reset>{copy.reset}</button>
+      <button type="button" data-study-share>{copy.share}</button>
+    </div>
   </div>
 
+  <p class="share-status" data-study-share-status role="status"></p>
   <div class="study-layout">
     <aside class="study-filters" data-study-controls hidden aria-label={copy.subject}>
       <label class="filter-field">
@@ -242,7 +248,23 @@ const copy = isZh
     display: flex;
     align-items: end;
     gap: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 12px;
+  }
+
+  .study-search-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .share-status {
+    color: var(--muted);
+    font-size: var(--text-small);
+    margin: 0 0 12px;
+  }
+
+  .share-status:empty {
+    display: none;
   }
 
   .search-field,
@@ -459,8 +481,13 @@ const copy = isZh
     }
 
     .study-search {
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 14px;
+    }
+
+    .search-field {
+      flex-basis: 100%;
     }
   }
 </style>
