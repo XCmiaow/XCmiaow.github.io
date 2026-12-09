@@ -153,7 +153,7 @@ for (const removedHomeDependency of [
   }
 }
 if (!homeSource.includes('editorial-home') || !homeSource.includes('gravity-background') || !homeSource.includes('<EmberField')) {
-  failures.push('brand home must use a two-column editorial layout with a right-column gravity backdrop');
+  failures.push('brand home must use a two-column editorial layout with a centered gravity backdrop');
 }
 for (const relative of ['src/pages/observatory.astro', 'src/pages/en/observatory.astro']) {
   if ((read(relative).match(/<EmberHero\b/g) ?? []).length !== 1) {
