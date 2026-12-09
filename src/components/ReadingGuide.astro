@@ -1,0 +1,176 @@
+---
+interface Props {
+  lang: 'zh' | 'en';
+  target: string;
+}
+
+const { lang, target } = Astro.props;
+const isZh = lang === 'zh';
+---
+
+<aside class="reading-guide" data-reading-guide data-target={target} hidden>
+  <div class="reading-progress">
+    <label>{isZh ? '阅读进度' : 'Reading progress'} <output>0%</output>
+      <progress max="100" value="0"></progress>
+    </label>
+  </div>
+  <details open>
+    <summary>{isZh ? '本文目录' : 'On this page'}</summary>
+    <nav aria-label={isZh ? '本文目录' : 'On this page'}></nav>
+  </details>
+  <button type="button" data-reading-top>{isZh ? '回到开头 ↑' : 'Back to top ↑'}</button>
+</aside>
+
+<script>
+  for (const guide of document.querySelectorAll<HTMLElement>('[data-reading-guide]')) {
+    const content = document.getElementById(guide.dataset.target ?? '');
+    const nav = guide.querySelector('nav');
+    const progress = guide.querySelector('progress');
+    const output = guide.querySelector('output');
+    if (!content || !nav || !progress || !output) continue;
+    const headings = Array.from(content.querySelectorAll<HTMLHeadingElement>('h2, h3'));
+    if (headings.length === 0) continue;
+    const links = headings.map((heading, index) => {
+      if (!heading.id) {
+        let id = `${content.id}-section-${index + 1}`;
+        while (document.getElementById(id)) id += '-section';
+        heading.id = id;
+      }
+      const link = document.createElement('a');
+      link.href = `#${encodeURIComponent(heading.id)}`;
+      link.textContent = heading.textContent ?? '';
+      link.classList.toggle('subheading', heading.tagName === 'H3');
+      nav.append(link);
+      return link;
+    });
+    guide.hidden = false;
+    if (matchMedia('(max-width: 860px)').matches) guide.querySelector('details')?.removeAttribute('open');
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const bounds = content.getBoundingClientRect();
+      const span = Math.max(1, bounds.height - innerHeight + 100);
+      const value = Math.round(Math.max(0, Math.min(1, (100 - bounds.top) / span)) * 100);
+      progress.value = value;
+      output.value = `${value}%`;
+      let active = 0;
+      headings.forEach((heading, index) => {
+        if (heading.getBoundingClientRect().top <= 150) active = index;
+      });
+      links.forEach((link, index) => {
+        if (index === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    guide.querySelector('[data-reading-top]')?.addEventListener('click', () => {
+      content.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
+    schedule();
+  }
+</script>
+
+<style>
+  .reading-guide {
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    min-width: 0;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .reading-guide[hidden] {
+    display: none;
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  output {
+    font-variant-numeric: tabular-nums;
+  }
+
+  progress {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 6px;
+    accent-color: var(--ember-strong);
+  }
+
+  details {
+    margin-top: var(--space-4);
+  }
+
+  summary,
+  button {
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  summary {
+    line-height: 44px;
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  nav {
+    display: grid;
+    gap: 2px;
+  }
+
+  nav :global(a) {
+    display: block;
+    padding: 8px 10px;
+    border-left: 2px solid transparent;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  nav :global(a.subheading) {
+    padding-left: 22px;
+    font-size: 0.85em;
+  }
+
+  nav :global(a[aria-current='location']) {
+    border-color: var(--ember-strong);
+    color: var(--paper);
+    background: var(--surface);
+  }
+
+  button {
+    margin-top: var(--space-3);
+    border: 0;
+    padding: 0;
+    color: var(--ember-strong);
+    background: transparent;
+  }
+
+  @media (max-width: 860px) {
+    .reading-guide {
+      position: static;
+      max-height: none;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+
+  @media print {
+    .reading-guide {
+      display: none;
+    }
+  }
+</style>
