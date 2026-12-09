@@ -22,14 +22,6 @@ const staticBrandPages = [
   'src/pages/silicon-ashes/writing.astro',
   'src/pages/en/silicon-ashes/writing.astro',
 ];
-const compatibilityPages = [
-  'src/pages/silicon-ashes.astro',
-  'src/pages/en/silicon-ashes.astro',
-  'src/pages/blog/index.astro',
-  'src/pages/en/blog/index.astro',
-  'src/pages/blog/[slug].astro',
-  'src/pages/en/blog/[slug].astro',
-];
 const forbiddenLocalButtonSelectors = [
   '.gateway-link',
   '.primary-course-link',
@@ -250,14 +242,6 @@ for (const relative of staticBrandPages) {
   if (!/routePath\(routeId, lang\)/.test(source) || !/routeAlternatePath\(routeId, lang\)/.test(source)) {
     failures.push(`${relative}: static canonical and alternate paths must come from RouteId`);
   }
-}
-
-for (const relative of compatibilityPages) {
-  const source = read(relative);
-  if (!/CompatibilityEntry/.test(source) || !/canonicalPath=\{canonicalPath\}/.test(source)) {
-    failures.push(`${relative}: compatibility pages need canonical metadata and accessible canonical navigation`);
-  }
-  if (/\brender\s*\(/.test(source)) failures.push(`${relative}: compatibility pages must not render duplicate content`);
 }
 
 const routes = JSON.parse(read('src/data/routes.json'));

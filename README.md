@@ -76,7 +76,7 @@ node scripts/course-route-qa.mjs
 | 公开简历 | `/profile/`                                      | `/en/profile/`                                      | 教育、项目、荣誉与能力       |
 | 材料     | `/materials/`                                    | `/en/materials/`                                    | 简历、证明材料与项目资料           |
 
-旧 `/silicon-ashes/` 与 `/blog/` 仅保留无重复正文的兼容入口；旧静态课程 `.html` 不再保留。
+旧品牌首页、旧博客、重复课程网关、公众号/关于、独立证书墙及小型实践页均已删除；内容统一到维护中的入口。
 
 ## 内容维护
 

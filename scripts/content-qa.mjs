@@ -37,7 +37,7 @@ function parseFrontmatter(file) {
 }
 
 function routeForPost(post) {
-  return post.lang === 'en' ? `/en/blog/${post.slug}` : `/blog/${post.slug}`;
+  return post.lang === 'en' ? `/en/silicon-ashes/writing/${post.slug}` : `/silicon-ashes/writing/${post.slug}`;
 }
 
 function distPathForRoute(route) {
@@ -114,6 +114,10 @@ const publishedCountByLang = posts.reduce(
   },
   { zh: 0, en: 0 },
 );
+
+for (const deleted of ['blog', 'en/blog', 'silicon-ashes/about', 'en/silicon-ashes/about', 'silicon-ashes/feed', 'en/silicon-ashes/feed', 'evidence', 'en/evidence', 'cv', 'en/cv', 'computing-lab', 'en/computing-lab', 'ai-km', 'en/ai-km', 'modeling', 'en/modeling', 'chem-ai-lab', 'en/chem-ai-lab', 'silicon-ashes', 'en/silicon-ashes', 'silicon-ashes/courses', 'en/silicon-ashes/courses']) {
+  if (fs.existsSync(path.join(distDir, deleted, 'index.html'))) fail(`obsolete route still generated: /${deleted}`);
+}
 
 assertNoPublicWriteEntry();
 assertNoTokenPersistence();

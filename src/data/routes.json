@@ -288,54 +288,5 @@
     "canonical": true,
     "sitemap": true,
     "pwa": false
-  },
-  {
-    "id": "compat-brand-home",
-    "domain": "compatibility",
-    "kind": "static",
-    "zh": {
-      "path": "/silicon-ashes/",
-      "h1": "硅基余烬"
-    },
-    "en": {
-      "path": "/en/silicon-ashes/",
-      "h1": "silicon-embers"
-    },
-    "canonical": false,
-    "sitemap": false,
-    "pwa": false
-  },
-  {
-    "id": "compat-blog",
-    "domain": "compatibility",
-    "kind": "static",
-    "zh": {
-      "path": "/blog/",
-      "h1": "博客"
-    },
-    "en": {
-      "path": "/en/blog/",
-      "h1": "Blog"
-    },
-    "canonical": false,
-    "sitemap": false,
-    "pwa": false
-  },
-  {
-    "id": "compat-blog-entry",
-    "domain": "compatibility",
-    "kind": "pattern",
-    "source": "blog",
-    "zh": {
-      "path": "/blog/:slug/",
-      "h1": "文章标题"
-    },
-    "en": {
-      "path": "/en/blog/:slug/",
-      "h1": "Article title"
-    },
-    "canonical": false,
-    "sitemap": false,
-    "pwa": false
   }
 ]

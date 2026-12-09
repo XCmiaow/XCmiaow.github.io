@@ -21,9 +21,6 @@ export const routeIds = [
   'resources',
   'writing-entry',
   'resource-entry',
-  'compat-brand-home',
-  'compat-blog',
-  'compat-blog-entry',
 ] as const;
 
 export type RouteId = (typeof routeIds)[number];

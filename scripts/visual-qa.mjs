@@ -830,7 +830,7 @@ try {
     checks.push(check);
   }
 
-  for (const route of ['/materials', '/en/materials', '/projects#chem-ai-lab', '/en/projects#chem-ai-lab', '/blog', '/en/blog']) {
+  for (const route of ['/materials', '/en/materials', '/projects#chem-ai-lab', '/en/projects#chem-ai-lab', '/silicon-ashes/writing/', '/en/silicon-ashes/writing/']) {
     await checkDarkRoute(page, route);
   }
 

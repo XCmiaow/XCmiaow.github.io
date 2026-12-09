@@ -21,9 +21,6 @@ const requiredIds = [
   'resources',
   'writing-entry',
   'resource-entry',
-  'compat-brand-home',
-  'compat-blog',
-  'compat-blog-entry',
 ];
 const expectedStaticPaths = {
   'brand-home': { zh: '/', en: '/en/' },
@@ -42,8 +39,6 @@ const expectedStaticPaths = {
   'resume-career': { zh: '/resume-career', en: '/en/resume-career' },
   writing: { zh: '/silicon-ashes/writing/', en: '/en/silicon-ashes/writing/' },
   resources: { zh: '/silicon-ashes/resources/', en: '/en/silicon-ashes/resources/' },
-  'compat-brand-home': { zh: '/silicon-ashes/', en: '/en/silicon-ashes/' },
-  'compat-blog': { zh: '/blog/', en: '/en/blog/' },
 };
 const expectedPatternRoutes = {
   'writing-entry': {
@@ -57,12 +52,6 @@ const expectedPatternRoutes = {
     source: 'resources',
     zh: '/silicon-ashes/resources/:slug/',
     en: '/en/silicon-ashes/resources/:slug/',
-  },
-  'compat-blog-entry': {
-    domain: 'compatibility',
-    source: 'blog',
-    zh: '/blog/:slug/',
-    en: '/en/blog/:slug/',
   },
 };
 const domains = new Set(['brand', 'resume', 'course', 'compatibility']);
@@ -154,25 +143,6 @@ export function validateRoutes(value) {
     fail(`expected exactly one canonical bilingual brand homepage, got ${brandHomes.length}`);
   }
 
-  const requireCompat = (id, zhPath, enPath) => {
-    const route = routesById.get(id);
-    if (!route) return;
-    if (route.domain !== 'compatibility') fail(`${id} must use compatibility domain`);
-    if (route.kind !== 'static') fail(`${id} must be static`);
-    if (route.zh?.path !== zhPath || route.en?.path !== enPath) {
-      fail(`${id} must map ${zhPath} and ${enPath}`);
-    }
-    if (route.canonical !== false || route.sitemap !== false || route.pwa !== false) {
-      fail(`${id} canonical/sitemap/pwa must all be false`);
-    }
-  };
-  requireCompat(
-    'compat-brand-home',
-    expectedStaticPaths['compat-brand-home'].zh,
-    expectedStaticPaths['compat-brand-home'].en,
-  );
-  requireCompat('compat-blog', expectedStaticPaths['compat-blog'].zh, expectedStaticPaths['compat-blog'].en);
-
   const requirePattern = (id, expected) => {
     const route = routesById.get(id);
     if (!route) return;
@@ -199,6 +169,8 @@ export function validateRoutes(value) {
     }
   }
 
+  if (value.some((route) => route.domain === 'compatibility')) fail('obsolete compatibility routes must not be retained');
+
   return failures;
 }
 
@@ -217,15 +189,6 @@ if (!fs.existsSync(contractPath)) {
 } else {
   const routes = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
   failures.push(...validateRoutes(routes));
-
-  const badCompat = structuredClone(routes);
-  const compat = badCompat.find((route) => route.id === 'compat-brand-home');
-  compat.domain = 'brand';
-  compat.canonical = true;
-  expectInvalid('compat contract', badCompat, [
-    'compat-brand-home must use compatibility domain',
-    'compat-brand-home canonical/sitemap/pwa must all be false',
-  ]);
 
   const badDynamic = structuredClone(routes);
   badDynamic.find((route) => route.id === 'writing-entry').kind = 'static';
@@ -249,11 +212,7 @@ if (!fs.existsSync(contractPath)) {
     'unexpected route id: profile-drift',
   ]);
 
-  const badCompatPattern = structuredClone(routes);
-  badCompatPattern.find((route) => route.id === 'compat-blog-entry').canonical = true;
-  expectInvalid('compatibility pattern contract', badCompatPattern, [
-    'compat-blog-entry compatibility routes must set canonical/sitemap/pwa to false',
-  ]);
+
 }
 
 if (failures.length) {
@@ -261,4 +220,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(JSON.stringify({ routeContract: 'ok', negativeCases: 6 }, null, 2));
+console.log(JSON.stringify({ routeContract: 'ok', negativeCases: 4 }, null, 2));
