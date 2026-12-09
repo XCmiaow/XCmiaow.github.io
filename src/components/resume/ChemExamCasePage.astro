@@ -58,6 +58,8 @@ const copy = isZh
         ['文档处理', '结构化文档解析 · 本地 OCR · Jinja2 · LaTeX/PDF'],
         ['验证与发布', 'pytest · Vitest · PyInstaller · electron-builder / NSIS · electron-updater'],
       ],
+      verification: '解析验证',
+      verificationText: '近期解析测试记录覆盖四套试卷、17 页、83 道题；A2 本部卷在关闭 RapidDoc 后检出 15/15 道题。该数据为题目检出结果，不代表公式、答案及题目结构全部识别正确。',
       outcomes: '阶段成果',
       outcomeItems: [
         '2026 年 9 月 9 日公开发布 Windows 正式版 1.0（v1.1.0），具备题库维护、导入、组卷、预览、导出和备份的基础流程。',
@@ -111,6 +113,8 @@ const copy = isZh
         ['Document processing', 'Structured parsing · Local OCR · Jinja2 · LaTeX/PDF'],
         ['Testing & delivery', 'pytest · Vitest · PyInstaller · electron-builder / NSIS · electron-updater'],
       ],
+      verification: 'Parsing validation',
+      verificationText: 'Recent parsing notes cover four papers, 17 pages and 83 questions. With RapidDoc disabled, the A2 campus paper yielded 15 of 15 detected questions. Detection does not establish complete accuracy of formulas, answers or question structure.',
       outcomes: 'Delivered results and current work',
       outcomeItems: [
         'Published Windows Release 1.0 (v1.1.0) on September 9, 2026, covering question-bank maintenance, imports, assembly, preview, export, and backups.',
@@ -127,7 +131,7 @@ const copy = isZh
       <h1>{copy.h1}</h1>
       <div class="hero-actions">
         <a class="btn primary" href={releaseUrl} target="_blank" rel="noopener noreferrer">{copy.release}</a>
-        <a class="btn" href={`${routePath('profile', lang)}#projects`}>{copy.back}</a>
+        <a class="btn" href={routePath('projects', lang)}>{copy.back}</a>
       </div>
       <dl class="project-facts">
         {
@@ -180,6 +184,10 @@ const copy = isZh
           ))
         }
       </dl>
+    </section>
+    <section id="validation">
+      <h2>{copy.verification}</h2>
+      <p>{copy.verificationText}</p>
     </section>
     <section id="outcomes">
       <h2>{copy.outcomes}</h2>
