@@ -39,12 +39,8 @@ const groups = [
             .filter((project) => project.group === group.id)
             .map((project) => (
               <a class="work-card" href={`${base}${project.path}`}>
-                <WorkHeading class="work-title">{project[lang].title}</WorkHeading>
-                <span class="work-status">{project[lang].status}</span>
+                <WorkHeading class="work-title">{project[lang].title} <span class="work-arrow" aria-hidden="true">↗</span></WorkHeading>
                 <p>{project[lang].summary}</p>
-                <span class="work-link">
-                  {isZh ? '查看项目' : 'View project'} <span aria-hidden="true">↗</span>
-                </span>
               </a>
             ))}
         </div>
@@ -122,7 +118,7 @@ const groups = [
   .project-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: 0;
   }
 
   .work-card {
@@ -146,11 +142,6 @@ const groups = [
     background: var(--surface-strong);
   }
 
-  .work-status {
-    color: var(--muted);
-    font-size: var(--text-small);
-  }
-
   .work-title {
     margin: 0;
     color: var(--primary);
@@ -166,23 +157,14 @@ const groups = [
     overflow-wrap: anywhere;
   }
 
-  .work-link {
-    display: flex;
-    min-height: var(--control-height);
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: 0;
+  .work-arrow {
+    display: inline-block;
     color: var(--secondary);
-    font-size: var(--text-small);
-    font-weight: 650;
-  }
-
-  .work-link span {
     transition: transform 180ms ease;
   }
 
-  .work-card:hover .work-link span,
-  .work-card:focus-visible .work-link span {
+  .work-card:hover .work-arrow,
+  .work-card:focus-visible .work-arrow {
     transform: translate(2px, -2px);
   }
 
