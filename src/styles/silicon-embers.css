@@ -1,10 +1,6 @@
 .sa-shell {
-  --font-sans:
-    'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
-    'Microsoft YaHei', sans-serif;
-  --font-display:
-    'Segoe UI Variable', 'Avenir Next', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei',
-    sans-serif;
+  --font-sans: var(--font-editorial);
+  --font-display: var(--font-editorial);
   --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
 
@@ -59,8 +55,8 @@ html[data-theme='dark'] body.silicon-embers-document {
   --moss: #8e4f35;
   --coal: #f4efe5;
   --coal-2: #eee5d5;
-  --surface: rgba(255, 248, 236, 0.52);
-  --surface-strong: rgba(255, 248, 236, 0.88);
+  --surface: #faf6ee;
+  --surface-strong: #eee5d5;
   --primary-ink: #fff8ec;
   --display-section-max: 3.4rem;
   --space-section: var(--section-space);
@@ -89,8 +85,8 @@ html[data-theme='dark'] body.silicon-embers-document {
   --moss: #c89b52;
   --coal: #080a0b;
   --coal-2: #161a1d;
-  --surface: rgba(230, 216, 188, 0.025);
-  --surface-strong: rgba(230, 216, 188, 0.055);
+  --surface: #161a1d;
+  --surface-strong: #202427;
   --primary-ink: #080a0b;
   --display-section-max: 3.4rem;
   --space-section: var(--section-space);
@@ -185,8 +181,8 @@ html[data-theme='dark'] body.silicon-embers-document {
   margin: 0;
   color: var(--paper);
   font-family: var(--font-display);
-  font-weight: 780;
-  letter-spacing: -0.025em;
+  font-weight: 650;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
@@ -239,8 +235,8 @@ html[data-theme='dark'] body.silicon-embers-document {
   color: var(--paper);
   cursor: pointer;
   font: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: var(--text-small);
+  font-weight: 650;
   text-decoration: none;
   transition:
     transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -282,7 +278,6 @@ html[data-theme='dark'] body.silicon-embers-document {
 
 .sa-shell .sa-control:hover,
 .sa-shell .sa-control:focus-visible {
-  transform: translateY(-1px);
   border-color: var(--ember-strong);
   background: var(--surface-strong);
   color: var(--paper);
@@ -292,7 +287,7 @@ html[data-theme='dark'] body.silicon-embers-document {
 
 .sa-shell .sa-control:hover::after,
 .sa-shell .sa-control:focus-visible::after {
-  transform: translate(0.18rem, -0.18rem);
+  transform: none;
 }
 
 .sa-shell .sa-control.primary:hover,
@@ -304,12 +299,12 @@ html[data-theme='dark'] body.silicon-embers-document {
 }
 
 .sa-shell .sa-control:focus-visible {
-  outline: 2px solid var(--ember-strong);
-  outline-offset: 3px;
+  outline: 3px solid var(--ember-strong);
+  outline-offset: 2px;
 }
 
 .sa-shell .sa-control:active {
-  transform: translateY(1px) scale(0.985);
+  transform: none;
   transition-duration: 70ms;
 }
 
@@ -511,4 +506,21 @@ html[data-theme='dark'] body.silicon-embers-document {
 .sa-shell .sa-control:hover,
 .sa-shell .sa-control:focus-visible {
   transform: none;
+}
+
+/* The home illustration is the only decorative scene; interior pages use paper rhythm. */
+.sa-shell:not([data-page='home']) h1 {
+  font-size: var(--display-page-size);
+  font-weight: 650;
+  line-height: var(--page-title-leading);
+}
+
+.sa-shell:not([data-page='home']) h2 {
+  font-size: var(--section-title-size);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.sa-shell :is(button, input, select, textarea) {
+  font-family: var(--font-editorial);
 }
