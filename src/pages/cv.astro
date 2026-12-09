@@ -1,5 +1,23 @@
 ---
-import PortfolioPage from '../components/resume/PortfolioPage.astro';
+import CompatibilityEntry from '../components/silicon-embers/CompatibilityEntry.astro';
+import SiliconEmbersLayout from '../layouts/SiliconEmbersLayout.astro';
+import { alternatePath, routePath } from '../lib/siteRoutes';
+
+const lang = 'zh' as const;
+const canonicalPath = routePath('resume-academic', lang);
 ---
 
-<PortfolioPage lang="zh" page="cv" />
+<SiliconEmbersLayout
+  lang={lang}
+  title="科研简历"
+  description="科研简历已整合为可直接打印与保存 PDF 的学术简历。"
+  canonicalPath={canonicalPath}
+  alternatePath={alternatePath('resume-academic', lang)}
+>
+  <CompatibilityEntry
+    title="科研简历"
+    message="科研简历已整合为可直接打印与保存 PDF 的学术简历。"
+    href={canonicalPath}
+    action="打开科研简历"
+  />
+</SiliconEmbersLayout>
