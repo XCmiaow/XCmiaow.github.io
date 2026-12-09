@@ -4,6 +4,7 @@ import type { SiliconEmbersLang } from '../data/siliconEmbersHome';
 import { routePath } from '../lib/siteRoutes';
 import { getProfile } from '../lib/resumeData';
 import projects from '../data/portfolio.json';
+import ProjectEntry from './resume/ProjectEntry.astro';
 import EmberField from './silicon-embers/EmberField.astro';
 
 export interface Props {
@@ -13,12 +14,12 @@ export interface Props {
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
 const profile = getProfile(lang);
-const base = isZh ? '' : '/en';
 const posts = (await getCollection('blog', ({ data }) => data.lang === lang && !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 const sections = [
   { id: 'about', title: isZh ? '关于' : 'About' },
+  { id: 'experience', title: isZh ? '经历' : 'Experience' },
   { id: 'works', title: isZh ? '作品' : 'Projects' },
   { id: 'writing', title: isZh ? '文章' : 'Writing' },
   { id: 'learning', title: isZh ? '学习资源' : 'Resources' },
@@ -30,6 +31,8 @@ const sections = [
   <aside class="editorial-identity">
     <h1>FLUXIAN</h1>
     <p class="pen-name">浔川</p>
+    <p class="identity-name">{profile.person.name}</p>
+    <p class="identity-focus">{isZh ? '计算化学 × AI 工程' : 'Computational chemistry × AI engineering'}</p>
     <p class="motto">We must know.<br />We shall know.</p>
     <nav class="section-links" aria-label={isZh ? '首页目录' : 'Home sections'}>
       {sections.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
@@ -37,39 +40,73 @@ const sections = [
     <div class="identity-links">
       <a href={routePath('profile', lang)}>{isZh ? '学术履历' : 'Profile'} ↗</a>
       <a href={routePath('resume-academic', lang)}>{isZh ? '科研简历' : 'CV'} ↗</a>
-      <a href={routePath('observatory', lang)}>{isZh ? '视觉实验' : 'Visual study'} ↗</a>
+      <a href={`https://${profile.person.github}`}>GitHub ↗</a>
+      <a href={`mailto:${profile.person.email}`}>{isZh ? '联系我' : 'Email'}</a>
     </div>
   </aside>
   <div class="editorial-content">
     <section id="about">
       <h2>{sections[0].title}</h2>
       <p class="intro">{profile.person.name} · {profile.education.school} · {profile.education.major}</p>
+      <p>{profile.research.summary}</p>
       <p>
         {
           isZh
-            ? '分子几何、构象与化学信息学；科研自动化与教学软件。'
-            : 'Molecular geometry, conformational analysis, cheminformatics, and research and teaching software.'
+            ? '我将分子计算、数学建模与软件工程结合，通过可核查的计算工作流和实际软件作品探索科研问题。'
+            : 'I connect molecular computation, mathematical modeling and software engineering through verifiable workflows and practical software.'
         }
       </p>
+      <a class="text-link" href={routePath('profile', lang)}>{isZh ? '完整学术档案' : 'Full academic profile'} ↗</a>
     </section>
-    <section id="works">
+    <section id="experience">
       <h2>{sections[1].title}</h2>
       <div class="entry-list">
+        <article class="editorial-entry timeline-entry">
+          <span class="entry-date">{profile.education.period}</span>
+          <div>
+            <h3>{profile.education.school}</h3>
+            <p>{profile.education.major} · {profile.education.degree}</p>
+          </div>
+        </article>
         {
-          projects.map((project) => (
-            <a class="editorial-entry project-entry" href={`${base}${project.path}`}>
-              <h3>
-                {project[lang].title} <span aria-hidden="true">↗</span>
-              </h3>
-              <p>{project[lang].summary}</p>
-            </a>
-          ))
+          [...profile.experience]
+            .sort((a, b) => b.period.localeCompare(a.period))
+            .map((item) => (
+              <article class="editorial-entry timeline-entry">
+                <span class="entry-date">{item.period}</span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.summary}</p>
+                </div>
+              </article>
+            ))
+        }
+        {
+          [...profile.achievements]
+            .filter((item) => item.id === 'mcm-2026-honorable-mention' || item.id === 'cumcm-2024-jiangsu-first')
+            .sort((a, b) => b.year - a.year)
+            .map((item) => (
+              <article class="editorial-entry timeline-entry">
+                <span class="entry-date">{item.period}</span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.summary}</p>
+                </div>
+              </article>
+            ))
         }
       </div>
-      <a class="text-link" href={routePath('projects', lang)}>{isZh ? '全部作品' : 'All projects'} ↗</a>
+      <a class="text-link" href={routePath('resume-academic', lang)}>{isZh ? '查看完整科研简历' : 'View full CV'} ↗</a>
+    </section>
+    <section id="works">
+      <h2>{sections[2].title}</h2>
+      <div class="entry-list project-list">
+        {projects.map((project) => <ProjectEntry {project} {lang} home />)}
+      </div>
+      <a class="text-link" href={routePath('projects', lang)}>{isZh ? '完整作品档案' : 'View project archive'} ↗</a>
     </section>
     <section id="writing">
-      <h2>{sections[2].title}</h2>
+      <h2>{sections[3].title}</h2>
       <p class="intro">{isZh ? '硅基余烬' : 'Silicon Embers'}</p>
       <div class="entry-list">
         {
@@ -79,6 +116,7 @@ const sections = [
               <h3>
                 {post.data.title} <span aria-hidden="true">↗</span>
               </h3>
+              {post.data.description && <p>{post.data.description}</p>}
             </a>
           ))
         }
@@ -86,13 +124,16 @@ const sections = [
       <a class="text-link" href={routePath('writing', lang)}>{isZh ? '全部文章' : 'All writing'} ↗</a>
     </section>
     <section id="learning">
-      <h2>{sections[3].title}</h2>
+      <h2>{sections[4].title}</h2>
       <div class="entry-list">
         <a class="editorial-entry" href={routePath('course-home', lang)}>
           <h3>{isZh ? 'AI 编程与科研效率' : 'AI programming and research efficiency'} ↗</h3>
         </a>
         <a class="editorial-entry" href={routePath('resources', lang)}>
           <h3>{isZh ? '模板与学习资料' : 'Templates and learning materials'} ↗</h3>
+        </a>
+        <a class="editorial-entry" href={routePath('observatory', lang)}>
+          <h3>{isZh ? '视觉实验：引力场' : 'Visual study: gravity field'} ↗</h3>
         </a>
       </div>
     </section>
@@ -109,6 +150,7 @@ const sections = [
     sections.forEach((section, index) => {
       if (section && section.getBoundingClientRect().top < innerHeight * 0.3) active = index;
     });
+    if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4) active = links.length - 1;
     links.forEach((link, index) => {
       if (index === active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -125,6 +167,10 @@ const sections = [
 </script>
 
 <style>
+  :global(.sa-shell[data-page='editorial']) {
+    overflow-x: clip;
+  }
+
   .editorial-home {
     position: relative;
     display: grid;
@@ -156,7 +202,7 @@ const sections = [
     min-width: 0;
   }
 
-  h1 {
+  .editorial-identity h1 {
     font-family: var(--font-mono);
     font-size: clamp(2rem, 4.8vw, 3.75rem);
     font-weight: 650;
@@ -165,9 +211,22 @@ const sections = [
   }
 
   .pen-name {
-    margin: 8px 0 24px;
+    margin: 8px 0 20px;
     font-size: 1.5rem;
     letter-spacing: 0.3em;
+  }
+
+  .identity-name {
+    margin: 0;
+    color: var(--paper);
+    font-size: 1.2rem;
+    font-weight: 650;
+  }
+
+  .identity-focus {
+    margin: 4px 0 20px;
+    color: var(--paper);
+    font-size: 1rem;
   }
 
   .motto {
@@ -221,7 +280,7 @@ const sections = [
     position: relative;
     z-index: 1;
     display: grid;
-    gap: 36px;
+    gap: clamp(48px, 7vw, 84px);
     min-width: 0;
   }
 
@@ -232,8 +291,10 @@ const sections = [
   }
 
   h2 {
-    margin-bottom: 16px;
-    font-size: 1.2rem;
+    margin-bottom: 20px;
+    color: var(--paper);
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
   }
 
   p {
@@ -274,12 +335,23 @@ const sections = [
     line-height: 1.7;
   }
 
+  .timeline-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 126px) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .entry-date,
   .editorial-entry time {
     display: block;
     margin-bottom: 4px;
     color: var(--muted);
     font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
+  }
+
+  .project-list {
+    display: grid;
   }
 
   .text-link {
@@ -313,7 +385,7 @@ const sections = [
     }
 
     .editorial-content {
-      gap: 28px;
+      gap: 48px;
     }
 
     .gravity-background {
@@ -322,6 +394,13 @@ const sections = [
 
     :global(html[data-theme='dark']) .gravity-background {
       opacity: 0.16;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .timeline-entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
     }
   }
 

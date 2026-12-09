@@ -1,0 +1,150 @@
+---
+import projects from '../../data/portfolio.json';
+import type { SiteLang } from '../../lib/siteRoutes';
+
+interface Props {
+  project: (typeof projects)[number];
+  lang: SiteLang;
+  home?: boolean;
+  nested?: boolean;
+}
+
+const { project, lang, home = false, nested = false } = Astro.props;
+const isZh = lang === 'zh';
+const detail = project[lang];
+const Heading = nested ? 'h4' : 'h3';
+const tags: Record<string, string[]> = {
+  bioisosteres: ['RDKit', 'xTB', 'Gaussian', 'Exit vectors'],
+  'cellulose-cof': ['Quantum chemistry', 'Electronic structure'],
+  engiflow: ['Agent', 'ChemDraw', 'RDKit', 'Mathematica'],
+  chemexam: ['React', 'Electron', 'FastAPI', 'SQLite', 'LaTeX'],
+  'wood-architecture': ['Spatial design', '3D modeling', 'Drawings'],
+  momo: ['Blender', 'Rendering', 'Animation'],
+};
+const href = `${isZh ? '' : '/en'}${project.path}`;
+---
+
+<a class:list={['project-row', home ? 'project-entry' : 'work-card']} href={href}>
+  <div class="project-visual">
+    <img
+      src={`/assets/project-diagrams/${project.id}.svg`}
+      alt=""
+      width="160"
+      height="100"
+      loading="lazy"
+      decoding="async"
+    />
+    <span>{isZh ? '技术示意' : 'Illustration'}</span>
+  </div>
+  <div class="project-copy">
+    <Heading class="work-title">{detail.title} <span aria-hidden="true">↗</span></Heading>
+    <p>{detail.summary}</p>
+    <p class="project-status">{detail.status}</p>
+    <ul class="project-tags" aria-label={isZh ? '技术与方法' : 'Tools and methods'}>
+      {(tags[project.id] ?? []).map((tag) => <li>{tag}</li>)}
+    </ul>
+  </div>
+</a>
+
+<style>
+  .project-row {
+    display: grid;
+    grid-template-columns: minmax(0, 132px) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+    min-width: 0;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--primary);
+    transition: background-color 180ms ease;
+  }
+
+  .project-row:hover,
+  .project-row:focus-visible {
+    background: var(--surface);
+  }
+
+  .project-visual {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .project-visual img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  .project-visual span,
+  .project-status {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .project-copy {
+    min-width: 0;
+  }
+
+  .work-title {
+    margin: 0;
+    color: var(--primary);
+    font-size: 1.05rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .project-row:hover .work-title,
+  .project-row:focus-visible .work-title {
+    color: var(--accent);
+  }
+
+  .project-copy p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .project-copy .project-status {
+    font-size: 0.75rem;
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project-tags li {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--primary);
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 480px) {
+    .project-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .project-visual {
+      max-width: 160px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-row {
+      transition: none;
+    }
+  }
+</style>

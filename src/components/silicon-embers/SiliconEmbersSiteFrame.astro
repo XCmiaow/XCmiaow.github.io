@@ -30,9 +30,9 @@ const navCopy: SiliconEmbersNavCopy = {
   brand: 'FLUXIAN',
   homeHref: routePath('brand-home', lang),
   nav: [
-    { ...copy.nav[0], href: routePath('writing', lang) },
-    { ...copy.nav[1], href: routePath('resources', lang) },
-    { label: lang === 'zh' ? '作品' : 'Projects', href: routePath('projects', lang) },
+    { ...copy.nav[0], href: `${routePath('brand-home', lang)}#writing` },
+    { ...copy.nav[1], href: `${routePath('brand-home', lang)}#learning` },
+    { label: lang === 'zh' ? '作品' : 'Projects', href: `${routePath('brand-home', lang)}#works` },
   ],
   switchHref: alternateHref ?? alternatePath('brand-home', lang),
 };
