@@ -63,7 +63,7 @@ html[data-theme='dark'] body.silicon-embers-document {
   --surface-strong: rgba(255, 248, 236, 0.88);
   --primary-ink: #fff8ec;
   --display-section-max: 3.4rem;
-  --space-section: clamp(3rem, 6vw, 5rem);
+  --space-section: var(--section-space);
   --rule-fine: color-mix(in srgb, var(--paper) 13%, transparent);
   --meta-size: 0.72rem;
 
@@ -93,7 +93,7 @@ html[data-theme='dark'] body.silicon-embers-document {
   --surface-strong: rgba(230, 216, 188, 0.055);
   --primary-ink: #080a0b;
   --display-section-max: 3.4rem;
-  --space-section: clamp(3rem, 6vw, 5rem);
+  --space-section: var(--section-space);
   --rule-fine: color-mix(in srgb, var(--paper) 13%, transparent);
   --meta-size: 0.72rem;
 
@@ -233,7 +233,7 @@ html[data-theme='dark'] body.silicon-embers-document {
   align-items: center;
   justify-content: center;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   padding: 0 1rem;
   background: var(--surface);
   color: var(--paper);
@@ -247,7 +247,7 @@ html[data-theme='dark'] body.silicon-embers-document {
     border-color 180ms ease,
     background 180ms ease,
     color 180ms ease;
-  box-shadow: 0 10px 24px rgba(22, 26, 29, 0.05);
+  box-shadow: none;
 }
 
 .sa-shell .sa-control::after {
@@ -287,7 +287,7 @@ html[data-theme='dark'] body.silicon-embers-document {
   background: var(--surface-strong);
   color: var(--paper);
   outline: none;
-  box-shadow: 0 14px 32px color-mix(in srgb, var(--ember-strong) 12%, transparent);
+  box-shadow: none;
 }
 
 .sa-shell .sa-control:hover::after,
@@ -314,7 +314,7 @@ html[data-theme='dark'] body.silicon-embers-document {
 }
 
 .sa-shell .sa-control.size-compact {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 0.75rem;
   font-size: 0.76rem;
 }
@@ -472,4 +472,43 @@ html[data-theme='dark'] body.silicon-embers-document {
   .sa-shell *::after {
     scroll-behavior: auto;
   }
+}
+
+/* Editorial interiors: the immersive scene belongs to the brand home. */
+.sa-shell:not([data-page='home']) {
+  background: var(--coal);
+}
+
+.sa-shell:not([data-page='home'])::before,
+.sa-shell:not([data-page='home'])::after {
+  opacity: 0;
+}
+
+.sa-shell:not([data-page='home']) :is(.resources-head, .writing-hero, .about-hero, .feed-hero, .template-hero) h1 {
+  margin: 0;
+  font-size: var(--display-page-size);
+  line-height: var(--page-title-leading);
+}
+
+.sa-shell:not([data-page='home']) :is(.section-copy, .group-copy) h2 {
+  margin: 0;
+  font-size: var(--section-title-size);
+  line-height: 1.25;
+}
+
+.sa-shell :is(.article-meta, .resource-meta, .course-meta) {
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-shell :is(.article-card, .resource-row, .path-step):hover {
+  transform: none;
+}
+
+.sa-shell :is(.template-block pre, .layout-grid article, .next-prev a, .related a, .wecom-card) {
+  border-radius: var(--radius);
+}
+
+.sa-shell .sa-control:hover,
+.sa-shell .sa-control:focus-visible {
+  transform: none;
 }
