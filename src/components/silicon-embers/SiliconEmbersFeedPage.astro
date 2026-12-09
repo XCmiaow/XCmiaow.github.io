@@ -239,7 +239,7 @@ const copy = isZh
     width: min(100%, 240px);
     aspect-ratio: 1;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius);
     padding: 10px;
     background: var(--surface);
     object-fit: cover;
@@ -258,8 +258,8 @@ const copy = isZh
 
   .feed-index {
     display: grid;
-    grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr);
-    gap: clamp(24px, 5vw, 72px);
+    grid-template-columns: minmax(180px, 0.3fr) minmax(0, 1fr);
+    gap: var(--layout-gap);
   }
 
   .section-copy {
@@ -289,7 +289,7 @@ const copy = isZh
   }
 
   .lane-card h3 {
-    font-size: clamp(1.08rem, 1.7vw, 1.34rem);
+    font-size: var(--text-item);
     line-height: 1.28;
   }
 
