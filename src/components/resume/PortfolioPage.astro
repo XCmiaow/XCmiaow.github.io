@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PortfolioProjects from './PortfolioProjects.astro';
+import FeaturedCaseStudy from './FeaturedCaseStudy.astro';
 import ModelingCasePage from './ModelingCasePage.astro';
 import AiKmPage from './AiKmPage.astro';
 import ChemAiCasePage from './ChemAiCasePage.astro';
@@ -17,12 +18,15 @@ const isZh = lang === 'zh';
 const project = projects.find((item) => item.id === page);
 const detail = project?.[lang];
 const isIndex = page === 'projects';
+const featuredId = page === 'bioisosteres' || page === 'engiflow' ? page : undefined;
 const title = isIndex ? (isZh ? '科研与工程作品集' : 'Research & Engineering Portfolio') : (detail?.title ?? '');
 const sections = detail
   ? [
       [isZh ? '技术路线' : 'Approach', detail.method],
       [isZh ? '个人贡献' : 'Contribution', detail.role],
-      [isZh ? '成果' : 'Results', detail.result],
+      [isZh ? '成果与进展' : 'Results and progress', detail.result],
+      [isZh ? '验证' : 'Validation', detail.validation],
+      [isZh ? '公开范围' : 'Disclosure', detail.boundary],
     ]
   : [];
 const description = detail?.summary ?? title;
@@ -36,6 +40,7 @@ const description = detail?.summary ?? title;
     </nav>
     <h1>{title}</h1>
     {detail && <p class="intro">{detail.summary}</p>}
+    {detail && <p class="case-status">{detail.status}</p>}
   </header>
 
   <div class="container portfolio-body">
@@ -51,6 +56,7 @@ const description = detail?.summary ?? title;
         </>
       ) : detail ? (
         <>
+          {featuredId && <FeaturedCaseStudy id={featuredId} {lang} />}
           <div class="case-index">
             {sections.map(([heading, body]) => (
               <section>
@@ -158,6 +164,13 @@ const description = detail?.summary ?? title;
     margin: var(--space-4) 0 0;
     color: var(--muted);
     font-size: var(--lead-size);
+  }
+
+  .case-status {
+    margin: var(--space-3) 0 0;
+    color: var(--secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
   }
 
   .portfolio-body {

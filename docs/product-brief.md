@@ -37,4 +37,7 @@ Keep the black hole at constant initial brightness; remove the legal name from t
 ## Study archive
 The public study archive lives at the top of the existing bilingual resources hub and is linked from the home learning section and search index. The build scans public/study-materials recursively, groups documents by their first folder, and exposes file size, format, preview (where supported), and direct downloads. No files are published until the owner places cleared materials in this public folder. Do not upload restricted course materials, exam papers, personal information, or third-party copyrighted work without permission.
 
-Resource URLs are now /resources/ and /en/resources/, with localized template children. The old nested resource URLs are removed, not redirected. The study archive appears first on the resource page.
+Resource URLs are /resources/ and /en/resources/, containing only the study archive; template detail routes have been removed. The old nested resource URLs are removed, not redirected. The study archive appears first on the resource page.
+
+## Core case studies
+After the study archive release, the benzene-replacement scaffold research and EngiFlow detail pages gain bilingual question, workflow, validation, contribution and disclosure sections. Existing illustrative diagrams remain explicitly labeled. ChemExam keeps its actual published software release and parsing validation. No unpublished research data, fabricated metrics or invented screenshots are added.

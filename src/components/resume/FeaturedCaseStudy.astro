@@ -1,0 +1,159 @@
+---
+import { featuredCaseStudies } from '../../data/featuredCaseStudies';
+import type { SiteLang } from '../../lib/siteRoutes';
+
+interface Props {
+  id: keyof typeof featuredCaseStudies;
+  lang: SiteLang;
+}
+const { id, lang } = Astro.props;
+const copy = featuredCaseStudies[id][lang];
+const zh = lang === 'zh';
+---
+
+<div class="featured-study">
+  <section class="case-question" aria-label={zh ? '核心问题' : 'Core question'}>
+    <div>
+      <p class="case-kicker">{copy.label}</p>
+      <h2>{zh ? '核心问题' : 'Core question'}</h2>
+      <p class="question-text">{copy.question}</p>
+    </div>
+    <figure>
+      <img src={`/assets/project-diagrams/${id}.svg`} alt="" width="160" height="100" />
+      <figcaption>{copy.scope}</figcaption>
+    </figure>
+  </section>
+  <section class="case-method" aria-labelledby="case-method-title">
+    <h2 id="case-method-title">{zh ? '工作流与方法' : 'Workflow and method'}</h2>
+    <ol class="method-steps">
+      {
+        copy.steps.map(([number, title, description, tools]) => (
+          <li>
+            <span class="step-no">{number}</span>
+            <div>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <span class="step-tools">{tools}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="interpretation">{copy.reading}</p>
+  </section>
+</div>
+
+<style>
+  .featured-study {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .case-question {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr);
+    align-items: start;
+    gap: var(--layout-gap);
+    border-block: 1px solid var(--line);
+    padding: var(--space-6) 0;
+  }
+
+  .case-kicker,
+  .step-no,
+  .step-tools {
+    color: var(--secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    font-size: var(--section-title-size);
+    font-weight: 600;
+  }
+
+  .question-text {
+    margin-top: var(--space-3);
+    font-size: var(--lead-size);
+    line-height: 1.7;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  figcaption {
+    margin-top: var(--space-2);
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .case-method {
+    padding: 0;
+  }
+
+  .method-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--layout-gap);
+    padding: 0;
+    margin: var(--space-4) 0;
+    list-style: none;
+  }
+
+  .method-steps li {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .method-steps p,
+  .interpretation {
+    margin: var(--space-2) 0;
+    color: var(--muted);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .interpretation {
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--secondary);
+    max-width: var(--reading-width);
+  }
+
+  @media (max-width: 720px) {
+    .case-question,
+    .method-steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .case-question {
+      gap: var(--space-4);
+      padding: var(--space-4) 0;
+    }
+
+    figure {
+      max-width: 320px;
+    }
+  }
+</style>
