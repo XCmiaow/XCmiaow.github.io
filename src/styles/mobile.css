@@ -80,7 +80,7 @@
 @media (max-width: 720px) {
   :root {
     --site-gutter: 18px;
-    --display-page-size: clamp(2rem, 7.8vw, 2.75rem);
+    --display-page-size: clamp(1.95rem, 7.8vw, 2.65rem);
     --page-head-top: 2.5rem;
     --page-head-bottom: 2rem;
   }
