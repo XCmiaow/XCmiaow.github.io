@@ -107,8 +107,8 @@ const { title, note, links, variant = 'default' } = Astro.props;
   .sa-footer.contact {
     display: grid;
     min-height: 48dvh;
-    grid-template-columns: minmax(0, 0.72fr) minmax(24rem, 0.9fr);
-    gap: clamp(3rem, 9vw, 9rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 660px);
+    gap: var(--space-6);
     align-items: center;
     border-top: 1px solid var(--line);
     padding: clamp(4.5rem, 8vw, 7.5rem) 0;
@@ -159,8 +159,8 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
   .contact nav {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-2);
   }
 
   .footer-link {
@@ -184,14 +184,15 @@ const { title, note, links, variant = 'default' } = Astro.props;
   }
 
   .contact .footer-link {
-    min-height: 4.5rem;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--line);
-    padding: 0 0.8rem;
+    min-height: 44px;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    padding: 0 var(--space-2);
   }
 
-  .contact .footer-link:nth-child(odd) {
-    border-right: 1px solid var(--line);
+  .contact .footer-link span {
+    white-space: nowrap;
   }
 
   .footer-link::after {
@@ -234,7 +235,7 @@ const { title, note, links, variant = 'default' } = Astro.props;
   }
 
   .footer-link:focus-visible {
-    outline: 2px solid var(--ember-strong);
+    outline: 3px solid var(--ember-strong);
     outline-offset: 2px;
   }
 
@@ -269,14 +270,9 @@ const { title, note, links, variant = 'default' } = Astro.props;
     }
 
     .contact .footer-link {
-      min-height: 3.5rem;
+      min-height: 44px;
       justify-content: center;
-      border-right: 1px solid var(--line);
       padding: 0;
-    }
-
-    .contact .footer-link:last-child {
-      border-right: 0;
     }
 
     .contact .footer-link span {
