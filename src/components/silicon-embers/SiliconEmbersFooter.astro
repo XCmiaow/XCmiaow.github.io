@@ -18,11 +18,9 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
 <footer class:list={['sa-footer', variant]}>
   <div class="footer-intro">
-    {variant === 'contact' && <p class="contact-kicker">contact</p>}
     <div class="footer-identity">
       {variant === 'contact' && <h2 class="contact-heading">{title}</h2>}
       <p class="footer-note">{note}</p>
-      <p class="archive-note">OBSERVATIONS ON TECHNOLOGY, RESEARCH &amp; PRACTICE.</p>
     </div>
   </div>
 
