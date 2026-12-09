@@ -53,7 +53,7 @@ export const GET: APIRoute = async () => {
       ...studyMaterials.map((item) => ({
         lang,
         title: item.title,
-        href: routePath('resources', lang),
+        href: routePath('resources', lang) + '#' + item.id,
         kind: labels.resource,
         description: [item.subject, item.format, item.size].join(' · '),
       })),

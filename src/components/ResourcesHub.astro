@@ -20,6 +20,7 @@ const groups = getResourceIndexGroups(lang);
 
   <StudyLibrary {lang} />
   <div class="resource-groups">
+    <h2 class="other-resources-title">{isZh ? '其他学习与科研资源' : 'Other learning and research resources'}</h2>
     {
       groups.map((group, index) => (
         <section id={group.id} class="resource-group" aria-labelledby={`resource-group-${index + 1}`}>
@@ -69,7 +70,7 @@ const groups = getResourceIndexGroups(lang);
 
   .resources-head {
     border-bottom: 1px solid var(--line);
-    padding: var(--page-head-top) 0 var(--page-head-bottom);
+    padding: 24px 0 18px;
   }
 
   h1,
@@ -82,12 +83,18 @@ const groups = getResourceIndexGroups(lang);
   }
 
   h1 {
-    font-size: var(--display-page-size);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
     line-height: var(--page-title-leading);
   }
 
   .resource-groups {
     display: grid;
+  }
+
+  .other-resources-title {
+    padding-top: 28px;
+    font-size: 1.1rem;
+    color: var(--muted);
   }
 
   .resource-group {

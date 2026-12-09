@@ -9,83 +9,177 @@ const { lang } = Astro.props;
 const isZh = lang === 'zh';
 const materials = getStudyMaterials();
 const subjects = [...new Set(materials.map((item) => item.subject))];
+const formats = [...new Set(materials.map((item) => item.format))].sort();
+const copy = isZh
+  ? {
+      title: '复习资料库',
+      lead: '按科目查找原创复习笔记、知识框架与习题整理。',
+      search: '搜索科目或资料名称',
+      placeholder: '输入关键词，例如 化工原理、干燥…',
+      subject: '科目',
+      all: '全部科目',
+      format: '文件格式',
+      allFormats: '全部格式',
+      name: '资料名称',
+      size: '格式 / 大小',
+      actions: '获取资料',
+      view: '预览',
+      download: '下载',
+      reset: '清除筛选',
+      empty: '暂无已发布的复习资料。',
+      noMatches: '没有匹配的资料，请尝试其他关键词或清除筛选。',
+      other: '其他资料',
+      note: '个人学习整理，仅供参考；请结合教材及课程要求核对。',
+    }
+  : {
+      title: 'Study archive',
+      lead: 'Find original notes, knowledge outlines and practice summaries by subject.',
+      search: 'Search subjects or files',
+      placeholder: 'Search by subject or file name…',
+      subject: 'Subject',
+      all: 'All subjects',
+      format: 'File type',
+      allFormats: 'All types',
+      name: 'File name',
+      size: 'Type / Size',
+      actions: 'Access',
+      view: 'View',
+      download: 'Download',
+      reset: 'Clear filters',
+      empty: 'No study files have been published yet.',
+      noMatches: 'No matching files. Try another keyword or clear filters.',
+      other: 'Other materials',
+      note: 'Personal study materials for reference; verify against course requirements and textbooks.',
+    };
 ---
 
-<section id="study-materials" class="study-library" aria-labelledby="study-title">
-  <div class="study-intro">
-    <p class="study-kicker">STUDY ARCHIVE / FLUXIAN</p>
-    <h2 id="study-title">{isZh ? '复习资料库' : 'Study archive'}</h2>
-    <p>
-      {
-        isZh
-          ? '原创复习笔记、知识框架与习题整理，按课程分类，公开访问与下载。'
-          : 'Original study notes, knowledge outlines and practice summaries, organized by subject.'
-      }
-    </p>
+<section id="study-materials" class="study-library" aria-labelledby="study-title" data-study-library data-lang={lang}>
+  <header class="study-head">
+    <div>
+      <p class="study-kicker">STUDY ARCHIVE / FLUXIAN</p>
+      <h2 id="study-title">{copy.title}</h2>
+      <p class="study-lead">{copy.lead}</p>
+    </div>
     <p class="study-count">
       {
         isZh
-          ? `${subjects.length} 个分类 · ${materials.length} 份资料`
-          : `${subjects.length} groups · ${materials.length} files`
+          ? `${subjects.length} 个科目 · ${materials.length} 份资料`
+          : `${subjects.length} subjects · ${materials.length} files`
       }
     </p>
+  </header>
+
+  <div class="study-search" data-study-controls hidden>
+    <label class="search-field">
+      <span>{copy.search}</span>
+      <input type="search" data-study-query placeholder={copy.placeholder} autocomplete="off" />
+    </label>
+    <button type="button" data-study-reset>{copy.reset}</button>
   </div>
-  <div class="study-content">
-    {
-      materials.length === 0 ? (
-        <p class="study-empty">{isZh ? '资料尚未发布。' : 'No study materials have been published yet.'}</p>
-      ) : (
-        subjects.map((subject) => (
-          <div class="study-subject">
-            <h3>{subject || (isZh ? '其他资料' : 'Other materials')}</h3>
-            {materials
-              .filter((item) => item.subject === subject)
-              .map((item) => (
-                <article class="study-file">
+
+  <div class="study-layout">
+    <aside class="study-filters" data-study-controls hidden aria-label={copy.subject}>
+      <label class="filter-field">
+        <span>{copy.subject}</span>
+        <select data-study-subject>
+          <option value="*">{copy.all}</option>
+          {subjects.map((subject) => <option value={subject}>{subject || copy.other}</option>)}
+        </select>
+      </label>
+      <div class="subject-list" aria-label={copy.subject}>
+        <button type="button" data-subject="*" aria-pressed="true">
+          <span>{copy.all}</span><span>{materials.length}</span>
+        </button>
+        {
+          subjects.map((subject) => (
+            <button type="button" data-subject={subject} aria-pressed="false">
+              <span>{subject || copy.other}</span>
+              <span>{materials.filter((item) => item.subject === subject).length}</span>
+            </button>
+          ))
+        }
+      </div>
+      <label class="format-field">
+        <span>{copy.format}</span>
+        <select data-study-format>
+          <option value="*">{copy.allFormats}</option>
+          {formats.map((format) => <option value={format}>{format}</option>)}
+        </select>
+      </label>
+    </aside>
+
+    <div class="study-content">
+      <p class="study-results" data-study-count aria-live="polite"></p>
+      {
+        materials.length === 0 ? (
+          <p class="study-empty">{copy.empty}</p>
+        ) : (
+          <>
+            <div class="file-table-head" aria-hidden="true">
+              <span>{copy.name}</span><span>{copy.size}</span><span>{copy.actions}</span>
+            </div>
+            <div class="file-list">
+              {materials.map((item) => (
+                <article
+                  class="study-file"
+                  id={item.id}
+                  data-study-file
+                  data-subject={item.subject}
+                  data-format={item.format}
+                  data-keywords={`${item.subject} ${item.title} ${item.format}`}
+                >
                   <div class="study-file-copy">
-                    <h4>{item.title}</h4>
-                    <span>
-                      {item.format} · {item.size}
-                    </span>
+                    <span class="file-subject">{item.subject || copy.other}</span>
+                    <h3>{item.title}</h3>
+                  </div>
+                  <div class="file-meta">
+                    <span>{item.format}</span>
+                    <span>{item.size}</span>
                   </div>
                   <div class="study-actions">
                     {['PDF', 'TXT', 'PNG', 'JPG', 'JPEG'].includes(item.format) && (
-                      <a href={item.href} target="_blank" rel="noopener noreferrer">
-                        {isZh ? '预览' : 'View'} ↗
+                      <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`${copy.view}: ${item.title}`}>
+                        {copy.view} ↗
                       </a>
                     )}
-                    <a href={item.href} download>
-                      {isZh ? '下载' : 'Download'} ↓
+                    <a href={item.href} download aria-label={`${copy.download}: ${item.title}`}>
+                      {copy.download} ↓
                     </a>
                   </div>
                 </article>
               ))}
-          </div>
-        ))
-      )
-    }
-    <p class="study-note">
-      {
-        isZh
-          ? '个人学习整理，仅供参考；请结合教材和课程要求核对。'
-          : 'Personal study materials for reference; verify against course requirements and textbooks.'
+            </div>
+            <p class="study-empty" data-study-empty hidden>{copy.noMatches}</p>
+          </>
+        )
       }
-    </p>
+      <p class="study-note">{copy.note}</p>
+    </div>
   </div>
 </section>
 
+<script>
+  import '../lib/studyLibrary';
+</script>
+
 <style>
   .study-library {
-    display: grid;
-    grid-template-columns: minmax(180px, 0.3fr) minmax(0, 1fr);
-    gap: var(--layout-gap);
     scroll-margin-top: 96px;
     border-bottom: 1px solid var(--line);
-    padding: var(--section-space) 0;
+    padding: 30px 0 48px;
+  }
+
+  .study-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 22px;
   }
 
   .study-kicker {
-    margin: 0 0 10px;
+    margin: 0 0 8px;
     color: var(--ember-strong);
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -100,100 +194,253 @@ const subjects = [...new Set(materials.map((item) => item.subject))];
     line-height: 1.25;
   }
 
-  .study-intro > p:not(.study-kicker),
+  .study-lead,
   .study-note,
-  .study-empty {
+  .study-empty,
+  .study-results {
     color: var(--muted);
     font-size: var(--text-small);
     line-height: 1.7;
   }
 
-  .study-count {
+  .study-lead {
+    margin: 8px 0 0;
+  }
+
+  .study-count,
+  .file-meta {
+    color: var(--muted);
     font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .study-count {
+    margin: 0;
+  }
+
+  .study-search {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .search-field,
+  .format-field,
+  .filter-field {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .search-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  input,
+  select,
+  button {
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 8px 12px;
+    background: transparent;
+    color: var(--paper);
+    font: inherit;
+  }
+
+  select {
+    width: 100%;
+    background: var(--coal);
+  }
+
+  input::placeholder {
+    color: var(--muted);
+  }
+
+  .study-layout {
+    display: grid;
+    grid-template-columns: minmax(170px, 0.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+
+  .study-filters {
+    display: grid;
+    position: sticky;
+    top: 20px;
+    gap: 20px;
+  }
+
+  .filter-field {
+    display: none;
+  }
+
+  .subject-list {
+    display: grid;
+    gap: 2px;
+  }
+
+  .subject-list button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+    color: var(--muted);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .subject-list button[aria-pressed='true'] {
+    border-left-color: var(--ember-strong);
+    background: var(--surface-strong);
+    color: var(--paper);
+  }
+
+  .subject-list button:hover {
+    color: var(--paper);
   }
 
   .study-content {
     min-width: 0;
   }
 
-  .study-subject + .study-subject {
-    margin-top: 28px;
+  .study-results {
+    margin: 0 0 10px;
   }
 
-  h3 {
-    margin: 0;
-    padding: 0 0 10px;
+  .file-table-head,
+  .study-file {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px minmax(150px, auto);
+    align-items: center;
+    gap: 16px;
     border-bottom: 1px solid var(--line);
-    color: var(--paper);
-    font-size: 1.1rem;
-    font-weight: 600;
+    padding: 12px 0;
+  }
+
+  .file-table-head {
+    color: var(--muted);
+    font-size: 0.78rem;
   }
 
   .study-file {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
+    padding: 16px 0;
+    scroll-margin-top: 96px;
+  }
+
+  .study-file:target {
+    background: var(--surface-strong);
   }
 
   .study-file-copy {
     min-width: 0;
   }
 
-  h4 {
-    margin: 0 0 4px;
+  .file-subject {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  h3 {
+    margin: 3px 0 0;
     color: var(--paper);
     font-size: 1rem;
     font-weight: 500;
     overflow-wrap: anywhere;
   }
 
-  .study-file-copy span {
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+  .file-meta {
+    display: grid;
+    gap: 3px;
   }
 
   .study-actions {
     display: flex;
-    flex-shrink: 0;
+    justify-content: flex-end;
     gap: 8px;
   }
 
   .study-actions a {
     display: inline-flex;
+    min-width: 44px;
     min-height: 44px;
     align-items: center;
-    padding: 0 9px;
+    justify-content: center;
+    padding: 0 10px;
     border: 1px solid var(--line);
     border-radius: 4px;
     color: var(--paper);
     font-size: var(--text-small);
+    white-space: nowrap;
+  }
+
+  .study-actions a[download] {
+    color: var(--ember-strong);
   }
 
   .study-actions a:hover,
   .study-actions a:focus-visible {
     border-color: var(--ember-strong);
-    color: var(--ember-strong);
   }
 
   .study-empty {
     margin: 0;
-    padding: 20px 0;
+    padding: 22px 0;
     border-block: 1px solid var(--line);
   }
 
-  @media (max-width: 720px) {
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 760px) {
     .study-library {
+      padding: 22px 0 32px;
+    }
+
+    .study-layout {
       grid-template-columns: 1fr;
       gap: 16px;
-      padding: 30px 0;
+    }
+
+    .study-filters {
+      position: static;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .filter-field {
+      display: grid;
+    }
+
+    .subject-list,
+    .file-table-head {
+      display: none;
     }
 
     .study-file {
-      flex-wrap: wrap;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 12px;
+    }
+
+    .file-meta {
+      text-align: right;
+    }
+
+    .study-actions {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+
+    .study-search {
+      gap: 8px;
+      margin-bottom: 14px;
     }
   }
 </style>

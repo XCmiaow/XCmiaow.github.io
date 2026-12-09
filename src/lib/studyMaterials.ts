@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 
@@ -5,6 +6,7 @@ const root = resolve(process.cwd(), 'public/study-materials');
 const supported = new Set(['.pdf', '.docx', '.pptx', '.xlsx', '.txt', '.md', '.zip', '.png', '.jpg', '.jpeg']);
 
 export type StudyMaterial = {
+  id: string;
   subject: string;
   title: string;
   href: string;
@@ -12,7 +14,7 @@ export type StudyMaterial = {
   size: string;
 };
 
-export function getStudyMaterials(): StudyMaterial[] {
+export function getStudyMaterials(directory = root): StudyMaterial[] {
   const result: StudyMaterial[] = [];
   const walk = (directory: string, segments: string[]) => {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -25,7 +27,9 @@ export function getStudyMaterials(): StudyMaterial[] {
       const extension = extname(entry.name).toLowerCase();
       if (!entry.isFile() || !supported.has(extension)) continue;
       const bytes = statSync(path).size;
+      const relative = [...segments, entry.name];
       result.push({
+        id: 'study-' + createHash('sha256').update(relative.join('/')).digest('hex').slice(0, 16),
         subject: segments[0] ?? '',
         title: [...segments.slice(1), entry.name.slice(0, -extension.length)].join(' / '),
         href: '/study-materials/' + [...segments, entry.name].map(encodeURIComponent).join('/'),
@@ -34,6 +38,6 @@ export function getStudyMaterials(): StudyMaterial[] {
       });
     }
   };
-  walk(root, []);
+  walk(directory, []);
   return result.sort((a, b) => a.subject.localeCompare(b.subject, 'zh-CN') || a.title.localeCompare(b.title, 'zh-CN'));
 }

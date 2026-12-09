@@ -172,9 +172,23 @@ async function checkStudyLibrary(page) {
     await entry.click();
     await page.locator('#study-materials').waitFor();
     if (new URL(page.url()).pathname.replace(/\/$/, '') !== prefix + '/resources') fail('Study archive must open /resources');
+    await page.locator('[data-study-query]').waitFor({ state: 'visible' });
+    const total = await page.locator('[data-study-file]').count();
+    await page.locator('[data-study-query]').fill('___fluxian_no_match___');
+    if (await page.locator('[data-study-file]:visible').count()) fail('Study search failed to filter');
+    await page.locator('[data-study-reset]').click();
+    if ((await page.locator('[data-study-file]:visible').count()) !== total) fail('Study filter reset failed');
     for (const link of await page.locator('#study-materials a[download]').all()) {
       const href = await link.getAttribute('href');
-      if (!href || !(await page.request.get(previewBase + href)).ok()) fail('Broken study material: ' + href);
+      if (!href) {
+        fail('Study file has no download URL');
+        continue;
+      }
+      const response = await page.request.get(previewBase + href);
+      if (!response.ok() || !((await response.body()).length)) fail('Broken study material: ' + href);
+      if (/\.pdf$/i.test(href) && !(await response.body()).subarray(0, 5).equals(Buffer.from('%PDF-'))) {
+        fail('Study PDF response is not a PDF: ' + href);
+      }
     }
   }
 }
