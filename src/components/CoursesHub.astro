@@ -2,7 +2,6 @@
 import type { SiliconEmbersLang } from '../data/siliconEmbersHome';
 import { coursePaths } from '../data/courseCatalog';
 import ActionButton from './silicon-embers/ActionButton.astro';
-import EmberField from './silicon-embers/EmberField.astro';
 
 export interface Props {
   lang: SiliconEmbersLang;
@@ -118,7 +117,6 @@ const t = isZh
 
 <div class="courses-hub">
   <section class="course-hero" aria-labelledby="ch-title">
-    <EmberField />
     <div class="hero-copy">
       <h1 id="ch-title">{t.title}</h1>
       <p class="lead">{t.lead}</p>
@@ -198,31 +196,6 @@ const t = isZh
     background: var(--coal);
   }
 
-  .course-hero::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--ember-strong), transparent);
-    opacity: 0.52;
-  }
-
-  .course-hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(
-      90deg,
-      var(--coal),
-      color-mix(in srgb, var(--coal) 88%, transparent) 65%,
-      color-mix(in srgb, var(--coal) 64%, transparent)
-    );
-    pointer-events: none;
-  }
-
   .hero-copy {
     position: relative;
     z-index: 2;
@@ -265,8 +238,8 @@ const t = isZh
   /* ── course gateway ── */
   .course-gateway {
     display: grid;
-    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
-    gap: clamp(34px, 6vw, 72px);
+    grid-template-columns: minmax(180px, 0.3fr) minmax(0, 1fr);
+    gap: var(--layout-gap);
     border-bottom: 1px solid var(--line);
     padding: var(--space-section) 0;
   }
@@ -370,10 +343,10 @@ const t = isZh
 
   .path-step {
     display: grid;
-    min-height: 220px;
+    min-height: 160px;
     grid-template-rows: auto auto 1fr;
-    gap: 18px;
-    padding: 22px;
+    gap: var(--space-3);
+    padding: var(--space-5);
     background: var(--coal);
     text-decoration: none;
     transition:
@@ -395,7 +368,7 @@ const t = isZh
   .path-step span {
     color: var(--ember-strong);
     font-family: var(--font-mono);
-    font-size: 28px;
+    font-size: 1.125rem;
     font-weight: 900;
     line-height: 1;
   }
@@ -404,14 +377,14 @@ const t = isZh
     display: block;
     color: var(--paper);
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--text-item);
     font-weight: 850;
     line-height: 1.2;
   }
 
   .path-step em {
     display: block;
-    margin-top: 12px;
+    margin-top: 0;
     color: var(--muted);
     font-size: 14px;
     font-style: normal;
