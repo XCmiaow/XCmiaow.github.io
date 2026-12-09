@@ -24,13 +24,6 @@ function initializePalette(panel: HTMLDialogElement) {
     { lang, title: 'FLUXIAN', href: prefix + '/', kind: zh ? '首页' : 'Home', description: '浔川' },
     {
       lang,
-      title: zh ? '硅基余烬' : 'Silicon Embers',
-      href: prefix + '/silicon-ashes/writing/',
-      kind: zh ? '文章' : 'Writing',
-      description: 'blog education',
-    },
-    {
-      lang,
       title: zh ? '复习资料库' : 'Study archive',
       href: prefix + '/resources/',
       kind: zh ? '资源' : 'Resource',

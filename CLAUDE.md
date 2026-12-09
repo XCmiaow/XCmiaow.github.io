@@ -15,7 +15,7 @@ Astro 6 静态站，部署到 GitHub Pages。站点包含三个清晰领域：
 - `src/layouts/DocumentLayout.astro`：唯一文档 head/runtime 基线。
 - `src/layouts/SiliconEmbersLayout.astro`：唯一品牌 shell 所有者。
 - `src/layouts/CourseLayout.astro`：课程章节、目录、来源与前后导航。
-- `src/content/blog/`：文章 Content Collection。
+- `src/content/blog/`：保留文章源稿，不生成公开博客页面。
 - `src/content/course/`：六个课程 MDX 单元。
 - `src/data/routes.json` + `src/lib/siteRoutes.ts`：公共静态/兼容路由契约。
 - `src/data/siliconAshesResources.ts`：统一资源注册表。
@@ -27,7 +27,7 @@ Astro 6 静态站，部署到 GitHub Pages。站点包含三个清晰领域：
 
 ### 品牌
 
-顶部导航固定为博客 / 资源 / 关于 / 语言 / 主题。课程不进入一级导航。旧 `/blog/**` 只做 canonical 兼容入口，文章正文 canonical 位于 `/silicon-ashes/writing/**`。
+顶部导航为资源 / 作品 / 关于 / 语言 / 主题。课程不进入一级导航。博客页面与 RSS 已退役，文章源稿不公开发布。
 
 ### 课程
 

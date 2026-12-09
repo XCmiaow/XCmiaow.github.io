@@ -17,9 +17,7 @@ export const routeIds = [
   'resume-onepage',
   'resume-academic',
   'resume-career',
-  'writing',
   'resources',
-  'writing-entry',
 ] as const;
 
 export type RouteId = (typeof routeIds)[number];

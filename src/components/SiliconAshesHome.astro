@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import { coursePaths } from '../data/courseCatalog';
 import SidebarContact from './silicon-embers/SidebarContact.astro';
 import type { SiliconEmbersLang } from '../data/siliconEmbersHome';
@@ -17,9 +16,6 @@ export interface Props {
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
 const profile = getProfile(lang);
-const posts = (await getCollection('blog', ({ data }) => data.lang === lang && !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
 const timeline = [
   {
     period: profile.education.period,
@@ -39,7 +35,6 @@ const sections = [
   { id: 'about', title: isZh ? '关于' : 'About' },
   { id: 'works', title: isZh ? '作品' : 'Projects' },
   { id: 'experience', title: isZh ? '经历' : 'Experience' },
-  { id: 'writing', title: isZh ? '文章' : 'Writing' },
   { id: 'learning', title: isZh ? '学习资源' : 'Resources' },
 ] as const;
 ---
@@ -133,26 +128,8 @@ const sections = [
         {isZh ? '查看完整科研简历' : 'View full CV'} ↗
       </a>
     </section>
-    <section id="writing">
-      <h2>{sections[3].title}</h2>
-      <p class="intro">{isZh ? '硅基余烬' : 'Silicon Embers'}</p>
-      <div class="entry-list">
-        {
-          posts.map((post) => (
-            <a class="editorial-entry" href={`${routePath('writing', lang)}${post.id}/`}>
-              <time datetime={post.data.date.toISOString()}>{post.data.date.toISOString().slice(0, 10)}</time>
-              <h3>
-                {post.data.title} <span aria-hidden="true">↗</span>
-              </h3>
-              {post.data.description && <p>{post.data.description}</p>}
-            </a>
-          ))
-        }
-      </div>
-      <a class="text-link" href={routePath('writing', lang)}>{isZh ? '全部文章' : 'All writing'} ↗</a>
-    </section>
     <section id="learning">
-      <h2>{sections[4].title}</h2>
+      <h2>{sections[3].title}</h2>
       <div class="entry-list">
         <a class="editorial-entry" href={routePath('resources', lang)}>
           <h3>{isZh ? '复习资料库' : 'Study archive'} ↗</h3>

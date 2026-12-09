@@ -6,20 +6,17 @@ const copy = {
   lead: '链接可能已失效。请选择下方入口继续访问。',
   routesLabel: '恢复路径',
   home: '主站',
-  writing: '博客',
   resources: '资源',
   courses: '课程',
   resume: '简历',
   homeHref: '/',
-  writingHref: '/silicon-ashes/writing/',
-  resourcesHref: '/silicon-ashes/resources/',
+  resourcesHref: '/resources/',
   coursesHref: '/silicon-ashes/courses/ai-research-efficiency/',
   resumeHref: '/profile/',
 };
 
 const footerLinks = [
   { label: copy.home, href: copy.homeHref },
-  { label: copy.writing, href: copy.writingHref },
   { label: copy.resources, href: copy.resourcesHref },
   { label: copy.resume, href: copy.resumeHref },
 ];
@@ -41,7 +38,6 @@ const footerLinks = [
       </div>
       <nav class="recovery" aria-label={copy.routesLabel}>
         <a class="primary" href={copy.homeHref}>{copy.home}</a>
-        <a href={copy.writingHref}>{copy.writing}</a>
         <a href={copy.resourcesHref}>{copy.resources}</a>
         <a href={copy.coursesHref}>{copy.courses}</a>
         <a href={copy.resumeHref}>{copy.resume}</a>

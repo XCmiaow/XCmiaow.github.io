@@ -8,14 +8,13 @@ import { getStudyMaterials } from '../lib/studyMaterials';
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
   const lessons = await getCollection('course', ({ data }) => data.kind === 'lesson' || data.kind === 'lab');
   const studyMaterials = getStudyMaterials();
   const entries = (['zh', 'en'] as const).flatMap((lang) => {
     const isZh = lang === 'zh';
     const labels = isZh
-      ? { page: '页面', project: '作品', article: '文章', resource: '资源', course: '课程' }
-      : { page: 'Page', project: 'Project', article: 'Article', resource: 'Resource', course: 'Course' };
+      ? { page: '页面', project: '作品', resource: '资源', course: '课程' }
+      : { page: 'Page', project: 'Project', resource: 'Resource', course: 'Course' };
     return [
       ...canonicalRoutes
         .filter(
@@ -36,15 +35,6 @@ export const GET: APIRoute = async () => {
         kind: labels.project,
         description: [project[lang].summary, project[lang].method, project[lang].status].join(' · '),
       })),
-      ...posts
-        .filter((post) => post.data.lang === lang)
-        .map((post) => ({
-          lang,
-          title: post.data.title,
-          href: routePath('writing', lang) + post.id + '/',
-          kind: labels.article,
-          description: [post.data.description, post.data.series, ...(post.data.tags ?? [])].filter(Boolean).join(' · '),
-        })),
       {
         lang,
         title: isZh ? '复习资料库' : 'Study archive',

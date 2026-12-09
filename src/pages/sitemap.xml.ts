@@ -11,27 +11,12 @@ const staticRoutes = [
   ),
 ];
 
-function dynamicPath(source: 'blog', lang: 'zh' | 'en', slug: string) {
-  const route = canonicalRoutes.find(
-    (candidate) => candidate.kind === 'pattern' && candidate.sitemap && candidate.source === source,
-  );
-  if (!route) throw new Error(`Missing canonical ${source} route pattern`);
-  return route[lang].path.replace(':slug', slug);
-}
-
 const xmlEscape = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export async function GET() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
   const course = await getCollection('course');
-  const latestPostDate = posts.map((post) => post.data.date).sort((a, b) => b.valueOf() - a.valueOf())[0];
-  const fallbackDate = latestPostDate ?? new Date('2026-07-06T00:00:00Z');
-
-  const postRoutes = posts.flatMap((post) => {
-    const lang = post.data.lang === 'zh' ? 'zh' : 'en';
-    return [{ path: dynamicPath('blog', lang, post.id), lastmod: post.data.date, priority: '0.72' }];
-  });
+  const fallbackDate = new Date('2026-07-06T00:00:00Z');
 
   const courseDates = course.flatMap((entry) => entry.data.sources.map((source) => source.reviewedAt));
   const courseLastmod = courseDates.sort((a, b) => b.valueOf() - a.valueOf())[0] ?? fallbackDate;
@@ -57,7 +42,6 @@ export async function GET() {
       lastmod: fallbackDate,
       priority: path === '/' || path === '/en/' ? '1.0' : path.includes('silicon-ashes') ? '0.8' : '0.55',
     })),
-    ...postRoutes,
     ...courseRoutes,
   ].filter((entry) => {
     if (seenPaths.has(entry.path)) return false;

@@ -877,7 +877,7 @@ try {
           noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
         };
       });
-      if (mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 5 || !mobile.noOverflow) {
+      if (mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 4 || !mobile.noOverflow) {
         fail(`${route} mobile app layout at ${width}px: ${JSON.stringify(mobile)}`);
       }
       await page.locator('.sidebar-contact a[href="#wecom"]').click();

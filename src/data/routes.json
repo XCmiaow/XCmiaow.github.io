@@ -224,22 +224,6 @@
     "pwa": true
   },
   {
-    "id": "writing",
-    "domain": "brand",
-    "kind": "static",
-    "zh": {
-      "path": "/silicon-ashes/writing/",
-      "h1": "博客"
-    },
-    "en": {
-      "path": "/en/silicon-ashes/writing/",
-      "h1": "Blog"
-    },
-    "canonical": true,
-    "sitemap": true,
-    "pwa": true
-  },
-  {
     "id": "resources",
     "domain": "brand",
     "kind": "static",
@@ -254,22 +238,5 @@
     "canonical": true,
     "sitemap": true,
     "pwa": true
-  },
-  {
-    "id": "writing-entry",
-    "domain": "brand",
-    "kind": "pattern",
-    "source": "blog",
-    "zh": {
-      "path": "/silicon-ashes/writing/:slug/",
-      "h1": "文章标题"
-    },
-    "en": {
-      "path": "/en/silicon-ashes/writing/:slug/",
-      "h1": "Article title"
-    },
-    "canonical": true,
-    "sitemap": true,
-    "pwa": false
   }
 ]

@@ -390,19 +390,19 @@ for (const [relative, source] of [
 for (const marker of ['compact-award', 'skill-line', 'research-tags']) {
   if (!profileSource.includes(marker)) failures.push(`ProfilePage is missing ${marker}`);
 }
-if (!/\.profile-sections\s*>\s*section\s*\{\s*padding:\s*0/.test(profileSource)) {
+if (!/\.profile-sections\s*>\s*section\s*\{[^}]*\bpadding:\s*0;/.test(profileSource)) {
   failures.push('ProfilePage must not stack global section padding inside its editorial grid');
 }
 if (
   (profileSource.match(/id="contact"/g) ?? []).length !== 1 ||
-  !/<aside class="profile-card" id="contact">/.test(profileSource)
+  !/<aside class="profile-hero" id="about">[\s\S]*?<div class="profile-card-copy" id="contact">/.test(profileSource)
 ) {
   failures.push('ProfilePage must expose exactly one contact anchor on the hero card');
 }
 for (const collection of ['data.achievements.map', 'data.skills.map', 'data.research.areas.map']) {
   if (!profileSource.includes(collection)) failures.push(`ProfilePage must retain the full ${collection} collection`);
 }
-if (!profileSource.includes('/projects#practice-heading')) failures.push('ProfilePage must link to consolidated practice archive');
+if (!profileSource.includes('href={`${base}/projects`}')) failures.push('ProfilePage must link to the full project archive');
 const baseLayoutSource = read('src/layouts/BaseLayout.astro');
 if (
   !/faviconPath="\/silicon-ashes\/logo\.jpg"/.test(baseLayoutSource) ||

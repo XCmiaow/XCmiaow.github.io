@@ -15,8 +15,7 @@ export const siliconEmbersHomeCopy = {
     switchHref: '/en/',
     switchLabel: 'EN',
     nav: [
-      { label: '博客', href: '/silicon-ashes/writing/' },
-      { label: '复习资料', href: '/resources/' },
+      { label: '资源', href: '/resources/' },
       { label: '关于', href: '/#contact' },
     ],
     hero: {
@@ -26,7 +25,7 @@ export const siliconEmbersHomeCopy = {
       sublead: '在硅基智能升起的年代，记录碳基人类尚未熄灭的余温。',
       actionsLabel: '主要入口',
       actions: [
-        { label: '读博客', href: '/silicon-ashes/writing/', variant: 'primary' },
+        { label: '查看作品', href: '/projects', variant: 'primary' },
         { label: '复习资料', href: '/resources/', variant: 'default' },
       ],
     },
@@ -144,8 +143,7 @@ export const siliconEmbersHomeCopy = {
     switchHref: '/',
     switchLabel: '中文',
     nav: [
-      { label: 'Blog', href: '/en/silicon-ashes/writing/' },
-      { label: 'Study archive', href: '/en/resources/' },
+      { label: 'Resources', href: '/en/resources/' },
       { label: 'About', href: '/en/#contact' },
     ],
     hero: {
@@ -155,7 +153,7 @@ export const siliconEmbersHomeCopy = {
       sublead: 'Exploring how technology changes human work and learning.',
       actionsLabel: 'Primary links',
       actions: [
-        { label: 'Read blog', href: '/en/silicon-ashes/writing/', variant: 'primary' },
+        { label: 'View projects', href: '/en/projects', variant: 'primary' },
         { label: 'Study archive', href: '/en/resources/', variant: 'default' },
       ],
     },
