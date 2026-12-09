@@ -332,7 +332,6 @@ const setupCanvas = (canvas: FuzzyCanvasElement, config: FuzzyTextConfig) => {
       if (!config.enableHover) return;
       const touch = event.touches[0];
       if (!touch) return;
-      event.preventDefault();
       const rect = canvas.getBoundingClientRect();
       isHovering = isInsideTextArea(touch.clientX - rect.left, touch.clientY - rect.top);
     };
@@ -344,7 +343,7 @@ const setupCanvas = (canvas: FuzzyCanvasElement, config: FuzzyTextConfig) => {
     if (config.enableHover) {
       canvas.addEventListener('mousemove', handleMouseMove);
       canvas.addEventListener('mouseleave', handleMouseLeave);
-      canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+      canvas.addEventListener('touchmove', handleTouchMove, { passive: true });
       canvas.addEventListener('touchend', handleTouchEnd);
     }
     if (config.clickEffect) canvas.addEventListener('click', handleClick);
@@ -402,6 +401,9 @@ const mountFuzzyText = (canvas: FuzzyCanvasElement) => {
     resizeFrame = window.requestAnimationFrame(setup);
   };
 
+  const sizeObserver = new ResizeObserver(scheduleSetup);
+  const root = canvas.closest('[data-fuzzy-root]');
+  if (root) sizeObserver.observe(root);
   const themeObserver = new MutationObserver(scheduleSetup);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
   reducedMotion.addEventListener('change', scheduleSetup);
@@ -412,6 +414,7 @@ const mountFuzzyText = (canvas: FuzzyCanvasElement) => {
     window.removeEventListener('resize', scheduleSetup);
     reducedMotion.removeEventListener('change', scheduleSetup);
     themeObserver.disconnect();
+    sizeObserver.disconnect();
     runCleanup();
     canvas.cleanupFuzzyText = undefined;
     canvas.removeAttribute('data-fuzzy-mounted');

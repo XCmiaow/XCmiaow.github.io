@@ -8,6 +8,7 @@ import { getProfile } from '../lib/resumeData';
 import projects from '../data/portfolio.json';
 import ProjectEntry from './resume/ProjectEntry.astro';
 import EmberField from './silicon-embers/EmberField.astro';
+import FuzzyText from './silicon-embers/FuzzyText.astro';
 
 export interface Props {
   lang: SiliconEmbersLang;
@@ -46,7 +47,27 @@ const sections = [
 <div class="editorial-home">
   <div class="gravity-background" aria-hidden="true"><EmberField backdrop /></div>
   <aside class="editorial-identity">
-    <h1>FLUXIAN</h1>
+    <h1>
+      <FuzzyText
+        fontSize="inherit"
+        fontWeight={400}
+        fontFamily="var(--font-mono)"
+        color="var(--paper)"
+        enableHover={true}
+        baseIntensity={0.1}
+        hoverIntensity={0.34}
+        fuzzRange={18}
+        fps={30}
+        direction="horizontal"
+        transitionDuration={8}
+        clickEffect={false}
+        gradient={['var(--paper)', 'var(--ember-strong)', 'var(--paper)']}
+        letterSpacing={5}
+        className="fluxian-fuzzy-canvas"
+      >
+        FLUXIAN
+      </FuzzyText>
+    </h1>
     <p class="pen-name">浔川</p>
     <p class="identity-focus">{isZh ? '计算化学 × AI 工程' : 'Computational chemistry × AI engineering'}</p>
     <p class="motto">We must know.<br />We shall know.</p>
@@ -220,8 +241,12 @@ const sections = [
     font-family: var(--font-mono);
     font-size: clamp(2.65rem, 5.7vw, 4.7rem);
     font-weight: 400;
-    letter-spacing: 0.15em;
     line-height: 1.2;
+  }
+
+  .editorial-identity h1 :global(.fluxian-fuzzy-canvas) {
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ember-strong) 24%, transparent));
+    touch-action: pan-y;
   }
 
   @media (min-width: 901px) {
@@ -494,7 +519,6 @@ const sections = [
 
     .editorial-identity h1 {
       font-size: clamp(2.5rem, 11vw, 3.25rem);
-      letter-spacing: 0.085em;
       margin: 0;
     }
 

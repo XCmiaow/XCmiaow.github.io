@@ -890,6 +890,8 @@ try {
       await page.keyboard.press('Escape');
       await page.waitForSelector('#wecom', { state: 'hidden' });
       await page.screenshot({ path: path.join(screenshotDir, `mobile-app-${route === '/' ? 'zh' : 'en'}-${width}.png`) });
+      const wordmark = page.locator('.editorial-identity h1 [data-fuzzy-text]');
+      if ((await wordmark.count()) !== 1) fail(`${route}: animated FLUXIAN wordmark missing`);
       const initialGravity = await page.locator('.gravity-background').evaluate((el) => Number(getComputedStyle(el).opacity));
       await page.locator('#writing').scrollIntoViewIfNeeded();
       await page.waitForSelector('.section-dock[data-docked]');
