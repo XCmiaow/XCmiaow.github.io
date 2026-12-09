@@ -6,22 +6,22 @@
     "zh": {
       "title": "苯环替代骨架计算研究",
       "status": "论文准备中",
-      "summary": "基于出口向量与构象系综的分子几何筛选。",
+      "summary": "以出口向量和构象系综为核心的苯环替代骨架几何筛选框架。",
       "problem": "研究苯环替代骨架的空间几何与构象变化如何影响候选物的筛选。",
-      "method": "分子结构标准化、构象采样、出口向量评价与几何配准；通过 RDKit、xTB 与 Gaussian 组织不同层级的计算。",
-      "role": "独立主导研究，负责计算工作流、方法设计及结果分析。",
-      "result": "正在整理研究方法、比较结果和论文。",
+      "method": "RDKit 分子处理与构象采样，xTB、Gaussian 多层级计算，结合空间配准与出口向量评价。",
+      "role": "独立设计几何评价方法、计算流程和对比分析。",
+      "result": "构建构象感知的几何评分流程，比较不同骨架对邻、间、对位取代苯环的空间模拟能力。",
       "validation": "关注构象选择、模型假设及几何目标对筛选结果的影响。",
       "boundary": "论文尚未发表；完整候选名单、原创评分代码和未公开结果不在本站发布。"
     },
     "en": {
       "title": "Benzene-replacement scaffold research",
       "status": "Manuscript in preparation",
-      "summary": "Molecular geometry screening informed by exit vectors and conformer ensembles.",
+      "summary": "A geometry-based benzene-replacement screening framework informed by exit vectors and conformer ensembles.",
       "problem": "Investigate how spatial geometry and conformational variation affect scaffold screening.",
-      "method": "Structure standardization, conformer sampling, exit-vector evaluation and alignment, with RDKit, xTB and Gaussian supporting multilevel computation.",
-      "role": "Independently leads the research, computational workflow, method design and analysis.",
-      "result": "Research methods, comparisons and manuscript are being prepared.",
+      "method": "RDKit molecular processing and conformer sampling, multilevel xTB and Gaussian calculations, spatial alignment and exit-vector evaluation.",
+      "role": "Independent design of the evaluation method, computational workflow and comparative analysis.",
+      "result": "A conformer-informed geometric scoring workflow comparing scaffold mimicry of ortho-, meta- and para-substituted benzene.",
       "validation": "Assess the effects of conformer selection, model assumptions and geometric objectives.",
       "boundary": "Unpublished candidate lists, original scoring code and results are not released here."
     }
@@ -33,22 +33,22 @@
     "zh": {
       "title": "纤维素与 COF 计算研究",
       "status": "合作研究进行中",
-      "summary": "利用分子模型研究生物质复合材料中的局部相互作用。",
+      "summary": "纤维素与共价有机框架复合体系的分子建模和量子化学分析。",
       "problem": "探索复合材料组分之间的局部配位和分子间相互作用。",
-      "method": "有限片段建模、量子化学计算和电子结构分析。",
-      "role": "参与计算模型构建、任务执行与结果整理。",
-      "result": "合作研究尚在推进，暂不公开具体结果。",
+      "method": "有限片段建模、量子化学计算与电子结构分析。",
+      "role": "合作研究中的计算模型构建、任务执行与数据整理。",
+      "result": "分子模型、计算输入输出及相互作用分析记录。",
       "validation": "模型选择、计算收敛和方法适用性需要结合原始计算记录核查。",
       "boundary": "合作方尚未授权公开的模型、能量与研究报告不展示。"
     },
     "en": {
       "title": "Cellulose and COF computational research",
       "status": "Collaborative research in progress",
-      "summary": "Molecular modeling of local interactions in biomass composite materials.",
+      "summary": "Molecular modeling and quantum chemical analysis of cellulose–covalent organic framework composites.",
       "problem": "Explore local coordination and intermolecular interactions in composite materials.",
       "method": "Finite-fragment modeling, quantum chemistry and electronic structure analysis.",
-      "role": "Contributes to model construction, computation and result organization.",
-      "result": "The collaboration is ongoing; specific results are not released here.",
+      "role": "Collaborative research: model construction, computational tasks and data organization.",
+      "result": "Molecular models, computational inputs and outputs, and interaction analysis records.",
       "validation": "Model selection, convergence and method suitability require review against original records.",
       "boundary": "Models, energies and research reports require collaborator approval before publication."
     }
@@ -60,11 +60,11 @@
     "zh": {
       "title": "EngiFlow",
       "status": "工程开发与案例验证",
-      "summary": "面向科学与工程任务的跨软件 Agent 工作流。",
+      "summary": "跨专业软件的科学与工程任务自动化 Agent。",
       "problem": "专业计算和工程软件之间存在输入转换、任务编排和结果核验的重复劳动。",
-      "method": "任务规划、软件适配、参数传递、执行状态记录和产物核验。历史分子工作流涵盖 ChemDraw 结构提取、RDKit 描述符、Mathematica 交叉核对、xTB 与 Gaussian 计算、表格汇总。",
-      "role": "负责项目规划、工作流设计和 AI 辅助工程开发。",
-      "result": "已有分子计算及工程建模工作流实践；具体能力以实际测试记录为准。",
+      "method": "串联 ChemDraw、RDKit、Mathematica、xTB 与 Gaussian，实现结构提取、描述符计算、交叉核对与结果汇总的分子工作流。",
+      "role": "任务编排、软件协同、工程开发与结果验收。",
+      "result": "分子计算与工程建模的跨软件工作流案例。",
       "validation": "按软件和任务记录输入、输出、成功条件与限制，不将规划接口视作已交付能力。",
       "boundary": "可公开的脱敏日志、架构文件及真实演示将在核对后补充。"
     },
@@ -73,9 +73,9 @@
       "status": "Engineering development and case validation",
       "summary": "Cross-software agent workflows for scientific and engineering tasks.",
       "problem": "Scientific and engineering software requires repetitive data conversion, orchestration and output verification.",
-      "method": "Task planning, software adapters, parameter transfer, execution records and artifact validation. A historical molecular workflow connects ChemDraw structure extraction, RDKit descriptors, Mathematica cross-checks, xTB and Gaussian calculations, and tabular reporting.",
-      "role": "Project planning, workflow design and AI-assisted engineering development.",
-      "result": "Molecular computation and engineering modeling workflows have been explored; capability claims depend on test records.",
+      "method": "A molecular workflow connects ChemDraw, RDKit, Mathematica, xTB and Gaussian for structure extraction, descriptors, cross-checks and reporting.",
+      "role": "Task orchestration, software integration, engineering development and deliverable review.",
+      "result": "Cross-software workflow cases in molecular computation and engineering modeling.",
       "validation": "Record inputs, outputs, acceptance conditions and limitations for each task; planned interfaces are not delivered capabilities.",
       "boundary": "Redacted logs, architecture artifacts and real demonstrations require review before publication."
     }
@@ -87,7 +87,7 @@
     "zh": {
       "title": "ChemExam",
       "status": "Windows 版本已发布",
-      "summary": "面向高校教师的题库管理、约束组卷与专业排版软件。",
+      "summary": "面向高校教师的智能题库、审计校对、约束组卷与专业排版工作台。",
       "problem": "多源试题需要经过解析、校对、入库、组卷与导出。",
       "method": "React、Electron、FastAPI、SQLite 与 LaTeX。",
       "role": "产品规划、全栈开发与 AI 辅助联调。",
@@ -98,7 +98,7 @@
     "en": {
       "title": "ChemExam",
       "status": "Windows release available",
-      "summary": "Question-bank management, constrained exam assembly and typesetting for instructors.",
+      "summary": "An instructor workbench for question banks, review, constrained exam assembly and professional typesetting.",
       "problem": "Multi-format source questions require parsing, review, storage, assembly and export.",
       "method": "React, Electron, FastAPI, SQLite and LaTeX.",
       "role": "Product planning, full-stack development and AI-assisted integration.",
@@ -114,22 +114,22 @@
     "zh": {
       "title": "木结构建筑设计",
       "status": "课程设计实践",
-      "summary": "以林隙书屋为代表的空间构思、模型和工程图纸。",
+      "summary": "林隙书屋：木结构建筑课程设计、三维建模与图纸表达。",
       "problem": "在课程设计约束下协调建筑功能、空间氛围和木结构表达。",
-      "method": "概念设计、平面规划、Agent 辅助建模、图纸表达与一致性检查。",
-      "role": "负责设计方案、任务组织及成果审查。",
-      "result": "已完成林隙书屋课程设计及图册。",
+      "method": "空间规划、Agent 辅助建模、平立面图纸与一致性检查。",
+      "role": "设计方案、任务组织与成果审查。",
+      "result": "林隙书屋课程设计及图册。",
       "validation": "区分课程级模型检查与真实工程审查。",
       "boundary": "课程设计作品并非施工许可或已审定的工程项目。"
     },
     "en": {
       "title": "Timber architecture design",
       "status": "Course design practice",
-      "summary": "Spatial concepts, models and drawings, including the forest clearing reading house.",
+      "summary": "Forest Clearing Reading House: timber architecture coursework, 3D modeling and drawings.",
       "problem": "Coordinate function, spatial atmosphere and timber structural expression under course constraints.",
-      "method": "Concept design, layout planning, agent-assisted modeling, drawings and consistency checks.",
+      "method": "Spatial planning, agent-assisted modeling, plans, elevations and consistency checks.",
       "role": "Design direction, task organization and deliverable review.",
-      "result": "Completed a course design and drawing portfolio for the forest clearing reading house.",
+      "result": "Forest Clearing Reading House course design and drawing portfolio.",
       "validation": "Distinguish course-level model checks from professional engineering review.",
       "boundary": "Academic design work is not a permitted or certified construction project."
     }
@@ -141,22 +141,22 @@
     "zh": {
       "title": "MOMO 日式餐饮空间",
       "status": "三维设计实践",
-      "summary": "AI 辅助 Blender 场景建模、渲染与漫游动画。",
+      "summary": "Blender 日式餐饮空间设计、材质灯光与漫游动画。",
       "problem": "将空间设计意图转化为具有统一材质、灯光与镜头语言的三维场景。",
-      "method": "需求分解、空间布局、模型、材质、灯光、摄影机及动画渲染。",
-      "role": "设计方向、Agent 任务编排和视觉验收。",
-      "result": "已有约 55 秒漫游预览及建模过程记录。",
+      "method": "空间布局、场景建模、材质、灯光、摄影机与动画渲染。",
+      "role": "设计方向、Agent 任务编排与视觉验收。",
+      "result": "约 55 秒漫游预览及建模过程记录。",
       "validation": "通过模型与最终渲染的对照进行视觉修订。",
       "boundary": "仅展示经确认可公开的自有渲染和视频，不使用参考项目图片替代成果。"
     },
     "en": {
       "title": "MOMO Japanese dining space",
       "status": "3D design practice",
-      "summary": "AI-assisted Blender modeling, rendering and walkthrough animation.",
+      "summary": "A Japanese dining space in Blender, with materials, lighting and walkthrough animation.",
       "problem": "Translate spatial intent into a scene with coherent materials, lighting and camera work.",
-      "method": "Requirements, layout, modeling, materials, lighting, cameras and animation rendering.",
-      "role": "Design direction, agent task orchestration and visual review.",
-      "result": "A roughly 55-second walkthrough preview and modeling records exist.",
+      "method": "Spatial layout, scene modeling, materials, lighting, cameras and animation rendering.",
+      "role": "Design direction, agent orchestration and visual review.",
+      "result": "A roughly 55-second walkthrough preview and modeling records.",
       "validation": "Review and refine the model against its rendered output.",
       "boundary": "Only cleared original renders and videos will be shown, never reference imagery as project evidence."
     }
