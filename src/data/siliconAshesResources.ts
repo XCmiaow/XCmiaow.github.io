@@ -431,13 +431,13 @@ export const resourceRegistry: readonly ResourceRegistryEntry[] = [
     category: 'course-materials',
     zh: {
       title: 'AI 编程与科研效率基础课',
-      summary: '课程包总入口：总览、学习路径、讲义和后续方向。',
+      summary: '12 小时科研 AI 课程总览、学习路径和讲义。',
       href: '/silicon-ashes/courses/',
       meta: ['课程', '总览'],
     },
     en: {
       title: 'AI Programming and Research Efficiency Basics',
-      summary: 'The course-package gateway: overview, path, handout, and next directions.',
+      summary: '12-hour research AI course: overview, learning path, and handout.',
       href: '/en/silicon-ashes/courses/',
       meta: ['Course', 'Overview'],
     },
@@ -575,23 +575,23 @@ export const resourceRegistry: readonly ResourceRegistryEntry[] = [
 
 const groupCopy: Record<ResourceIndexLang, Record<ResourceCategory, { title: string; summary: string }>> = {
   zh: {
-    'course-materials': { title: '课程资料', summary: '课程作为资源子模块保留，入口集中在这里。' },
+    'course-materials': { title: '课程资料', summary: '课程总览、安排、讲义。' },
     templates: { title: '模板', summary: '把模糊任务变成可执行、可复用的工作入口。' },
     checklists: { title: '清单', summary: '用于采纳 AI 输出之前的人工验收。' },
     'workflow-tools': { title: '工具流', summary: '课程和日常实践里会反复用到的工具页面。' },
-    'wechat-extensions': { title: '公众号延伸', summary: '最新更新在公众号，网站负责索引和资料沉淀。' },
+    'wechat-extensions': { title: '公众号延伸', summary: '公众号、博客与个人主页。' },
   },
   en: {
     'course-materials': {
       title: 'Course materials',
-      summary: 'Courses stay as a resource submodule, with all entry points collected here.',
+      summary: 'Course overview, schedule, and handouts.',
     },
     templates: { title: 'Templates', summary: 'Turn vague work into executable, reusable task entries.' },
     checklists: { title: 'Checklists', summary: 'Human review before accepting AI output.' },
     'workflow-tools': { title: 'Workflow tools', summary: 'Tool pages reused across the course and daily practice.' },
     'wechat-extensions': {
       title: 'WeChat extensions',
-      summary: 'Updates are published on WeChat; the site keeps indexes and materials.',
+      summary: 'WeChat, blog, and personal profile.',
     },
   },
 };
