@@ -154,10 +154,7 @@
     "domain": "brand",
     "kind": "static",
     "zh": { "path": "/silicon-ashes/about/", "h1": "关于硅基余烬" },
-    "en": {
-      "path": "/en/silicon-ashes/about/",
-      "h1": "About silicon-embers"
-    },
+    "en": { "path": "/en/silicon-ashes/about/", "h1": "About silicon-embers" },
     "canonical": true,
     "sitemap": true,
     "pwa": true
