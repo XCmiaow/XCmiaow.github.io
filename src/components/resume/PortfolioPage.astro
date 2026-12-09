@@ -59,7 +59,9 @@ const description = detail?.summary ?? title;
           <nav class="case-nav" aria-label={isZh ? '案例目录' : 'Case contents'}>
             {featuredId && <a href="#case-question">{isZh ? '核心问题' : 'Core question'}</a>}
             {featuredId && <a href="#case-method-title">{isZh ? '工作流' : 'Workflow'}</a>}
-            {sections.map(([heading], index) => <a href={`#case-section-${index + 1}`}>{heading}</a>)}
+            {sections.map(([heading], index) => (
+              <a href={`#case-section-${index + 1}`}>{heading}</a>
+            ))}
           </nav>
           {featuredId && <FeaturedCaseStudy id={featuredId} {lang} />}
           <div class="case-index">
