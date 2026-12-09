@@ -230,6 +230,8 @@ async function checkInteractions(page) {
   await page.evaluate(() => localStorage.removeItem('resume-layout'));
 
   for (const prefix of ['', '/en']) {
+    await page.goto(`${previewBase}${prefix}/projects#ai-km`, { waitUntil: 'load' });
+    if (!(await page.locator('#ai-km').evaluate((item) => item.open))) fail(`${prefix}: practice deep link did not open`);
     await page.goto(`${previewBase}${prefix}/profile`, { waitUntil: 'load' });
     await page.locator(`#projects a[href="${prefix}/chemexam"]`).click();
     await page.waitForURL(`${previewBase}${prefix}/chemexam`);

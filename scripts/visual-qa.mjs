@@ -794,7 +794,7 @@ try {
   });
   page.on('pageerror', (error) => fail(`page error on ${page.url()}: ${error.message}`));
 
-  for (const route of ['/ai-km', '/en/ai-km']) {
+  for (const route of ['/projects#ai-km', '/en/projects#ai-km']) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`${base}${route}`, { waitUntil: 'load' });
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
@@ -830,7 +830,7 @@ try {
     checks.push(check);
   }
 
-  for (const route of ['/materials', '/en/materials', '/chem-ai-lab', '/en/chem-ai-lab', '/blog', '/en/blog']) {
+  for (const route of ['/materials', '/en/materials', '/projects#chem-ai-lab', '/en/projects#chem-ai-lab', '/blog', '/en/blog']) {
     await checkDarkRoute(page, route);
   }
 
@@ -871,13 +871,13 @@ try {
   await page.screenshot({ path: path.join(screenshotDir, 'ai-km-dark-desktop.png'), fullPage: false });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${base}/en/ai-km`, { waitUntil: 'load' });
+  await page.goto(`${base}/en/projects#ai-km`, { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   await waitForSettledPage(page);
   await page.locator('#menuToggle').click();
   const mobileMenuOpen = await page.locator('#navLinks').evaluate((el) => getComputedStyle(el).display === 'flex');
-  if (!mobileMenuOpen) fail('/en/ai-km mobile menu did not open in dark mode');
-  checks.push({ route: '/en/ai-km', viewport: '390x844', mobileMenuOpen });
+  if (!mobileMenuOpen) fail('/en/projects#ai-km mobile menu did not open in dark mode');
+  checks.push({ route: '/en/projects#ai-km', viewport: '390x844', mobileMenuOpen });
   await page.screenshot({ path: path.join(screenshotDir, 'en-ai-km-dark-mobile-menu.png'), fullPage: false });
 
   await page.goto(`${base}/materials`, { waitUntil: 'load' });

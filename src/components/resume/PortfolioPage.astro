@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PortfolioProjects from './PortfolioProjects.astro';
+import ModelingCasePage from './ModelingCasePage.astro';
+import AiKmPage from './AiKmPage.astro';
+import ChemAiCasePage from './ChemAiCasePage.astro';
 import projects from '../../data/portfolio.json';
 import { routePath, type SiteLang } from '../../lib/siteRoutes';
 
@@ -63,9 +66,55 @@ const description = detail?.summary ?? title;
       ) : null
     }
   </div>
+  {
+    isIndex && (
+      <section class="container practice-archive" aria-labelledby="practice-heading">
+        <h2 id="practice-heading">{isZh ? '其他项目与实践' : 'Additional projects and practice'}</h2>
+        <details id="modeling">
+          <summary>{isZh ? '数学建模实践' : 'Mathematical modeling practice'}</summary>
+          <ModelingCasePage {lang} />
+        </details>
+        <details id="ai-km">
+          <summary>{isZh ? 'AI-KM 科研学习工作流' : 'AI-KM research workflow'}</summary>
+          <AiKmPage {lang} />
+        </details>
+        <details id="chem-ai-lab">
+          <summary>ChemAI Lab</summary>
+          <ChemAiCasePage {lang} />
+        </details>
+      </section>
+    )
+  }
 </BaseLayout>
 
+<script>
+  const reveal = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    const disclosure = target?.closest('details');
+    if (disclosure) disclosure.open = true;
+  };
+  reveal();
+  addEventListener('hashchange', reveal);
+</script>
+
 <style>
+  .practice-archive {
+    padding-bottom: var(--space-8);
+  }
+
+  .practice-archive details {
+    border-top: 1px solid var(--line);
+    padding: var(--space-4) 0;
+    scroll-margin-top: 80px;
+  }
+
+  .practice-archive summary {
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--primary);
+    font-weight: 650;
+  }
+
   .portfolio-head {
     padding-block: var(--page-head-top) var(--page-head-bottom);
   }

@@ -14,7 +14,7 @@
         "math-competition-2025-third"
       ],
       "materialIds": ["modeling-case"],
-      "routes": ["/modeling", "/en/modeling", "/materials#evidence", "/en/materials#evidence"],
+      "routes": ["/projects#modeling", "/en/projects#modeling", "/materials#evidence", "/en/materials#evidence"],
       "zh": {
         "title": "数学建模训练",
         "claim": "能把开放问题拆成变量、假设、模型、数据处理和论文表达。",
@@ -52,7 +52,7 @@
       "risk": "low",
       "evidenceIds": ["chemistry-olympiad-2022", "chemistry-olympiad-2023", "wuxi-apptec-star-future-2026"],
       "materialIds": ["chem-ai-lab"],
-      "routes": ["/chem-ai-lab", "/en/chem-ai-lab", "/materials#evidence", "/en/materials#evidence"],
+      "routes": ["/projects#chem-ai-lab", "/en/projects#chem-ai-lab", "/materials#evidence", "/en/materials#evidence"],
       "zh": {
         "title": "化学学科基础",
         "claim": "高中阶段化学竞赛训练与本科阶段化学青年营经历，支撑后续有机化学、计算化学和 AI 化学方向兴趣。",
@@ -71,7 +71,7 @@
       "risk": "medium",
       "evidenceIds": [],
       "materialIds": ["ai-km-case"],
-      "routes": ["/ai-km", "/en/ai-km", "/materials", "/en/materials"],
+      "routes": ["/projects#ai-km", "/en/projects#ai-km", "/materials", "/en/materials"],
       "zh": {
         "title": "AI-KM 科研学习工作流",
         "claim": "能用 AI 工具、Zotero、Obsidian、Markdown 与 LaTeX 管理文献阅读、学习复盘和科研表达。",

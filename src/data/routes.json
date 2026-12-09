@@ -160,38 +160,6 @@
     "pwa": true
   },
   {
-    "id": "modeling",
-    "domain": "resume",
-    "kind": "static",
-    "zh": {
-      "path": "/modeling",
-      "h1": "数学建模竞赛实践"
-    },
-    "en": {
-      "path": "/en/modeling",
-      "h1": "Mathematical Modeling in Practice"
-    },
-    "canonical": true,
-    "sitemap": true,
-    "pwa": true
-  },
-  {
-    "id": "ai-km",
-    "domain": "resume",
-    "kind": "static",
-    "zh": {
-      "path": "/ai-km",
-      "h1": "AI 辅助科研学习与知识管理"
-    },
-    "en": {
-      "path": "/en/ai-km",
-      "h1": "AI-Assisted Learning & Knowledge Management"
-    },
-    "canonical": true,
-    "sitemap": true,
-    "pwa": true
-  },
-  {
     "id": "chemexam",
     "domain": "resume",
     "kind": "static",
@@ -202,22 +170,6 @@
     "en": {
       "path": "/en/chemexam",
       "h1": "Chemical Engineering Exam Builder"
-    },
-    "canonical": true,
-    "sitemap": true,
-    "pwa": true
-  },
-  {
-    "id": "chem-ai-lab",
-    "domain": "resume",
-    "kind": "static",
-    "zh": {
-      "path": "/chem-ai-lab",
-      "h1": "ChemAI Lab"
-    },
-    "en": {
-      "path": "/en/chem-ai-lab",
-      "h1": "ChemAI Lab"
     },
     "canonical": true,
     "sitemap": true,

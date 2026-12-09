@@ -1,5 +1,4 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
 import { chemAiModuleCount, chemAiModuleIds, type SiteLang } from '../../data/resumeCatalog';
 import { getClaims } from '../../lib/resumeData';
 
@@ -8,7 +7,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
-const base = isZh ? '' : '/en';
 const claim = getClaims(lang).find((item) => item.id === 'chemistry-foundation');
 const labels: Record<(typeof chemAiModuleIds)[number], [string, string]> = {
   data: ['分子数据', 'Molecular data'],
@@ -62,21 +60,12 @@ const roadmap = isZh
     ];
 ---
 
-<BaseLayout title={copy.title} lang={lang}>
-  <section class="hero">
-    <div class="container">
-      <p class="eyebrow">Python · PyTorch · RDKit</p><h1>ChemAI Lab</h1><p class="lead">{copy.lead}</p><div
-        class="hero-actions"
-      >
-        <a class="btn primary" href="https://github.com/XCmiaow/chem-ai-lab" target="_blank" rel="noopener noreferrer"
-          >GitHub</a
-        ><a class="btn" href={`${base}/profile/#projects`}>{copy.profile}</a>
-      </div>
-    </div>
-  </section>
-  <div class="container case-sections">
+<div class="practice-case">
+  <p class="lead">{copy.lead}</p>
+  <a class="btn" href="https://github.com/XCmiaow/chem-ai-lab" target="_blank" rel="noopener noreferrer">GitHub</a>
+  <div class="case-sections">
     <section id="architecture">
-      <div class="section-line"><h2>{copy.architecture}</h2><span>{chemAiModuleCount} {copy.count}</span></div><div
+      <div class="section-line"><h3>{copy.architecture}</h3><span>{chemAiModuleCount} {copy.count}</span></div><div
         class="module-grid"
       >
         {
@@ -92,13 +81,13 @@ const roadmap = isZh
       </div>
     </section>
     <section id="roadmap">
-      <h2>{copy.roadmap}</h2><div class="case-grid">
+      <h3>{copy.roadmap}</h3><div class="case-grid">
         {
           roadmap.map(([title, summary], index) => (
             <article>
               <>
                 <span>0{index + 1}</span>
-                <h3>{title}</h3>
+                <h4>{title}</h4>
                 <p>{summary}</p>
               </>
             </article>
@@ -107,11 +96,11 @@ const roadmap = isZh
       </div>
     </section>
     <section id="credibility">
-      <h2>{copy.boundary}</h2>{
+      <h3>{copy.boundary}</h3>{
         claim && (
           <div class="claim">
             <>
-              <h3>{claim.title}</h3>
+              <h4>{claim.title}</h4>
               <p>{claim.claim}</p>
               <p>{claim.boundary}</p>
             </>
@@ -120,13 +109,18 @@ const roadmap = isZh
       }
     </section>
   </div>
-</BaseLayout>
+</div>
 
 <style>
+  .practice-case section {
+    padding: 0;
+  }
+
+
   .case-sections {
     display: grid;
-    gap: 3rem;
-    padding-block: 2.5rem 5rem;
+    gap: var(--space-5);
+    padding-block: var(--space-4);
   }
   .section-line {
     display: flex;

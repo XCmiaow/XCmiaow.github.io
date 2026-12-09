@@ -144,18 +144,7 @@ const copy = isZh
 
     <section id="additional-projects">
       <h2>{isZh ? '其他项目与实践' : 'Additional projects'}</h2>
-      <div class="project-list">
-        {
-          data.projects.map((item) => (
-            <article class="project-row">
-              <h3>
-                <a href={item.href}>{item.title}</a>
-              </h3>
-              <p>{item.summary}</p>
-            </article>
-          ))
-        }
-      </div>
+      <a href={`${base}/projects#practice-heading`}>{isZh ? '查看补充实践档案' : 'Explore additional practice'} ↗</a>
     </section>
 
     <section id="experience">

@@ -188,7 +188,7 @@
       ],
       "riskNote": "Project narrative is public; tie award claims to structured evidence.",
       "lastReviewed": "2026-08-23",
-      "href": { "zh": "/modeling", "en": "/en/modeling" },
+      "href": { "zh": "/projects#modeling", "en": "/en/projects#modeling" },
       "zh": {
         "title": "数学建模项目说明",
         "desc": "说明建模训练如何转化为问题抽象、数据分析、论文表达和团队协作能力。",
@@ -213,7 +213,7 @@
       "evidenceIds": [],
       "riskNote": "Workflow narrative is public, but private vault contents and raw literature files must stay unpublished.",
       "lastReviewed": "2026-06-15",
-      "href": { "zh": "/ai-km", "en": "/en/ai-km" },
+      "href": { "zh": "/projects#ai-km", "en": "/en/projects#ai-km" },
       "zh": {
         "title": "AI 辅助科研学习与知识管理案例",
         "desc": "说明如何使用 AI 工具、Zotero、Obsidian、Markdown 与 LaTeX 组织文献阅读和研究表达。",
@@ -238,7 +238,7 @@
       "evidenceIds": [],
       "riskNote": "Research direction is public but still needs stronger project evidence before being treated as a proof-backed claim.",
       "lastReviewed": "2026-06-10",
-      "href": { "zh": "/chem-ai-lab", "en": "/en/chem-ai-lab" },
+      "href": { "zh": "/projects#chem-ai-lab", "en": "/en/projects#chem-ai-lab" },
       "zh": {
         "title": "ChemAI Lab 方向页",
         "desc": "展示 AI 辅助化学研究、计算化学和机器学习工具链的长期学习方向。",
