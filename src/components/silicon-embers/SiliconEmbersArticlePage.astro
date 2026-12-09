@@ -21,7 +21,10 @@ const currentIndex = allPosts.findIndex((item) => item.id === post.id);
 const newerPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
 const olderPost = currentIndex >= 0 && currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;
 const relatedPosts = post.data.series
-  ? allPosts.filter((item) => item.id !== post.id && item.data.series === post.data.series).slice(0, 3)
+  ? allPosts
+      .filter((item) => item.id !== post.id && item.id !== newerPost?.id && item.id !== olderPost?.id)
+      .filter((item) => item.data.series === post.data.series)
+      .slice(0, 3)
   : [];
 const articleHref = (item: BlogPost) => `${articleBase}${item.id}/`;
 
