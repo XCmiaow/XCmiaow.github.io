@@ -27,7 +27,7 @@ const title = isIndex
       ? isZh
         ? '科研简历'
         : 'Curriculum Vitae'
-      : detail?.title ?? '';
+      : (detail?.title ?? '');
 const sections = detail
   ? [
       [isZh ? '研究问题与需求' : 'Problem', detail.problem],
