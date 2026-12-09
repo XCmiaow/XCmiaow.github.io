@@ -221,6 +221,18 @@ async function checkStudyManager(browser) {
   });
   try {
     await page.goto(previewBase + '/admin/resources/', { waitUntil: 'load' });
+    const themeToggle = page.locator('#theme-toggle');
+    if (!(await themeToggle.isVisible())) fail('Study manager missing shared theme control');
+    const root = page.locator('html');
+    if ((await root.getAttribute('data-theme')) !== 'dark') fail('Study manager should default to dark');
+    const font = await page.locator('.manager-wordmark').evaluate(el => getComputedStyle(el).fontFamily);
+    if (!font.includes('IBM Plex Mono')) fail('Study manager wordmark uses a different font');
+    await themeToggle.click();
+    if ((await root.getAttribute('data-theme')) === 'dark') fail('Study manager light theme failed');
+    await page.reload();
+    if ((await root.getAttribute('data-theme')) === 'dark') fail('Study manager theme preference did not persist');
+    await themeToggle.click();
+    if ((await root.getAttribute('data-theme')) !== 'dark') fail('Study manager dark theme failed');
     await page.locator('#token').fill('mock-invalid-token');
     await page.locator('#connect-button').click();
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('401'));

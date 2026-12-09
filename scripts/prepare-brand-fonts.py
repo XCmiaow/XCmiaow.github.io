@@ -43,9 +43,10 @@ with TemporaryDirectory() as folder:
 
     # Retain site glyphs, ASCII and common punctuation; use the system fallback for other glyphs.
     chars = set(chr(i) for i in range(32, 127))
-    for path in (ROOT / "src").rglob("*"):
-        if path.is_file() and path.suffix in {".astro", ".ts", ".js", ".json", ".md", ".mdx"}:
-            chars.update(c for c in path.read_text(encoding="utf-8") if ord(c) >= 32 and not c.isspace())
+    for directory in (ROOT / "src", ROOT / "public/admin/resources"):
+        for path in directory.rglob("*"):
+            if path.is_file() and path.suffix in {".astro", ".ts", ".js", ".json", ".md", ".mdx", ".html"}:
+                chars.update(c for c in path.read_text(encoding="utf-8") if ord(c) >= 32 and not c.isspace())
     chars.add("　")
     font = TTFont(source)
     options = subset.Options()
