@@ -1,0 +1,43 @@
+---
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+---
+
+<button
+  class="search-trigger"
+  type="button"
+  data-command-open
+  aria-label={lang === 'zh' ? '全站搜索与快捷操作' : 'Search and commands'}
+  aria-haspopup="dialog"
+  hidden
+>
+  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="5.5"></circle>
+    <path d="m15 15 5 5"></path>
+  </svg>
+</button>
+
+<style>
+  .search-trigger {
+    display: inline-grid;
+    width: 44px;
+    min-height: 44px;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .search-trigger[hidden] {
+    display: none;
+  }
+
+  .search-trigger:hover,
+  .search-trigger:focus-visible {
+    color: var(--secondary);
+  }
+</style>

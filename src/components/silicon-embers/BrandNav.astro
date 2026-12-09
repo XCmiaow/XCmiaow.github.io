@@ -1,4 +1,5 @@
 ---
+import SearchTrigger from '../SearchTrigger.astro';
 import type { SiliconEmbersNavCopy } from '../../data/siliconEmbersHome';
 
 interface Props {
@@ -39,6 +40,7 @@ const isActive = (href: string) => {
         </a>
       ))
     }
+    <SearchTrigger lang={copy.switchLabel === 'EN' ? 'zh' : 'en'} />
     <a class="language-link" href={copy.switchHref}>{copy.switchLabel}</a>
     <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label={themeLabel}>
       <span class="aperture" aria-hidden="true"><span></span></span>
@@ -215,7 +217,7 @@ const isActive = (href: string) => {
     nav {
       display: grid;
       width: 100%;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 0;
     }
 

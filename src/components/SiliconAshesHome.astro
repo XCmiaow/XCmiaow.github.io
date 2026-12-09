@@ -61,6 +61,13 @@ const sections = [
   <div class="editorial-content">
     <section id="about">
       <h2>{sections[0].title}</h2>
+      <p class="brand-manifesto">
+        {
+          isZh
+            ? '以理性理解世界，以创造拓展可能，以知识连接彼此。'
+            : 'Understand through reason. Expand through creation. Connect through knowledge.'
+        }
+      </p>
       <p class="intro">{profile.person.name} · {profile.education.school} · {profile.education.major}</p>
       <p>{profile.research.summary}</p>
       <p>
@@ -338,6 +345,15 @@ const sections = [
   p {
     color: var(--muted);
     overflow-wrap: anywhere;
+  }
+
+  .brand-manifesto {
+    margin: 0 0 20px;
+    color: var(--paper);
+    font-size: clamp(1.25rem, 2vw, 1.65rem);
+    font-weight: 500;
+    line-height: 1.65;
+    text-wrap: balance;
   }
 
   .intro {

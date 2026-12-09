@@ -13,6 +13,7 @@ const groups = getResourceIndexGroups(lang);
 
 <div class="resources-index">
   <header class="resources-head">
+    <p class="publication-imprint">SILICON EMBERS / FLUXIAN</p>
     <h1>{isZh ? '资源' : 'Resources'}</h1>
   </header>
 
@@ -52,6 +53,14 @@ const groups = getResourceIndexGroups(lang);
 </div>
 
 <style>
+  .publication-imprint {
+    margin: 0 0 12px;
+    color: var(--ember-strong);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.09em;
+  }
+
   .resources-index {
     padding-bottom: var(--space-section);
   }

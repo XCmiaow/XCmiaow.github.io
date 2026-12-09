@@ -56,6 +56,7 @@ const copy = isZh
 <div class="writing-hub">
   <section class="writing-hero" aria-labelledby="writing-title">
     <div>
+      <p class="publication-imprint">SILICON EMBERS / FLUXIAN</p>
       <h1 id="writing-title">{copy.title}</h1>
       <p class="lead">{copy.lead}</p>
     </div>
@@ -100,6 +101,14 @@ const copy = isZh
 </div>
 
 <style>
+  .publication-imprint {
+    margin: 0 0 12px;
+    color: var(--ember-strong);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.09em;
+  }
+
   .writing-hub {
     padding-bottom: var(--space-section);
   }

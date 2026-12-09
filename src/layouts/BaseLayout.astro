@@ -1,5 +1,6 @@
 ---
 import ClientBehaviors from '../components/ClientBehaviors.astro';
+import SearchTrigger from '../components/SearchTrigger.astro';
 import DocumentLayout from './DocumentLayout.astro';
 import i18n from '../data/i18n.json';
 import { routePath } from '../lib/siteRoutes';
@@ -48,6 +49,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
         <a class="mobile-link" href={`${routePath('brand-home', lang)}#contact`}>{labels.contact}</a>
       </nav>
       <div class="nav-actions">
+        <SearchTrigger {lang} />
         <div class="lang-switch">
           <a href={zhUrl} data-lang="zh" class:list={[{ active: isZh }]}>中文</a>
           <span class="sep">|</span>
@@ -377,6 +379,11 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
 
     .nav-actions {
       gap: 2px;
+    }
+
+    .lang-switch .active,
+    .lang-switch .sep {
+      display: none;
     }
 
     .nav-actions .icon-btn,
