@@ -113,8 +113,8 @@
     "id": "writing",
     "domain": "brand",
     "kind": "static",
-    "zh": { "path": "/silicon-ashes/writing/", "h1": "少谈未来感，多看技术如何重排人" },
-    "en": { "path": "/en/silicon-ashes/writing/", "h1": "Less futurism, more human consequence" },
+    "zh": { "path": "/silicon-ashes/writing/", "h1": "博客" },
+    "en": { "path": "/en/silicon-ashes/writing/", "h1": "Blog" },
     "canonical": true,
     "sitemap": true,
     "pwa": true
@@ -153,10 +153,10 @@
     "id": "about",
     "domain": "brand",
     "kind": "static",
-    "zh": { "path": "/silicon-ashes/about/", "h1": "把技术经验翻译成人能继续使用的语言" },
+    "zh": { "path": "/silicon-ashes/about/", "h1": "关于硅基余烬" },
     "en": {
       "path": "/en/silicon-ashes/about/",
-      "h1": "Translating technical experience into language people can keep using"
+      "h1": "About silicon-embers"
     },
     "canonical": true,
     "sitemap": true,
