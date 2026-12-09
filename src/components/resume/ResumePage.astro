@@ -1,5 +1,6 @@
 ---
 import PrintLayout from '../../layouts/PrintLayout.astro';
+import SiteQr from '../SiteQr.astro';
 import { getResume, type ResumeVariant } from '../../lib/resumeData';
 import type { SiteLang } from '../../data/resumeCatalog';
 
@@ -58,6 +59,7 @@ const levelLabel = (level: string) =>
     <div class="top-contact">
       <span>{data.person.email}</span><span>{data.person.github}</span><span>{data.person.location}</span>
     </div>
+    <SiteQr {lang} compact />
   </header>
 
   <div class="metric-strip" aria-label={labels[variant]}>
@@ -153,6 +155,10 @@ const levelLabel = (level: string) =>
     border-bottom: 1px solid #dedbd1;
   }
 
+  .top-main {
+    flex: 1 1 auto;
+  }
+
   .top-main,
   .top-contact {
     min-width: 0;
@@ -210,7 +216,22 @@ const levelLabel = (level: string) =>
 
   @media screen and (max-width: 840px) {
     .top {
-      gap: 8pt;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4pt 8pt;
+    }
+
+    .top-main {
+      grid-column: 1;
+    }
+
+    .top-contact {
+      grid-column: 1;
+    }
+
+    .top > :global(.site-qr) {
+      grid-column: 2;
+      grid-row: 1 / 3;
     }
 
     .metric-strip {
