@@ -1,13 +1,387 @@
 ---
+import { getCollection } from 'astro:content';
 import { siliconEmbersHomeCopy, type SiliconEmbersLang } from '../data/siliconEmbersHome';
-import EmberHero from './silicon-embers/EmberHero.astro';
+import { getProfile } from '../lib/resumeData';
+import { routePath } from '../lib/siteRoutes';
+import projects from '../data/portfolio.json';
+import EmberField from './silicon-embers/EmberField.astro';
+import SectionTracker from './SectionTracker.astro';
 
-export interface Props {
+interface Props {
   lang: SiliconEmbersLang;
 }
 
 const { lang } = Astro.props;
+const isZh = lang === 'zh';
 const copy = siliconEmbersHomeCopy[lang];
+const profile = getProfile(lang);
+const base = isZh ? '' : '/en';
+const posts = (await getCollection('blog', ({ data }) => data.lang === lang && !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const sections = [
+  { id: 'about', label: isZh ? '关于' : 'About' },
+  { id: 'works', label: isZh ? '项目' : 'Projects' },
+  { id: 'writing', label: isZh ? '文章' : 'Writing' },
+  { id: 'resources', label: isZh ? '学习资源' : 'Resources' },
+];
 ---
 
-<EmberHero copy={copy.hero} wordmark={copy.wordmark} />
+<div class="editorial-home" data-editorial-home>
+  <div class="gravity-background" aria-hidden="true">
+    <div class="gravity-window"><EmberField backdrop /></div>
+  </div>
+  <aside class="editorial-identity">
+    <h1>{copy.hero.title}</h1>
+    <p class="identity-name">{profile.person.name}</p>
+    <p class="identity-line">{isZh ? '计算化学 · AI · 工程实践' : 'Computational chemistry · AI · Engineering'}</p>
+    <p class="identity-description">{copy.hero.lead}</p>
+    <nav class="editorial-nav" aria-label={isZh ? '首页目录' : 'Home sections'} data-section-tracker>
+      {sections.map((section) => <a href={`#${section.id}`}>{section.label}</a>)}
+    </nav>
+    <div class="identity-links">
+      <a href={routePath('profile', lang)}>{isZh ? '学术履历' : 'Academic profile'} ↗</a>
+      <a href={routePath('resume-academic', lang)}>{isZh ? '科研简历' : 'Academic CV'} ↗</a>
+    </div>
+  </aside>
+  <div class="editorial-right">
+    <div class="editorial-content">
+      <section id="about">
+        <h2>{sections[0].label}</h2>
+        <p class="intro">{profile.education.school} · {profile.education.major}</p>
+        <p>
+          {isZh
+            ? '研究分子几何、构象与化学信息学；开发科研自动化和教学软件。'
+            : 'Molecular geometry, conformational analysis, cheminformatics, and software for research and teaching.'}
+        </p>
+        <a class="inline-link" href={routePath('about', lang)}>{isZh ? '关于硅基余烬' : 'About silicon-embers'} ↗</a>
+      </section>
+      <section id="works">
+        <h2>{sections[1].label}</h2>
+        <div class="editorial-list">
+          {projects.map((project) => (
+            <a class="editorial-entry project-entry" href={`${base}${project.path}`}>
+              <div>
+                <h3>{project[lang].title} <span class="entry-arrow" aria-hidden="true">↗</span></h3>
+                <p>{project[lang].summary}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+        <a class="inline-link" href={routePath('projects', lang)}>{isZh ? '全部项目' : 'Project archive'} ↗</a>
+      </section>
+      <section id="writing">
+        <h2>{sections[2].label}</h2>
+        <div class="editorial-list">
+          {posts.map((post) => (
+            <a class="editorial-entry writing-entry" href={`${routePath('writing', lang)}${post.id}/`}>
+              <time class="entry-meta" datetime={post.data.date.toISOString()}>{post.data.date.toISOString().slice(0, 10)}</time>
+              <div>
+                <h3>{post.data.title} <span class="entry-arrow" aria-hidden="true">↗</span></h3>
+                {post.data.description && <p>{post.data.description}</p>}
+              </div>
+            </a>
+          ))}
+        </div>
+        <a class="inline-link" href={routePath('writing', lang)}>{isZh ? '全部文章' : 'All writing'} ↗</a>
+      </section>
+      <section id="resources">
+        <h2>{sections[3].label}</h2>
+        <div class="editorial-list">
+          <a class="editorial-entry resource-entry" href={routePath('course-home', lang)}>
+            <div>
+              <h3>{copy.course.title} ↗</h3>
+              <p>{copy.course.body}</p>
+            </div>
+          </a>
+          <a class="editorial-entry resource-entry" href={routePath('resources', lang)}>
+            <div>
+              <h3>{isZh ? '模板与学习资料' : 'Templates and learning materials'} ↗</h3>
+              <p>{isZh ? '课程资料、任务模板与验收清单。' : 'Course materials, task templates and review checklists.'}</p>
+            </div>
+          </a>
+        </div>
+      </section>
+      <a class="inline-link" href={routePath('observatory', lang)}>{isZh ? '视觉实验' : 'Visual experiment'} ↗</a>
+    </div>
+  </div>
+</div>
+<SectionTracker />
+
+<style>
+  .editorial-home {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    align-items: start;
+    isolation: isolate;
+    gap: clamp(40px, 7vw, 96px);
+    width: min(100%, 1120px);
+    margin-inline: auto;
+    padding-block: clamp(48px, 9vh, 96px) var(--space-8);
+  }
+
+  .editorial-identity {
+    position: sticky;
+    top: 48px;
+    z-index: 1;
+    min-width: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 4.1vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .identity-name {
+    margin: var(--space-4) 0 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .identity-line,
+  .identity-description {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  .identity-description {
+    max-width: 26rem;
+    margin-top: var(--space-5);
+  }
+
+  .editorial-nav {
+    display: grid;
+    justify-items: start;
+    margin-top: var(--space-7);
+  }
+
+  .editorial-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: var(--space-3);
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .editorial-nav a::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+    transition: width 180ms ease;
+  }
+
+  .editorial-nav a:hover,
+  .editorial-nav a[aria-current='location'] {
+    color: var(--paper);
+  }
+
+  .editorial-nav a:hover::before,
+  .editorial-nav a[aria-current='location']::before {
+    width: 48px;
+    color: var(--ember-strong);
+  }
+
+  .identity-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-6);
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .identity-links a,
+  .inline-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .identity-links a:hover,
+  .inline-link:hover {
+    color: var(--ember-strong);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .editorial-right {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+  }
+
+  .gravity-background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .gravity-window {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    opacity: 0.12;
+    mask-image: radial-gradient(ellipse at center, #000 0 38%, transparent 88%);
+  }
+
+  :global(html[data-theme='dark']) .gravity-window {
+    opacity: 0.28;
+  }
+
+  .gravity-window :global(.ember-stage) {
+    --hole-size: min(66vw, 68vh, 760px);
+    --hole-x: 50%;
+    --hole-y: 50%;
+    mask-image: none;
+  }
+
+  .editorial-content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    min-width: 0;
+    gap: var(--space-7);
+  }
+
+  .editorial-content section {
+    min-width: 0;
+    scroll-margin-top: 32px;
+  }
+
+  .editorial-content h2 {
+    margin: 0 0 var(--space-5);
+    font-size: var(--section-title-size);
+    font-weight: 650;
+  }
+
+  .editorial-content p {
+    margin: 0 0 var(--space-4);
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+
+  .editorial-content .intro {
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  .editorial-list {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .editorial-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 112px) minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-2);
+    border-bottom: 1px solid var(--line);
+    transition: background-color 180ms ease;
+  }
+
+  .editorial-entry:hover,
+  .editorial-entry:focus-visible {
+    background: var(--surface);
+  }
+
+  .editorial-entry h3 {
+    margin: 0 0 var(--space-2);
+    font-size: 1.05rem;
+    font-weight: 650;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .editorial-entry p {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .entry-meta {
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .entry-arrow {
+    display: inline-block;
+    transition: transform 180ms ease;
+  }
+
+  .editorial-entry:hover .entry-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .project-entry,
+  .resource-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (max-height: 650px) {
+    .editorial-identity {
+      position: static;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .editorial-home {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-7);
+      padding-block: var(--space-7);
+    }
+
+    .editorial-identity {
+      position: static;
+    }
+
+    .editorial-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-4);
+      margin-top: var(--space-5);
+    }
+
+    .editorial-nav a::before {
+      display: none;
+    }
+
+    .gravity-window {
+      opacity: 0.07;
+    }
+
+    .gravity-window :global(.ember-stage) {
+      --hole-size: min(88vw, 62vh, 560px);
+    }
+
+    :global(html[data-theme='dark']) .gravity-window {
+      opacity: 0.18;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .editorial-entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editorial-entry,
+    .entry-arrow,
+    .editorial-nav a::before {
+      transition: none;
+    }
+  }
+</style>

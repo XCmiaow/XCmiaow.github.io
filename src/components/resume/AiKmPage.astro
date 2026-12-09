@@ -13,14 +13,14 @@ const claim = getClaims(lang).find((item) => item.id === 'research-workflow');
 const material = getMaterials(lang).find((item) => item.id === 'ai-km-case');
 const steps = isZh
   ? [
-      ['收集', '保存来源、元数据和阅读目的，不把原始文件直接丢进无结构目录。'],
-      ['理解', '先形成自己的问题清单，再用 AI 辅助解释、对比与反例检查。'],
+      ['收集', '保存文献来源、元数据与阅读问题。'],
+      ['理解', 'AI 辅助文献解释、对比与反例检查。'],
       ['连接', '把稳定概念写成可链接笔记，记录证据与不确定性。'],
       ['输出', '围绕课程、建模或研究任务生成可追溯的提纲、图表与复盘。'],
     ]
   : [
-      ['Capture', 'Keep sources, metadata, and reading intent instead of dropping files into an unstructured folder.'],
-      ['Understand', 'Form questions first, then use AI for explanation, comparison, and counterexample checks.'],
+      ['Capture', 'Capture sources, metadata and research questions.'],
+      ['Understand', 'AI-assisted explanation, comparison and counterexample checks.'],
       ['Connect', 'Write stable linked notes with evidence and uncertainty.'],
       ['Deliver', 'Produce traceable outlines, figures, and reviews for coursework, modeling, or research tasks.'],
     ];
@@ -30,20 +30,18 @@ const copy = isZh
       h1: 'AI-KM 科研学习工作流',
       lead: '文献阅读、知识组织与科研表达工作流。',
       workflow: '工作流',
-      matrix: '声明与边界',
-      material: '材料状态',
+      matrix: '实践',
+      material: '材料',
       profile: '回到项目区',
-      boundary: '公开边界',
     }
   : {
       title: 'AI-KM Research Workflow | Xujie Fang',
       h1: 'AI-KM Research Workflow',
       lead: 'A workflow for literature review, knowledge organization, and research communication.',
       workflow: 'Workflow',
-      matrix: 'Claims and Boundaries',
-      material: 'Material Status',
+      matrix: 'Practice',
+      material: 'Materials',
       profile: 'Back to projects',
-      boundary: 'Public boundary',
     };
 ---
 
@@ -78,10 +76,6 @@ const copy = isZh
             <>
               <h3>{claim.title}</h3>
               <p>{claim.claim}</p>
-              <p>
-                <strong>{copy.boundary}：</strong>
-                {claim.boundary}
-              </p>
             </>
           </article>
         )
@@ -94,9 +88,6 @@ const copy = isZh
             <>
               <h3>{material.title}</h3>
               <p>{material.summary}</p>
-              <p>
-                {material.statusLabel} · {material.lastReviewed}
-              </p>
             </>
           </article>
         )

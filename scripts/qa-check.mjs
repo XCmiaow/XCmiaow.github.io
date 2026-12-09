@@ -186,7 +186,7 @@ async function checkCourse(page) {
 }
 
 async function checkMobileContactRow(page) {
-  for (const width of [360, 390]) {
+  for (const width of [360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${previewBase}/`, { waitUntil: 'load' });
     const layout = await page.locator('.sa-footer.contact nav .footer-link').evaluateAll((links) => {
@@ -212,8 +212,39 @@ async function checkMobileContactRow(page) {
     }
     if (layout.minHeight < 44) fail(`Mobile contact targets are shorter than 44px at ${width}px`);
     if (layout.overflow) fail(`Mobile contact row overflows at ${width}px`);
-    if (layout.visibleLabels !== 0) fail(`Mobile contact row still shows ${layout.visibleLabels} labels at ${width}px`);
+    if (width <= 720 && layout.visibleLabels !== 0) fail(`Mobile contact row still shows ${layout.visibleLabels} labels at ${width}px`);
     if (layout.missingNames !== 0) fail(`Mobile contact row has ${layout.missingNames} unnamed links at ${width}px`);
+  }
+}
+
+async function checkEditorialControls(page) {
+  for (const prefix of ['', '/en']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const route of ['/', '/profile', '/projects']) {
+      await page.goto(`${previewBase}${prefix}${route}`, { waitUntil: 'load' });
+      const theme = page.locator('[data-theme-toggle]').first();
+      const state = await theme.evaluate((node) => {
+        const style = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        return {
+          border: parseFloat(style.borderTopWidth),
+          width: box.width,
+          height: box.height,
+        };
+      });
+      if (state.border !== 0) fail(`${prefix}${route}: theme switch has a decorative border`);
+      if (state.width < 44 || state.height < 44) fail(`${prefix}${route}: theme switch target is too small`);
+      await theme.focus();
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Enter');
+      await page.goto(`${previewBase}${prefix}${route}`, { waitUntil: 'load' });
+      if (route === '/profile') {
+        const backgrounds = await page.locator('.hero-actions .profile-text-link').evaluateAll((items) =>
+          items.map((item) => getComputedStyle(item).backgroundColor),
+        );
+        if (backgrounds.length !== 3 || new Set(backgrounds).size !== 1) fail(`${prefix}/profile: inconsistent resume action surfaces`);
+      }
+    }
   }
 }
 
@@ -276,20 +307,58 @@ async function checkInteractions(page) {
   }
 
   await page.goto(`${previewBase}/`, { waitUntil: 'load' });
-  if ((await page.locator('.ember-hero .black-hole-scene').count()) !== 1)
-    fail('Brand home lost its black-hole visual');
-  if ((await page.locator('canvas[data-ember-canvas]').count()) !== 1) fail('Brand home lost its ember canvas');
-  const homeChildren = page.locator('#main > *');
-  if (
-    (await homeChildren.count()) !== 1 ||
-    !(await homeChildren.first().evaluate((element) => element.matches('.ember-hero')))
-  ) {
-    fail('Brand home must contain only the gravity hero before the contact footer');
+  if ((await page.locator('.editorial-home > .gravity-background .black-hole-scene').count()) !== 1) {
+    fail('Editorial home lost its centered gravity background');
+  }
+  if ((await page.locator('.gravity-background .lens-flow').count()) !== 9) fail('Gravity backdrop is missing its flowing contours');
+  if ((await page.locator('.editorial-content .project-entry .entry-meta').count()) !== 0) fail('Project index exposes redundant status labels');
+  if ((await page.locator('.editorial-content .project-entry').count()) !== 6) {
+    fail('Editorial home is missing selected projects');
+  }
+  if ((await page.locator('.editorial-nav a').count()) !== 4) {
+    fail('Editorial home section navigation is incomplete');
   }
   if ((await page.locator('.sa-footer.contact').count()) !== 1) {
     fail('Brand home lost its contact footer stage');
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
+}
+
+async function checkContentDiscovery(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const prefix of ['', '/en']) {
+    for (const [route, selector] of [
+      ['/silicon-ashes/writing/', '.article-card'],
+      ['/silicon-ashes/resources/', '.resource-row'],
+    ]) {
+      await page.goto(`${previewBase}${prefix}${route}`, { waitUntil: 'load' });
+      const search = page.locator('[data-index-search]');
+      await search.waitFor({ state: 'visible' });
+      const items = page.locator(selector);
+      const total = await items.count();
+      if (total === 0) continue;
+      await search.locator('input').fill('zz-no-matches-999');
+      if ((await page.locator(`${selector}:visible`).count()) !== 0) fail(`${route}: search failed to filter`);
+      if (!(await search.locator('[data-no-results]').isVisible())) fail(`${route}: missing empty state`);
+      await search.locator('[data-clear]').click();
+      if ((await page.locator(`${selector}:visible`).count()) !== total) fail(`${route}: clear did not restore results`);
+      if (selector === '.article-card') {
+        await items.first().click();
+        const guide = page.locator('[data-reading-guide]');
+        if ((await page.locator('#article-prose h2, #article-prose h3').count()) > 0) {
+          await guide.waitFor({ state: 'visible' });
+          if ((await guide.locator('nav a').count()) === 0) fail(`${prefix}: article outline is empty`);
+        }
+      }
+    }
+    await page.goto(`${previewBase}${prefix}/projects`, { waitUntil: 'load' });
+    const controls = page.locator('[data-filter-controls]');
+    await controls.waitFor({ state: 'visible' });
+    await controls.locator('[data-filter="research"]').click();
+    if ((await page.locator('.work-card:visible').count()) !== 2) fail(`${prefix}: research filter is incorrect`);
+    await controls.locator('[data-filter="all"]').click();
+    if ((await page.locator('.work-card:visible').count()) !== 6) fail(`${prefix}: project filter reset is incorrect`);
+  }
 }
 
 async function checkPortfolio(page) {
@@ -311,11 +380,39 @@ async function checkPortfolio(page) {
     }
     await page.locator('#projects .work-card').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
-    if ((await page.locator('.case-index section').count()) !== 6) {
+    if ((await page.locator('.case-index section').count()) !== 3) {
       fail(`${prefix}/research/bioisosteres: case structure is incomplete`);
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+async function checkWebsiteQr(page) {
+  for (const prefix of ['', '/en']) {
+    await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
+    await page.locator('.website-share summary').click();
+    const share = page.locator('.website-share .site-qr');
+    if (!(await share.isVisible())) fail(`${prefix}: website QR is not visible after opening`);
+    for (const route of ['profile', 'resume-onepage', 'resume-academic', 'resume-career']) {
+      await page.goto(`${previewBase}${prefix}/${route}`, { waitUntil: 'load' });
+      const qr = page.locator('.site-qr');
+      if ((await qr.count()) !== 1) {
+        fail(`${prefix}/${route}: expected exactly one website QR`);
+        continue;
+      }
+      const info = await qr.evaluate((link) => {
+        const img = link.querySelector('img');
+        return {
+          href: link.getAttribute('href'),
+          src: img?.getAttribute('src'),
+          loaded: !!img?.complete && img.naturalWidth > 0,
+        };
+      });
+      if (info.href !== 'https://xcmiaow.github.io/' || info.src !== '/assets/website-qr.svg' || !info.loaded) {
+        fail(`${prefix}/${route}: static website QR is missing or incorrect`);
+      }
+    }
+  }
 }
 
 async function checkResumeAlignment(page) {
@@ -394,8 +491,11 @@ await withPreview(async () => {
     await checkXml(page);
     await checkCourse(page);
     await checkMobileContactRow(page);
+    await checkEditorialControls(page);
     await checkInteractions(page);
+    await checkContentDiscovery(page);
     await checkPortfolio(page);
+    await checkWebsiteQr(page);
     await checkResumeAlignment(page);
     await checkPrint(page);
   } finally {

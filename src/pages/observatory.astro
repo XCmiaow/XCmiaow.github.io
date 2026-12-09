@@ -1,0 +1,19 @@
+---
+import SiliconEmbersLayout from '../layouts/SiliconEmbersLayout.astro';
+import EmberHero from '../components/silicon-embers/EmberHero.astro';
+import { siliconEmbersHomeCopy } from '../data/siliconEmbersHome';
+import { routePath, alternatePath } from '../lib/siteRoutes';
+
+const lang = 'zh' as const;
+const copy = siliconEmbersHomeCopy[lang];
+---
+
+<SiliconEmbersLayout
+  lang={lang}
+  title="硅基余烬 · 视觉实验"
+  description={copy.hero.lead}
+  canonicalPath={routePath('observatory', lang)}
+  alternatePath={alternatePath('observatory', lang)}
+>
+  <EmberHero copy={copy.hero} wordmark={copy.wordmark} />
+</SiliconEmbersLayout>

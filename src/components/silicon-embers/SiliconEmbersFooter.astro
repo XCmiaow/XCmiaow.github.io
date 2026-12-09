@@ -1,4 +1,6 @@
 ---
+import SiteQr from '../SiteQr.astro';
+
 interface FooterLink {
   label: string;
   href: string;
@@ -14,6 +16,7 @@ interface Props {
 }
 
 const { title, note, links, variant = 'default' } = Astro.props;
+const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
 ---
 
 <footer class:list={['sa-footer', variant]}>
@@ -21,6 +24,14 @@ const { title, note, links, variant = 'default' } = Astro.props;
     <div class="footer-identity">
       {variant === 'contact' && <h2 class="contact-heading">{title}</h2>}
       <p class="footer-note">{note}</p>
+      {
+        variant === 'contact' && (
+          <details class="website-share">
+            <summary>{lang === 'zh' ? '主站二维码' : 'Website QR code'}</summary>
+            <SiteQr {lang} />
+          </details>
+        )
+      }
     </div>
   </div>
 
@@ -106,12 +117,12 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
   .sa-footer.contact {
     display: grid;
-    min-height: 48dvh;
-    grid-template-columns: minmax(0, 0.72fr) minmax(24rem, 0.9fr);
-    gap: clamp(3rem, 9vw, 9rem);
+    min-height: 200px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 660px);
+    gap: var(--space-6);
     align-items: center;
     border-top: 1px solid var(--line);
-    padding: clamp(4.5rem, 8vw, 7.5rem) 0;
+    padding: var(--space-7) 0;
   }
 
   .footer-intro,
@@ -127,6 +138,18 @@ const { title, note, links, variant = 'default' } = Astro.props;
     gap: 0.6rem;
   }
 
+  .website-share summary {
+    display: list-item;
+    min-height: 44px;
+    line-height: 44px;
+    cursor: pointer;
+    font-size: 0.875rem;
+  }
+
+  .website-share[open] {
+    padding-bottom: var(--space-3);
+  }
+
   .footer-note {
     margin: 0;
     font-family: var(--font-mono);
@@ -135,7 +158,7 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
   .contact-heading {
     max-width: 6ch;
-    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
     line-height: 0.92;
     letter-spacing: -0.045em;
   }
@@ -159,8 +182,8 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
   .contact nav {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-2);
   }
 
   .footer-link {
@@ -184,14 +207,17 @@ const { title, note, links, variant = 'default' } = Astro.props;
   }
 
   .contact .footer-link {
-    min-height: 4.5rem;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--line);
-    padding: 0 0.8rem;
+    min-height: 44px;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    padding: 0 var(--space-1);
+    gap: 6px;
+    font-size: 0.8rem;
   }
 
-  .contact .footer-link:nth-child(odd) {
-    border-right: 1px solid var(--line);
+  .contact .footer-link span {
+    white-space: nowrap;
   }
 
   .footer-link::after {
@@ -220,6 +246,7 @@ const { title, note, links, variant = 'default' } = Astro.props;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.8;
+    transition: transform 180ms ease;
   }
 
   .footer-link:hover,
@@ -228,13 +255,18 @@ const { title, note, links, variant = 'default' } = Astro.props;
     outline: none;
   }
 
+  .footer-link:hover .footer-icon,
+  .footer-link:focus-visible .footer-icon {
+    transform: translateY(-2px);
+  }
+
   .footer-link:hover::after,
   .footer-link:focus-visible::after {
     transform: scaleX(1);
   }
 
   .footer-link:focus-visible {
-    outline: 2px solid var(--ember-strong);
+    outline: 3px solid var(--ember-strong);
     outline-offset: 2px;
   }
 
@@ -253,15 +285,21 @@ const { title, note, links, variant = 'default' } = Astro.props;
     }
   }
 
+  @media (max-width: 1100px) {
+    .contact .footer-link span {
+      display: none;
+    }
+  }
+
   @media (max-width: 720px) {
     .sa-footer.contact {
-      min-height: 54dvh;
-      gap: var(--space-6);
-      padding: var(--space-8) 0;
+      min-height: 0;
+      gap: var(--space-5);
+      padding: var(--space-6) 0;
     }
 
     .contact-heading {
-      font-size: clamp(2rem, 9vw, 3rem);
+      font-size: 1.75rem;
     }
 
     .contact nav {
@@ -269,14 +307,9 @@ const { title, note, links, variant = 'default' } = Astro.props;
     }
 
     .contact .footer-link {
-      min-height: 3.5rem;
+      min-height: 44px;
       justify-content: center;
-      border-right: 1px solid var(--line);
       padding: 0;
-    }
-
-    .contact .footer-link:last-child {
-      border-right: 0;
     }
 
     .contact .footer-link span {

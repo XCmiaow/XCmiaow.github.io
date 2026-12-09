@@ -1,27 +1,52 @@
 ---
 import Ferrofluid from './Ferrofluid.astro';
 
+interface Props {
+  backdrop?: boolean;
+}
+
+const { backdrop = false } = Astro.props;
+const lensLines = Array.from({ length: 9 }, (_, index) => {
+  const radius = 142 + index * 28;
+  const height = 46 + index * 13;
+  return `M ${500 - radius} 300 C ${500 - radius * 0.86} ${300 - height * 0.8}, ${500 - radius * 0.38} ${300 - height * 1.9}, 500 ${300 - height} S ${500 + radius * 0.92} ${300 - height * 0.3}, ${500 + radius} 300 C ${500 + radius * 0.86} ${300 + height * 0.8}, ${500 + radius * 0.38} ${300 + height * 1.9}, 500 ${300 + height} S ${500 - radius * 0.92} ${300 + height * 0.3}, ${500 - radius} 300 Z`;
+});
 const discHalves = [
   { depth: 'depth-rear', disc: 'disc-back', sweep: 1 },
   { depth: 'depth-front', disc: 'disc-front', sweep: 0 },
 ];
 ---
 
-<div class="ember-stage" aria-hidden="true">
+<div class:list={['ember-stage', { 'ember-backdrop': backdrop }]} aria-hidden="true">
   <div class="depth-far">
     <div class="cosmic-grain"></div>
     <span class="orbital-guide guide-outer"></span>
     <span class="orbital-guide guide-inner"></span>
   </div>
 
+  {
+    backdrop && (
+      <svg class="lens-field" viewBox="0 0 1000 600" fill="none" aria-hidden="true" focusable="false">
+        <g transform="rotate(-12 500 300)">
+          {lensLines.map((line, index) => (
+            <>
+              <path class="lens-orbit" d={line} />
+              <path class="lens-flow" d={line} pathLength="100" style={`--orbit-delay: -${index * 1.3}s; --orbit-duration: ${14 + index * 2}s`} />
+            </>
+          ))}
+        </g>
+      </svg>
+    )
+  }
+
   <div class="depth-fluid">
     <Ferrofluid
       colors={['#c46b3f', '#7f3f2b', '#3d2119', '#14110e']}
       backgroundColor="transparent"
-      speed={0.003}
+      speed={backdrop ? 0.12 : 0.003}
       scale={1.7}
-      turbulence={1.22}
-      fluidity={0.1}
+      turbulence={backdrop ? 1.48 : 1.22}
+      fluidity={backdrop ? 0.22 : 0.1}
       rimWidth={0.34}
       sharpness={2.05}
       shimmer={1.22}
@@ -32,7 +57,7 @@ const discHalves = [
       mouseStrength={0.42}
       mouseRadius={0.35}
       mouseDampening={0.24}
-      dpr={1}
+      dpr={backdrop ? 0.8 : 1}
       mixBlendMode="normal"
       className="magnetic-fluid"
     />
@@ -121,6 +146,54 @@ const discHalves = [
     background:
       radial-gradient(circle at 0 0, rgba(7, 6, 4, 0.9), rgba(7, 6, 4, 0.34) 24%, transparent 48%),
       radial-gradient(circle at 100% 100%, rgba(7, 6, 4, 0.72), rgba(7, 6, 4, 0.2) 22%, transparent 46%);
+  }
+
+  .lens-field {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    width: min(100%, 1140px);
+    height: auto;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .lens-orbit {
+    stroke: var(--ember-strong);
+    stroke-width: 0.75;
+    opacity: 0.18;
+  }
+
+  .lens-flow {
+    stroke: var(--ember-strong);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-dasharray: 3 19 8 70;
+    opacity: 0.55;
+    animation: lens-current var(--orbit-duration) linear infinite;
+    animation-delay: var(--orbit-delay);
+  }
+
+  @keyframes lens-current {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+
+  .ember-backdrop .photon-ring {
+    animation: photon-current 24s linear infinite;
+  }
+
+  @keyframes photon-current {
+    to {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+
+  .ember-backdrop .depth-fluid {
+    animation-duration: 48s;
   }
 
   .depth-far,
@@ -506,7 +579,9 @@ const discHalves = [
     .photon-ring,
     .foreground-dust,
     .depth-fluid,
-    .depth-fluid::before {
+    .depth-fluid::before,
+    .lens-flow,
+    .ember-backdrop .photon-ring {
       animation: none;
     }
   }

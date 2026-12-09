@@ -4,6 +4,7 @@ import path from 'node:path';
 const contractPath = path.join(process.cwd(), 'src/data/routes.json');
 const requiredIds = [
   'brand-home',
+  'observatory',
   'profile',
   'projects',
   'bioisosteres',
@@ -35,6 +36,7 @@ const requiredIds = [
 ];
 const expectedStaticPaths = {
   'brand-home': { zh: '/', en: '/en/' },
+  observatory: { zh: '/observatory/', en: '/en/observatory/' },
   profile: { zh: '/profile', en: '/en/profile' },
   'projects': { zh: '/projects', en: '/en/projects' },
   'bioisosteres': { zh: '/research/bioisosteres', en: '/en/research/bioisosteres' },

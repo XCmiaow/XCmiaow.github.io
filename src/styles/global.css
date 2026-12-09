@@ -13,9 +13,9 @@
   --surface: var(--paper);
   --surface-strong: #eee5d5;
   --primary-ink: #fff8ec;
-  --shadow: 0 18px 40px rgba(26, 29, 36, 0.09);
-  --shadow-strong: 0 24px 60px rgba(26, 29, 36, 0.12);
-  --radius: 10px;
+  --shadow: 0 2px 8px rgba(26, 29, 36, 0.04);
+  --shadow-strong: var(--shadow);
+  --radius: 12px;
   --radius-sm: 6px;
   --radius-control: 8px;
   --space-1: 4px;
@@ -31,20 +31,24 @@
   --reading-width: 760px;
   --editorial-width: 1120px;
   --control-height: 44px;
+  --motion-fast: 160ms;
+  --motion-normal: 240ms;
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
   --text-small: 0.875rem;
   --text-body: 1rem;
   --text-item: clamp(1rem, 1.35vw, 1.2rem);
-  --font-sans: 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-editorial: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, Georgia, serif;
+  --font-sans: var(--font-editorial);
   --font-display: var(--font-sans);
   --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --site-gutter: clamp(24px, 4vw, 56px);
   --frame-width: min(100% - var(--site-gutter) * 2, 1320px);
-  --display-page-size: clamp(2.25rem, 4.2vw, 3.75rem);
+  --display-page-size: 1.75rem;
   --page-head-top: clamp(2.5rem, 5vw, 4.5rem);
   --page-head-bottom: clamp(1.75rem, 3.5vw, 3rem);
-  --page-title-leading: 1.18;
-  --section-title-size: clamp(1.4rem, 2.2vw, 2rem);
-  --lead-size: clamp(1rem, 1.5vw, 1.2rem);
+  --page-title-leading: 1.4;
+  --section-title-size: 1.125rem;
+  --lead-size: 1rem;
   --max: var(--editorial-width);
   transition:
     background-color 0.3s,
@@ -67,12 +71,12 @@
   --line: rgba(200, 155, 82, 0.2);
   --surface-strong: #202427;
   --primary-ink: #080a0b;
-  --shadow: 0 20px 48px rgba(0, 0, 0, 0.36);
-  --shadow-strong: 0 28px 70px rgba(0, 0, 0, 0.44);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  --shadow-strong: var(--shadow);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 :root {
@@ -119,8 +123,13 @@ a {
   text-decoration: none;
   cursor: pointer;
 }
-button {
+button,
+input,
+select,
+textarea {
   font: inherit;
+}
+button {
   cursor: pointer;
 }
 img {
@@ -948,5 +957,102 @@ body.resume-site {
 
   .resume-site :is(.case-sections, .workflow-sections, .material-groups, .evidence-groups) {
     padding-bottom: var(--space-7);
+  }
+}
+
+/* Shared paper-workbench controls: preserve the palette, remove decorative chrome. */
+.resume-site .site-header {
+  background: var(--bg) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.resume-site .btn,
+.resume-site .btn.primary {
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--primary);
+  box-shadow: none;
+}
+
+.resume-site .btn:hover,
+.resume-site .btn.primary:hover {
+  border-color: var(--accent);
+  background: var(--surface-strong);
+  color: var(--primary);
+  transform: none;
+}
+
+.resume-site :is(.card, .project-card, .cert-card, .claim) {
+  border-color: var(--line);
+  background: var(--paper);
+  box-shadow: none;
+}
+
+.resume-site .card::before {
+  display: none;
+}
+
+.resume-site :is(.card, .project-card, .cert-card, .claim):hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.resume-site :is(h1, h2, h3, h4) {
+  font-family: var(--font-editorial);
+  letter-spacing: 0;
+}
+
+.resume-site h1 {
+  font-size: var(--display-page-size);
+  font-weight: 650;
+}
+
+.resume-site h2 {
+  font-size: var(--section-title-size);
+  font-weight: 600;
+}
+
+.resume-site .hero-actions .btn {
+  white-space: normal;
+  word-break: keep-all;
+}
+
+/* Interactive feedback without moving the reading surface. */
+@media (prefers-reduced-motion: no-preference) {
+  .resume-site :is(.nav-links a, .section-nav a, .btn, .work-card),
+  .sa-shell :is(.resource-row, .article-card, .footer-link, .sa-control) {
+    transition:
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      color var(--motion-fast) ease;
+  }
+
+  :is(.project-filters button, .index-search button, .btn, .sa-control, .theme-toggle, .theme-control):active {
+    opacity: 0.76;
+  }
+}
+
+.resume-site :is(.compact-award, .project-row, .skill-line) {
+  border-radius: 0;
+}
+
+.resume-site :is(.project-row, .compact-award):focus-within {
+  background: var(--surface);
+}
+
+.resume-site :is(.hero-actions, .related-links) {
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .resume-site .hero-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .resume-site .hero-actions .btn {
+    min-height: 44px;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }

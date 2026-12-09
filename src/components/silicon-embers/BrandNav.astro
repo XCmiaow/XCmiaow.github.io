@@ -1,4 +1,5 @@
 ---
+import ThemeGlyph from '../ThemeGlyph.astro';
 import type { SiliconEmbersNavCopy } from '../../data/siliconEmbersHome';
 
 interface Props {
@@ -35,7 +36,7 @@ const isActive = (href: string) => {
     }
     <a class="language-link" href={copy.switchHref}>{copy.switchLabel}</a>
     <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label={themeLabel}>
-      <span class="aperture" aria-hidden="true"><span></span></span>
+      <span class="aperture"><ThemeGlyph /></span>
     </button>
   </nav>
 </header>
@@ -154,11 +155,6 @@ const isActive = (href: string) => {
     outline: none;
   }
 
-  nav a:hover,
-  nav a:focus-visible {
-    transform: translateY(-1px);
-  }
-
   nav a:hover::after,
   nav a:focus-visible::after,
   nav a[aria-current='page']::after {
@@ -168,14 +164,14 @@ const isActive = (href: string) => {
   nav a:focus-visible,
   .theme-toggle:focus-visible,
   .sa-brand:focus-visible {
-    outline: 2px solid var(--ember-strong);
+    outline: 3px solid var(--ember-strong);
     outline-offset: 2px;
   }
 
   .language-link {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
+    font-family: inherit;
+    font-size: var(--text-small);
+    letter-spacing: 0;
   }
 
   .theme-toggle {
@@ -183,27 +179,9 @@ const isActive = (href: string) => {
   }
 
   .aperture {
-    position: relative;
-    display: grid;
-    width: 1.05rem;
-    height: 1.05rem;
-    place-items: center;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-    transition: transform 260ms ease;
-  }
-
-  .aperture span {
-    width: 0.62rem;
-    height: 0.62rem;
-    border-radius: 50%;
-    background: linear-gradient(90deg, currentColor 0 50%, transparent 50%);
-  }
-
-  .theme-toggle:hover .aperture,
-  .theme-toggle:focus-visible .aperture,
-  .theme-toggle[aria-pressed='true'] .aperture {
-    transform: rotate(180deg);
+    display: block;
+    width: 18px;
+    height: 18px;
   }
 
   @media (max-width: 720px) {

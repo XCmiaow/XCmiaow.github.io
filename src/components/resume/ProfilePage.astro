@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteQr from '../SiteQr.astro';
 import PortfolioProjects from './PortfolioProjects.astro';
 import { getProfile } from '../../lib/resumeData';
 import { evidenceById } from '../../data/credibilityCatalog';
 import type { SiteLang } from '../../data/resumeCatalog';
+import projects from '../../data/portfolio.json';
 
 interface Props {
   lang: SiteLang;
@@ -13,6 +15,9 @@ const { lang } = Astro.props;
 const data = getProfile(lang);
 const isZh = lang === 'zh';
 const base = isZh ? '' : '/en';
+const selectedPaths = new Set(projects.map((project) => `${base}${project.path}`.replace(/\/$/, '')));
+const additionalProjects = data.projects.filter((project) => !selectedPaths.has(project.href.replace(/\/$/, '')));
+const selectedHonors = data.achievements.filter((item) => ['international', 'national', 'provincial'].includes(item.level));
 const copy = isZh
   ? {
       title: `${data.person.name} | 计算化学与 AI 工程`,
@@ -49,18 +54,19 @@ const copy = isZh
 ---
 
 <BaseLayout title={copy.title} description={copy.description} lang={lang}>
+  <div class="container profile-editorial">
   <section class="hero" id="about">
-    <div class="container profile-hero">
+    <div class="profile-hero">
       <div>
         <h1>{data.person.name}</h1>
         <p class="subtitle">{data.education.school} · {data.education.major}</p>
         <p class="lead">Computational Chemistry × AI × Engineering</p>
         <div class="hero-actions no-print">
-          <a class="btn primary" href={`${base}/projects`}>
+          <a class="profile-text-link" href={`${base}/projects`}>
             {isZh ? '科研与工程作品集' : 'Research & engineering portfolio'}
           </a>
-          <a class="btn" href={`${base}/cv`}>{isZh ? '科研简历' : 'Curriculum vitae'}</a>
-          <a class="btn" href={`${base}/materials`}>{copy.materials}</a>
+          <a class="profile-text-link" href={`${base}/cv`}>{isZh ? '科研简历' : 'Curriculum vitae'}</a>
+          <a class="profile-text-link" href={`${base}/materials`>{copy.materials}</a>
         </div>
       </div>
       <aside class="profile-card" id="contact">
@@ -69,19 +75,21 @@ const copy = isZh
           <a href={`mailto:${data.person.email}`}>{data.person.email}</a>
           <a href={`https://${data.person.github}`}>{data.person.github}</a>
         </div>
+        <div class="profile-qr"><SiteQr {lang} /></div>
       </aside>
-    </div>
-  </section>
-
-  <div class="container profile-sections">
-    <nav class="section-nav" aria-label={isZh ? '简历章节' : 'Profile sections'}>
+    <nav data-profile-sections class="section-nav" aria-label={isZh ? '简历章节' : 'Profile sections'}>
       <a href="#projects">{copy.projects}</a>
       <a href="#education">{copy.education}</a>
       <a href="#honors">{copy.honors}</a>
       <a href="#skills">{copy.skills}</a>
+      <a href="#additional-projects">{isZh ? '其他项目' : 'Other projects'}</a>
       <a href="#experience">{copy.experience}</a>
       <a href="#research">{copy.research}</a>
     </nav>
+    </div>
+  </section>
+
+  <div class="profile-sections">
     <section id="projects">
       <div class="section-line">
         <h2>{copy.projects}</h2>
@@ -107,7 +115,7 @@ const copy = isZh
       <div class="section-line"><h2>{copy.honors}</h2><a href={`${base}/evidence`}>{copy.evidence}</a></div>
       <div class="award-list">
         {
-          data.achievements.map((item) => (
+          selectedHonors.map((item) => (
             <article class="compact-award">
               <span class="award-date">{item.period}</span>
               <span class="award-level">{copy.level[item.level]}</span>
@@ -145,7 +153,7 @@ const copy = isZh
       <h2>{isZh ? '其他项目与实践' : 'Additional projects'}</h2>
       <div class="project-list">
         {
-          data.projects.map((item) => (
+          additionalProjects.map((item) => (
             <article class="project-row">
               <h3>
                 <a href={item.href}>{item.title}</a>
@@ -172,7 +180,9 @@ const copy = isZh
           ))
         }
       </div>
-      <ul class="service-list">
+      <details class="service-details">
+        <summary>{isZh ? '其他活动与服务' : 'Additional activities and service'}</summary>
+        <ul class="service-list">
         {
           data.service.map((item) => (
             <li>
@@ -185,18 +195,47 @@ const copy = isZh
             </li>
           ))
         }
-      </ul>
+        </ul>
+      </details>
     </section>
 
     <section id="research">
       <h2>{copy.research}</h2>
-      <p class="research-summary">{data.research.summary}</p>
       <ul class="research-tags">
         {data.research.areas.map((item) => <li>{item.title}</li>)}
       </ul>
     </section>
   </div>
+  </div>
 </BaseLayout>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-profile-sections]');
+  if (nav) {
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+    const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+    let queued = false;
+    const update = () => {
+      queued = false;
+      let current = -1;
+      sections.forEach((section, index) => {
+        if (section && section.getBoundingClientRect().top <= 180) current = index;
+      });
+      links.forEach((link, index) => {
+        if (index === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    schedule();
+  }
+</script>
 
 <style>
   .profile-hero {
@@ -229,6 +268,9 @@ const copy = isZh
   }
 
   .profile-card {
+    border: 0;
+    background: transparent;
+    padding: 0;
     display: grid;
     grid-template-columns: 88px minmax(0, 1fr);
     align-items: center;
@@ -264,6 +306,10 @@ const copy = isZh
   }
 
   .section-nav {
+    position: sticky;
+    top: 72px;
+    z-index: 5;
+    background: var(--bg);
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-5);
@@ -279,14 +325,18 @@ const copy = isZh
     font-size: 0.84rem;
   }
 
-  .section-nav a:hover {
+  .section-nav a:hover,
+  .section-nav a[aria-current='location'] {
     color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-color: var(--accent);
   }
 
   .profile-sections > section {
     padding: 0;
     min-width: 0;
-    scroll-margin-top: 96px;
+    scroll-margin-top: 150px;
   }
 
   .profile-sections h2 {
@@ -454,8 +504,15 @@ const copy = isZh
     text-underline-offset: 3px;
   }
 
-  .research-summary {
-    margin: 0;
+  .service-details {
+    margin-top: var(--space-4);
+    color: var(--muted);
+  }
+
+  .service-details summary {
+    cursor: pointer;
+    min-height: 44px;
+    line-height: 44px;
   }
 
   .research-tags {
@@ -468,10 +525,9 @@ const copy = isZh
   }
 
   .research-tags li {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 6px 10px;
-    color: var(--secondary);
+    border: 0;
+    padding: 0 8px 0 0;
+    color: var(--muted);
     font-size: 0.88rem;
   }
 
@@ -517,6 +573,12 @@ const copy = isZh
     }
   }
 
+  @media (max-width: 1100px) {
+    .section-nav {
+      position: static;
+    }
+  }
+
   @media (max-width: 720px) {
     .profile-hero {
       grid-template-columns: minmax(0, 1fr);
@@ -526,7 +588,7 @@ const copy = isZh
     .profile-card {
       grid-template-columns: 64px minmax(0, 1fr);
       align-items: center;
-      padding: 1rem;
+      padding: 0;
     }
 
     .profile-card img {
@@ -553,5 +615,135 @@ const copy = isZh
       grid-template-columns: minmax(0, 1fr);
       gap: 5px;
     }
+  }
+  .profile-editorial {
+    display: grid;
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: start;
+    padding-block: var(--space-7) var(--space-8);
+  }
+
+  .profile-editorial > .hero {
+    position: sticky;
+    top: 96px;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .profile-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .profile-hero h1 {
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+  }
+
+  .profile-card {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .profile-card img {
+    width: 56px;
+    height: 56px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+  }
+
+  .profile-text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--secondary);
+    font-size: var(--text-small);
+  }
+
+  .section-nav {
+    position: static;
+    display: grid;
+    justify-items: start;
+    border: 0;
+    background: transparent;
+  }
+
+  .section-nav a {
+    gap: 12px;
+  }
+
+  .section-nav a::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+    transition: width 180ms ease;
+  }
+
+  .section-nav a[aria-current='location']::before,
+  .section-nav a:hover::before {
+    width: 44px;
+    color: var(--accent);
+  }
+
+  .profile-sections {
+    gap: var(--space-7);
+    min-width: 0;
+    padding: 0;
+  }
+
+  .profile-sections > section,
+  .profile-sections > #projects {
+    display: block;
+    scroll-margin-top: 96px;
+  }
+
+  .profile-sections .section-line {
+    display: flex;
+  }
+
+  .profile-sections .panel {
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    padding: var(--space-4) 0 0;
+  }
+
+  @media (max-width: 1000px), (max-height: 720px) {
+    .profile-editorial > .hero {
+      position: static;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .profile-editorial {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+
+    .section-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-4);
+    }
+
+    .section-nav a::before {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section-nav a::before {
+      transition: none;
+    }
+  }
+  .profile-qr {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: var(--space-2);
   }
 </style>

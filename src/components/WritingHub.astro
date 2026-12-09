@@ -1,4 +1,5 @@
 ---
+import IndexSearch from './IndexSearch.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { SiliconEmbersLang } from '../data/siliconEmbersHome';
 
@@ -61,7 +62,9 @@ const copy = isZh
     </div>
   </section>
 
-  <section class="series-section" aria-labelledby="series-title">
+  <IndexSearch {lang} target="blog-series" item=".article-card" group=".series-group" />
+
+  <section id="blog-series" class="series-section" aria-labelledby="series-title">
     <h2 id="series-title" class="section-title">{copy.sectionTitle}</h2>
 
     {
@@ -150,13 +153,17 @@ const copy = isZh
   }
 
   .series-group {
+    display: grid;
+    grid-template-columns: minmax(140px, 0.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--layout-gap);
     margin-bottom: var(--section-space);
   }
   .series-name {
     color: var(--ember-strong);
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    font-weight: 800;
+    font-family: var(--font-display);
+    font-size: var(--section-title-size);
+    font-weight: 600;
     margin: 0 0 18px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--line);
@@ -168,7 +175,7 @@ const copy = isZh
   }
   .article-card {
     display: block;
-    padding: var(--space-5) 0;
+    padding: var(--space-5) var(--space-3);
     border-bottom: 1px solid var(--line);
     text-decoration: none;
     transition: background 160ms ease;
@@ -182,7 +189,7 @@ const copy = isZh
     outline-offset: 4px;
   }
   .article-card:first-child {
-    padding-top: 0;
+    padding-top: var(--space-3);
   }
 
   .article-meta {
@@ -250,7 +257,17 @@ const copy = isZh
     font-size: 16px;
   }
 
+  .series-group[hidden],
+  .article-card[hidden] {
+    display: none;
+  }
+
   @media (max-width: 720px) {
+    .series-group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
+    }
+
     .lead {
       margin-top: 14px;
       font-size: 16px;

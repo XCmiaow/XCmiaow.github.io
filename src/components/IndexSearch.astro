@@ -1,0 +1,114 @@
+---
+interface Props {
+  lang: 'zh' | 'en';
+  target: string;
+  item: string;
+  group: string;
+}
+
+const { lang, target, item, group } = Astro.props;
+const isZh = lang === 'zh';
+---
+
+<div class="index-search" data-index-search data-target={target} data-item={item} data-group={group} hidden>
+  <label>
+    <span>{isZh ? '搜索' : 'Search'}</span>
+    <input type="search" placeholder={isZh ? '标题、内容或关键词' : 'Title, content or keyword'} />
+  </label>
+  <button type="button" data-clear>{isZh ? '清除' : 'Clear'}</button>
+  <output aria-live="polite"></output>
+  <p data-no-results hidden>{isZh ? '没有匹配的内容，请尝试其他关键词。' : 'No matches. Try another keyword.'}</p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-index-search]')) {
+    const target = document.getElementById(root.dataset.target ?? '');
+    const input = root.querySelector<HTMLInputElement>('input');
+    const output = root.querySelector<HTMLOutputElement>('output');
+    const empty = root.querySelector<HTMLElement>('[data-no-results]');
+    if (!target || !input || !output || !empty) continue;
+    const items = Array.from(target.querySelectorAll<HTMLElement>(root.dataset.item ?? 'a'));
+    const groups = Array.from(target.querySelectorAll<HTMLElement>(root.dataset.group ?? 'section'));
+    const isZh = document.documentElement.lang === 'zh';
+    const update = () => {
+      const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      let count = 0;
+      for (const item of items) {
+        const text = (item.textContent ?? '').toLocaleLowerCase();
+        item.hidden = !terms.every((term) => text.includes(term));
+        if (!item.hidden) count += 1;
+      }
+      for (const group of groups) {
+        group.hidden = !items.some((item) => group.contains(item) && !item.hidden);
+      }
+      output.textContent = isZh ? `${count} 项结果` : `${count} results`;
+      empty.hidden = count !== 0;
+    };
+    root.hidden = false;
+    input.addEventListener('input', update);
+    root.querySelector('[data-clear]')?.addEventListener('click', () => {
+      input.value = '';
+      update();
+      input.focus();
+    });
+    update();
+  }
+</script>
+
+<style>
+  .index-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+  }
+
+  .index-search[hidden],
+  [data-no-results][hidden] {
+    display: none;
+  }
+
+  label {
+    display: grid;
+    flex: 1 1 220px;
+    max-width: 480px;
+    min-width: 0;
+    gap: var(--space-1);
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+
+  input,
+  button {
+    min-height: var(--control-height);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    padding: 0 var(--space-3);
+    color: var(--paper);
+    background: var(--surface);
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  button:hover {
+    border-color: var(--ember-strong);
+    background: var(--surface-strong);
+  }
+
+  output {
+    align-self: center;
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  p {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--muted);
+  }
+</style>

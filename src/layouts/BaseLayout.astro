@@ -1,5 +1,6 @@
 ---
 import ClientBehaviors from '../components/ClientBehaviors.astro';
+import ThemeGlyph from '../components/ThemeGlyph.astro';
 import DocumentLayout from './DocumentLayout.astro';
 import i18n from '../data/i18n.json';
 import { routePath } from '../lib/siteRoutes';
@@ -74,24 +75,14 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
           <a href={enUrl} data-lang="en" class:list={[{ active: !isZh }]}>EN</a>
         </div>
         <button
-          class="icon-btn"
+          class="icon-btn theme-control"
           id="themeToggle"
           data-theme-toggle
           type="button"
           aria-pressed="false"
           aria-label={isZh ? '切换明暗模式' : 'Toggle color mode'}
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-            ><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"
-            ></path></svg
-          >
+          <ThemeGlyph />
         </button>
         <button
           class="icon-btn menu-btn"
@@ -166,16 +157,15 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     width: 38px;
     height: 38px;
     place-items: center;
-    border: 1px solid rgba(201, 162, 39, 0.42);
-    border-radius: var(--radius-control);
-    background: var(--accent-soft);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     color: var(--primary);
     font-size: 15px;
   }
   [data-theme='dark'] .brand-mark {
-    border-color: rgba(232, 174, 98, 0.56);
-    background: var(--accent-soft);
-    color: #f4d49b;
+    background: transparent;
+    color: var(--primary);
   }
   .nav-links {
     display: flex;
@@ -212,17 +202,19 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     display: none;
   }
   .nav-actions .btn.active {
-    border-color: rgba(201, 162, 39, 0.5);
-    background: var(--accent-soft);
+    border-color: var(--line);
+    background: var(--paper);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .icon-btn {
     display: inline-grid;
     width: 44px;
     height: 44px;
     place-items: center;
-    border: 1px solid var(--line);
+    border: 0;
     border-radius: var(--radius-control);
-    background: var(--paper);
+    background: transparent;
     color: var(--primary);
     cursor: pointer;
     transition:
@@ -231,8 +223,12 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   }
   .icon-btn:hover,
   .icon-btn[aria-pressed='true'] {
-    background: var(--accent-soft);
-    border-color: var(--accent);
+    background: transparent;
+    color: var(--secondary);
+  }
+  .icon-btn:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
   .menu-btn {
     display: none;
@@ -248,7 +244,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 36px;
+    min-height: 44px;
     min-width: 32px;
     padding: 3px 6px;
     border-radius: 4px;
@@ -259,7 +255,9 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   }
   .lang-switch a.active {
     color: var(--primary);
-    background: var(--accent-soft);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 4px;
   }
   .lang-switch .sep {
     color: var(--line);
@@ -366,8 +364,8 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
       gap: 6px;
     }
     .icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
     }
   }
 </style>
