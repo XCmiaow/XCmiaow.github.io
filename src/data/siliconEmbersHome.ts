@@ -159,8 +159,8 @@ export const siliconEmbersHomeCopy = {
     hero: {
       eyebrow: '',
       title: 'silicon-embers',
-      lead: 'Notes on AI, research, and blog essays.',
-      sublead: 'Essays, courses, resources, and tools.',
+      lead: 'Notes on AI, research, and education.',
+      sublead: 'Exploring how technology changes human work and learning.',
       actionsLabel: 'Primary links',
       actions: [
         { label: 'Read blog', href: '/en/silicon-ashes/writing/', variant: 'primary' },

@@ -40,20 +40,14 @@ for (const post of allPosts) {
 
 const copy = isZh
   ? {
-      eyebrow: 'blog / field notes',
-      title: '少谈未来感，多看技术如何重排人',
-      lead: '关于 AI、教育、科研方法与化工专业的博客。先把问题写清楚，再让工具进入现场。',
-      articleCount: '文章',
-      seriesCount: '系列',
+      title: '博客',
+      lead: 'AI、教育、科研方法与化学工程。',
       sectionTitle: '系列与文章',
       empty: '暂无文章，敬请期待。',
     }
   : {
-      eyebrow: 'blog / field notes',
-      title: 'Less futurism, more human consequence',
-      lead: 'Blog essays about AI, education, research methods, and chemistry. Start with the problem, then let the tools enter the field.',
-      articleCount: 'articles',
-      seriesCount: 'series',
+      title: 'Blog',
+      lead: 'AI, education, research methods, and chemical engineering.',
       sectionTitle: 'Series and articles',
       empty: 'No articles yet. Stay tuned.',
     };
@@ -62,20 +56,9 @@ const copy = isZh
 <div class="writing-hub">
   <section class="writing-hero" aria-labelledby="writing-title">
     <div>
-      <p class="eyebrow">{copy.eyebrow}</p>
       <h1 id="writing-title">{copy.title}</h1>
       <p class="lead">{copy.lead}</p>
     </div>
-    <dl class="writing-stats" aria-label={isZh ? '博客统计' : 'Blog stats'}>
-      <div>
-        <dt>{copy.articleCount}</dt>
-        <dd>{allPosts.length}</dd>
-      </div>
-      <div>
-        <dt>{copy.seriesCount}</dt>
-        <dd>{seriesMap.size}</dd>
-      </div>
-    </dl>
   </section>
 
   <section class="series-section" aria-labelledby="series-title">
@@ -122,10 +105,6 @@ const copy = isZh
   }
 
   .writing-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(190px, 0.26fr);
-    gap: clamp(34px, 7vw, 92px);
-    align-items: end;
     border-bottom: 1px solid var(--line);
     padding: var(--page-head-top) 0 var(--page-head-bottom);
   }
@@ -140,7 +119,7 @@ const copy = isZh
 
   h1 {
     max-width: 960px;
-    margin: 16px 0 0;
+    margin: 0;
     color: var(--paper);
     font-family: var(--font-display);
     font-size: var(--display-page-size);
@@ -158,54 +137,25 @@ const copy = isZh
     text-wrap: pretty;
   }
 
-  .writing-stats {
-    display: grid;
-    gap: 1px;
-    margin: 0;
-    border: 1px solid var(--line);
-    background: var(--line);
-  }
-
-  .writing-stats div {
-    padding: 18px;
-    background: var(--coal);
-  }
-
-  .writing-stats dt {
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 900;
-  }
-
-  .writing-stats dd {
-    margin: 8px 0 0;
-    color: var(--paper);
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    font-weight: 900;
-    line-height: 1;
-  }
-
   .series-section {
-    padding: 48px 0 0;
+    max-width: var(--editorial-width);
+    padding: var(--section-space) 0 0;
   }
   .section-title {
     color: var(--paper);
     font-family: var(--font-display);
-    font-size: 28px;
+    font-size: var(--section-title-size);
     font-weight: 800;
-    margin: 0 0 40px;
+    margin: 0 0 var(--space-5);
   }
 
   .series-group {
-    margin-bottom: 48px;
+    margin-bottom: var(--section-space);
   }
   .series-name {
     color: var(--ember-strong);
     font-family: var(--font-mono);
-    font-size: 15px;
+    font-size: var(--text-small);
     font-weight: 800;
     margin: 0 0 18px;
     padding-bottom: 10px;
@@ -218,7 +168,7 @@ const copy = isZh
   }
   .article-card {
     display: block;
-    padding: 24px 0;
+    padding: var(--space-5) 0;
     border-bottom: 1px solid var(--line);
     text-decoration: none;
     transition: background 160ms ease;
@@ -256,7 +206,7 @@ const copy = isZh
     height: 22px;
     align-items: center;
     padding: 0 8px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     font-size: 11px;
     font-weight: 800;
     border: 1px solid var(--line);
@@ -268,7 +218,7 @@ const copy = isZh
     margin: 0;
     color: var(--paper);
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--text-item);
     font-weight: 800;
     line-height: 1.5;
   }
@@ -301,23 +251,10 @@ const copy = isZh
   }
 
   @media (max-width: 720px) {
-    .writing-hero {
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-
-    h1 {
-      margin-top: 12px;
-    }
-
     .lead {
       margin-top: 14px;
       font-size: 16px;
       line-height: 1.75;
-    }
-
-    .writing-stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .series-section {
@@ -343,23 +280,9 @@ const copy = isZh
       line-height: 1.75;
     }
 
-    .writing-stats div {
-      padding: 14px;
-    }
-
-    .writing-stats dd {
-      font-size: 1.55rem;
-    }
-
     .article-meta {
       flex-wrap: wrap;
       gap: 8px;
-    }
-  }
-
-  @media (max-width: 360px) {
-    .writing-stats div {
-      padding: 12px;
     }
   }
 </style>

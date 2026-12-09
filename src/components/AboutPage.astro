@@ -13,12 +13,10 @@ const githubUrl = `https://${common.person.github}`;
 
 const t = isZh
   ? {
-      eyebrow: 'about / silicon-embers',
-      title: '把技术经验翻译成人能继续使用的语言',
-      intro: '硅基余烬从化工、科研、教育与 AI 工作流的交叉处出发，关注技术如何重新安排人的工作、学习、科研和表达。',
+      title: '关于硅基余烬',
+      intro: '关注 AI 在科研、教育与表达中的应用，以及技术对人的影响。',
       focusTitle: '现在正在做',
       focus: [
-        '继续建设硅基余烬品牌主站，让博客和资源形成同一套系统。',
         '设计面向非计算机背景教师的 AI 科研效率课程，把工具链整理成资源包。',
         '记录 AI 工作流、科研方法、化工表达和技术批判之间的真实摩擦。',
       ],
@@ -26,10 +24,8 @@ const t = isZh
       background: [
         '化学工程专业背景，接触有机化学、催化研究、论文表达和科研训练。',
         '做过数学建模、课程项目、知识库整理、Astro 站点建设和 AI 工具链实践。',
-        '偏好把复杂问题拆成可复盘流程：先看现场，再写清楚，最后做成可复用模板。',
       ],
       contactTitle: '联系与入口',
-      contactLead: '如果你想从文章或资源开始，直接进入对应页面；课程资料也收在资源里。',
       resumeLabel: '个人信息',
       writingLabel: '博客',
       resourcesLabel: '资源',
@@ -45,13 +41,10 @@ const t = isZh
       resourcesHref: '/silicon-ashes/resources/',
     }
   : {
-      eyebrow: 'about / silicon-embers',
-      title: 'Translating technical experience into language people can keep using',
-      intro:
-        'silicon-embers works from the intersection of chemical engineering, research, education, and AI workflows, focusing on how technology rearranges work, learning, research, and expression.',
+      title: 'About silicon-embers',
+      intro: 'Exploring AI in research, education, and communication, and its effects on people.',
       focusTitle: 'Current work',
       focus: [
-        'Continuing to build silicon-embers as a brand site where blog and resources form one system.',
         'Designing AI research efficiency courses for non-CS teachers and packaging toolchains as resources.',
         'Documenting AI workflows, research methods, chemistry expression, and the real friction behind technical change.',
       ],
@@ -59,10 +52,8 @@ const t = isZh
       background: [
         'Chemical engineering background with exposure to organic chemistry, catalysis research, thesis work, and research training.',
         'Experience in mathematical modeling, course projects, knowledge-base work, Astro site building, and AI toolchain practice.',
-        'I prefer turning complex problems into repeatable flows: observe the field, write it clearly, then make it reusable.',
       ],
       contactTitle: 'Contact and entry points',
-      contactLead: 'Start from blog or resources. Course materials live inside resources.',
       resumeLabel: 'Personal info',
       writingLabel: 'Blog',
       resourcesLabel: 'Resources',
@@ -81,14 +72,12 @@ const t = isZh
 
 <div class="about-page">
   <section class="about-hero" aria-labelledby="about-title">
-    <p class="kicker">{t.eyebrow}</p>
     <h1 id="about-title">{t.title}</h1>
     <p>{t.intro}</p>
   </section>
 
   <section class="about-ledger" aria-labelledby="focus-title">
     <div class="section-copy">
-      <p class="kicker">current</p>
       <h2 id="focus-title">{t.focusTitle}</h2>
     </div>
     <ol>
@@ -105,7 +94,6 @@ const t = isZh
 
   <section class="about-ledger compact" aria-labelledby="background-title">
     <div class="section-copy">
-      <p class="kicker">background</p>
       <h2 id="background-title">{t.backgroundTitle}</h2>
     </div>
     <ol>
@@ -122,9 +110,7 @@ const t = isZh
 
   <section class="contact-board" aria-labelledby="contact-title">
     <div class="contact-copy">
-      <p class="kicker">route</p>
       <h2 id="contact-title">{t.contactTitle}</h2>
-      <p>{t.contactLead}</p>
     </div>
     <div class="contact-actions">
       <nav aria-label={t.contactTitle}>
@@ -179,8 +165,8 @@ const t = isZh
 
   .about-ledger {
     display: grid;
-    grid-template-columns: minmax(0, 0.48fr) minmax(0, 0.72fr);
-    gap: clamp(34px, 7vw, 96px);
+    grid-template-columns: minmax(180px, 0.3fr) minmax(0, 1fr);
+    gap: var(--layout-gap);
     border-bottom: 1px solid var(--line);
     padding: var(--space-section) 0;
   }
@@ -202,7 +188,7 @@ const t = isZh
     grid-template-columns: 44px minmax(0, 1fr);
     gap: 18px;
     border-bottom: 1px solid var(--line);
-    padding: 22px 0;
+    padding: var(--space-4) 0;
   }
 
   .about-ledger li span {
@@ -215,15 +201,15 @@ const t = isZh
   .about-ledger li p {
     margin: 0;
     color: var(--muted);
-    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    font-size: var(--text-body);
     line-height: 1.78;
   }
 
   .contact-board {
     display: grid;
-    grid-template-columns: minmax(0, 0.58fr) minmax(280px, 0.42fr);
-    gap: clamp(34px, 7vw, 92px);
-    align-items: end;
+    grid-template-columns: minmax(180px, 0.3fr) minmax(0, 1fr);
+    gap: var(--layout-gap);
+    align-items: start;
     padding: var(--space-section) 0;
   }
 
@@ -231,14 +217,6 @@ const t = isZh
     margin-top: 14px;
     font-size: var(--section-title-size);
     line-height: 1.2;
-  }
-
-  .contact-copy > p:not(.kicker) {
-    max-width: 650px;
-    margin: 22px 0 0;
-    color: var(--muted);
-    font-size: var(--lead-size);
-    line-height: 1.78;
   }
 
   .contact-board nav {
@@ -259,7 +237,7 @@ const t = isZh
     align-items: center;
     scroll-margin-top: 96px;
     border: 1px solid var(--line);
-    border-radius: 7px;
+    border-radius: var(--radius);
     padding: 16px;
     background: var(--surface);
   }
@@ -315,11 +293,6 @@ const t = isZh
     .contact-board h2 {
       font-size: var(--section-title-size);
       line-height: 1.2;
-    }
-
-    .contact-copy > p:not(.kicker) {
-      font-size: 16px;
-      line-height: 1.75;
     }
 
     .about-ledger li {

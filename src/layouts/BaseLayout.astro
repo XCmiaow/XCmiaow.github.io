@@ -1,6 +1,5 @@
 ---
 import ClientBehaviors from '../components/ClientBehaviors.astro';
-import CardFloat3D from '../components/CardFloat3D.astro';
 import DocumentLayout from './DocumentLayout.astro';
 import i18n from '../data/i18n.json';
 import { routePath } from '../lib/siteRoutes';
@@ -18,11 +17,6 @@ const isZh = lang === 'zh';
 const basePath = isZh ? '' : '/en';
 const profileHomePath = isZh ? '/profile' : '/en/profile';
 const labels = i18n.nav[lang];
-const buildDate = new Date().toLocaleDateString(isZh ? 'zh-CN' : 'en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
 const pathWithoutLocale = Astro.url.pathname.replace(/^\/en(?:\/|$)/, '/').replace(/\/+$/, '');
 const currentPage = pathWithoutLocale.replace(/^\/+/, '');
 const pageKey = currentPage === '' || currentPage === 'index' ? '' : currentPage;
@@ -45,7 +39,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   <header class="site-header">
     <div class="container nav">
       <a class="brand" href={`${profileHomePath}/`} aria-label={isZh ? '回到首页' : 'Home'}>
-        <span class="brand-mark">{isZh ? 'FX' : 'XF'}</span>
+        <span class="brand-mark">XF</span>
         <span>{isZh ? '方绪杰' : 'Xujie Fang'}</span>
       </a>
       <nav class="nav-links" id="navLinks" aria-label={isZh ? '个人站导航' : 'Profile navigation'}>
@@ -123,11 +117,10 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
 
   <main id="main" tabindex="-1"><slot /></main>
 
-  <CardFloat3D />
   <ClientBehaviors />
   <footer role="contentinfo">
     <div class="container profile-footer">
-      <span>&copy; 2026 {isZh ? '方绪杰' : 'Xujie Fang'} · {isZh ? '更新于' : 'Updated'} {buildDate}</span>
+      <span>&copy; 2026 {isZh ? '方绪杰' : 'Xujie Fang'}</span>
       <a href={routePath('brand-home', lang)}
         >{isZh ? '硅基余烬 · 主站' : 'silicon-embers · Home'} <span aria-hidden="true">↗</span></a
       >
@@ -153,14 +146,14 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 70px;
+    min-height: 72px;
     gap: 14px;
   }
   .brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--primary);
     white-space: nowrap;
   }
@@ -170,7 +163,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     height: 38px;
     place-items: center;
     border: 1px solid rgba(201, 162, 39, 0.42);
-    border-radius: var(--radius);
+    border-radius: var(--radius-control);
     background: var(--accent-soft);
     color: var(--primary);
     font-size: 15px;
@@ -183,9 +176,9 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   .nav-links {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: var(--space-4);
     color: var(--muted);
-    font-size: 14px;
+    font-size: var(--text-small);
     font-weight: 650;
   }
   .nav-links a {
@@ -224,7 +217,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     height: 44px;
     place-items: center;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: var(--radius-control);
     background: var(--paper);
     color: var(--primary);
     cursor: pointer;
@@ -273,7 +266,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     justify-content: space-between;
     gap: 12px;
     border-top: 1px solid var(--line);
-    padding-top: 24px;
+    padding-top: var(--space-5);
     text-align: left;
   }
   .profile-footer a {

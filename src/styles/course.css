@@ -11,7 +11,7 @@
 .course-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 0.42fr);
-  gap: clamp(32px, 5vw, 72px);
+  gap: var(--layout-gap);
   align-items: end;
   border-bottom: 1px solid var(--course-line);
   padding: var(--page-head-top) 0 var(--page-head-bottom);
@@ -70,7 +70,7 @@
 
 .course-layout {
   display: grid;
-  grid-template-columns: minmax(190px, 250px) minmax(0, 760px);
+  grid-template-columns: minmax(180px, 230px) minmax(0, var(--reading-width));
   gap: clamp(32px, 5vw, 72px);
   align-items: start;
   justify-content: center;

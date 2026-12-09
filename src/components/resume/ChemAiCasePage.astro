@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { chemAiModuleCount, chemAiModuleIds, type SiteLang } from '../../data/resumeCatalog';
-import { getClaims, getProfile } from '../../lib/resumeData';
+import { getClaims } from '../../lib/resumeData';
 
 interface Props {
   lang: SiteLang;
@@ -9,7 +9,6 @@ interface Props {
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
 const base = isZh ? '' : '/en';
-const project = getProfile(lang).projects.find((item) => item.id === 'chem-ai-lab');
 const claim = getClaims(lang).find((item) => item.id === 'chemistry-foundation');
 const labels: Record<(typeof chemAiModuleIds)[number], [string, string]> = {
   data: ['分子数据', 'Molecular data'],
@@ -31,7 +30,7 @@ const labels: Record<(typeof chemAiModuleIds)[number], [string, string]> = {
 const copy = isZh
   ? {
       title: 'ChemAI Lab | 方绪杰',
-      lead: '面向化学研究训练的机器学习与量子化学学习型平台。当前页面描述架构方向，不把路线图写成已完成成果。',
+      lead: '面向化学研究训练的机器学习与量子化学平台（架构与学习规划）。',
       architecture: '模块架构',
       count: '个稳定模块标识',
       boundary: '可信度边界',
@@ -40,7 +39,7 @@ const copy = isZh
     }
   : {
       title: 'ChemAI Lab | Xujie Fang',
-      lead: 'A learning-oriented platform for machine learning and quantum-chemistry practice. Architecture direction is separated from completed evidence.',
+      lead: 'A machine learning and quantum chemistry training platform (architecture and learning plan).',
       architecture: 'Module Architecture',
       count: 'stable module IDs',
       boundary: 'Credibility Boundary',
@@ -108,7 +107,7 @@ const roadmap = isZh
       </div>
     </section>
     <section id="credibility">
-      <h2>{copy.boundary}</h2>{project && <p>{project.summary}</p>}{
+      <h2>{copy.boundary}</h2>{
         claim && (
           <div class="claim">
             <>
@@ -133,12 +132,13 @@ const roadmap = isZh
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: var(--space-3);
   }
   .module-grid,
   .case-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
     gap: 1rem;
   }
   .module-grid article,
@@ -147,9 +147,9 @@ const roadmap = isZh
     display: grid;
     gap: 0.5rem;
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: var(--radius);
     background: var(--surface);
-    padding: 1rem;
+    padding: var(--space-4);
   }
   .module-grid code,
   .case-grid span,

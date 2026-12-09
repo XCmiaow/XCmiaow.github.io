@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getClaims, getMaterials, getProfile } from '../../lib/resumeData';
+import { getClaims, getMaterials } from '../../lib/resumeData';
 import type { SiteLang } from '../../data/resumeCatalog';
 
 interface Props {
@@ -9,7 +9,6 @@ interface Props {
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
 const base = isZh ? '' : '/en';
-const project = getProfile(lang).projects.find((item) => item.id === 'ai-km');
 const claim = getClaims(lang).find((item) => item.id === 'research-workflow');
 const material = getMaterials(lang).find((item) => item.id === 'ai-km-case');
 const steps = isZh
@@ -29,7 +28,7 @@ const copy = isZh
   ? {
       title: 'AI-KM 科研学习工作流 | 方绪杰',
       h1: 'AI-KM 科研学习工作流',
-      lead: 'AI 不是替代判断的答案机，而是文献管理、知识连接和科研表达中的受控助手。',
+      lead: '文献阅读、知识组织与科研表达工作流。',
       workflow: '工作流',
       matrix: '声明与边界',
       material: '材料状态',
@@ -39,7 +38,7 @@ const copy = isZh
   : {
       title: 'AI-KM Research Workflow | Xujie Fang',
       h1: 'AI-KM Research Workflow',
-      lead: 'AI is treated as a controlled assistant for literature management, knowledge connections, and research communication—not a substitute for judgment.',
+      lead: 'A workflow for literature review, knowledge organization, and research communication.',
       workflow: 'Workflow',
       matrix: 'Claims and Boundaries',
       material: 'Material Status',
@@ -89,7 +88,7 @@ const copy = isZh
       }
     </section>
     <section id="material">
-      <h2>{copy.material}</h2>{project && <p>{project.summary}</p>}{
+      <h2>{copy.material}</h2>{
         material && (
           <article class="claim">
             <>
@@ -114,15 +113,15 @@ const copy = isZh
   }
   .step-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: 1rem;
   }
   .step-grid article,
   .claim {
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: var(--radius);
     background: var(--surface);
-    padding: 1.25rem;
+    padding: var(--space-5);
   }
   .step-grid span,
   .eyebrow {

@@ -74,8 +74,8 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       padding: 0;
     }
     body.a4-page {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-      background: #e8e8e8;
+      font-family: var(--font-sans);
+      background: #eeeae1;
       color: #1a1a1a;
       display: flex;
       flex-direction: column;
@@ -92,8 +92,9 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       z-index: 10;
       background: rgba(255, 255, 255, 0.9);
       padding: 10px 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      border: 1px solid #ded8cb;
+      border-radius: var(--radius);
+      box-shadow: none;
     }
     .btn {
       display: inline-flex;
@@ -103,7 +104,7 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       border: 1px solid rgba(47, 81, 104, 0.18);
       border-radius: 8px;
       background: #fff;
-      color: #2f5168;
+      color: #26343d;
       font: inherit;
       font-size: 13px;
       font-weight: 750;
@@ -125,12 +126,12 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
     }
     .btn:focus-visible,
     .ls a:focus-visible {
-      outline: 2px solid #c9a227;
+      outline: 2px solid #8e4f35;
       outline-offset: 2px;
     }
     .btn.primary {
-      background: #2f5168;
-      border-color: #2f5168;
+      background: #26343d;
+      border-color: #26343d;
       color: #fff;
     }
     .ls {
@@ -153,7 +154,7 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       min-height: 44px;
       align-items: center;
       justify-content: center;
-      color: #888;
+      color: #62605a;
       text-decoration: none;
       padding: 2px 6px;
       border-radius: 4px;
@@ -164,7 +165,7 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       align-items: center;
       justify-content: center;
       padding: 0 10px;
-      border-radius: 999px;
+      border-radius: var(--radius-control);
       color: #566;
       font-weight: 750;
       text-decoration: none;
@@ -174,7 +175,7 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       background: #e8e4d4;
     }
     .variant-switch a.active {
-      background: #102a43;
+      background: #26343d;
       color: #fff;
     }
     .ls-sep {
@@ -198,10 +199,10 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
     .sheet h2 {
       font-size: 10.5pt;
       font-weight: 800;
-      color: #2f5168;
+      color: #26343d;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      border-bottom: 1.5pt solid #c9a227;
+      letter-spacing: 0.025em;
+      border-bottom: 0.8pt solid #8e4f35;
       padding-bottom: 2pt;
       margin: 9pt 0 4pt 0;
     }
@@ -249,13 +250,13 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       margin: 6pt 0 8pt;
     }
     .metric {
-      border-left: 2pt solid #c9a227;
+      border-left: 1.5pt solid #8e4f35;
       background: #f7f5ef;
       padding: 5pt 6pt;
     }
     .metric strong {
       display: block;
-      color: #102a43;
+      color: #26343d;
       font-size: 12pt;
       line-height: 1;
     }
@@ -270,14 +271,14 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       margin-bottom: 8pt;
     }
     .tagline {
-      color: #2f5168;
+      color: #26343d;
       font-size: 8.5pt;
       font-weight: 750;
       margin: 1pt 0 0;
     }
     .row-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 14px;
     }
     .row-2.tight {
@@ -304,7 +305,7 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
     }
     .item-head span {
       font-size: 8pt;
-      color: #888;
+      color: #62605a;
     }
     .keyword-line {
       color: #555;
@@ -328,7 +329,7 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
         display: block;
         align-items: stretch;
         padding: 12px;
-        background: #f2f2f2;
+        background: #eeeae1;
       }
       .toolbar {
         position: static;
@@ -402,13 +403,13 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
     .honors-table .yr {
       width: 48pt;
       font-weight: 700;
-      color: #c9a227;
+      color: #8e4f35;
       white-space: nowrap;
     }
     .honors-table .lvl {
       width: 36pt;
       font-weight: 600;
-      color: #2f5168;
+      color: #26343d;
       white-space: nowrap;
     }
 

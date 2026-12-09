@@ -15,10 +15,6 @@ const copy = isZh
   ? {
       title: `${data.person.name} | 林产化工本科生 | 数学建模与 AI 工具链`,
       description: `${data.person.name}，${data.education.school}${data.education.major}本科生，GPA ${data.education.gpa}。`,
-      context: `${data.education.school} · ${data.education.college} · ${data.education.major}`,
-      subtitle: '林产化工本科生 · 数学建模与 AI 科研工具',
-      lead: `GPA ${data.education.gpa}，班级第 ${data.education.rankClass}，专业第 ${data.education.rankMajor}。学习化学与工程，用建模、编程和 AI 工具解决具体问题。`,
-      about: '个人简介',
       education: '教育背景',
       honors: '获奖与荣誉',
       skills: '技能结构',
@@ -33,10 +29,6 @@ const copy = isZh
   : {
       title: `${data.person.name} | Chemical Engineering | Modeling & AI Workflows`,
       description: `${data.person.name}, ${data.education.major} undergraduate at ${data.education.school}, GPA ${data.education.gpa}.`,
-      context: `${data.education.major} · ${data.education.college} · ${data.education.school}`,
-      subtitle: 'Chemical engineering undergraduate · Modeling & AI research tools',
-      lead: `GPA ${data.education.gpa}, ranked ${data.education.rankClass}st in class and ${data.education.rankMajor}nd in major. Building from chemistry and engineering fundamentals toward modeling, programming, and AI-assisted research workflows.`,
-      about: 'About',
       education: 'Education',
       honors: 'Awards & Honors',
       skills: 'Skills',
@@ -60,21 +52,17 @@ const copy = isZh
   <section class="hero" id="about">
     <div class="container profile-hero">
       <div>
-        <p class="eyebrow">{copy.context}</p>
         <h1>{data.person.name}</h1>
-        <p class="subtitle">{copy.subtitle}</p>
-        <p class="lead">{copy.lead}</p>
+        <p class="subtitle">{data.education.school} · {data.education.major}</p>
+        <p class="lead">{data.research.tagline}</p>
         <div class="hero-actions no-print">
-          <a class="btn primary" href="#honors">{copy.honors}</a>
-          <a class="btn" href={`${base}/resume-onepage`}>{copy.generalResume}</a>
+          <a class="btn primary" href={`${base}/resume-onepage`}>{copy.generalResume}</a>
           <a class="btn" href={`${base}/materials`}>{copy.materials}</a>
         </div>
       </div>
       <aside class="profile-card" id="contact">
         <img src={data.person.avatar} alt={data.person.name} width="88" height="88" loading="eager" />
         <div class="profile-card-copy">
-          <strong>{data.person.name}</strong>
-          <span>{data.person.tagline}</span>
           <a href={`mailto:${data.person.email}`}>{data.person.email}</a>
           <a href={`https://${data.person.github}`}>{data.person.github}</a>
         </div>
@@ -110,9 +98,8 @@ const copy = isZh
         {
           data.achievements.map((item) => (
             <article class="compact-award">
-              <p class="eyebrow">
-                {item.period} · {copy.level[item.level]}
-              </p>
+              <span class="award-date">{item.period}</span>
+              <span class="award-level">{copy.level[item.level]}</span>
               <h3>
                 {item.evidenceIds.length ? (
                   <a href={`${base}/evidence/#${item.evidenceIds[0]}`}>
@@ -161,25 +148,25 @@ const copy = isZh
 
     <section id="experience">
       <h2>{copy.experience}</h2>
-      <div class="card-grid">
+      <div class="experience-list">
         {
           data.experience.map((item) => (
-            <article class="panel">
-              <>
-                <p class="eyebrow">{item.period}</p>
+            <article class="experience-row">
+              <span class="award-date">{item.period}</span>
+              <div>
                 <h3>{item.title}</h3>
                 <p>{item.summary}</p>
-              </>
+              </div>
             </article>
           ))
         }
       </div>
-      <ul>{data.service.map((item) => <li>{item.summary}</li>)}</ul>
+      <ul class="service-list">{data.service.map((item) => <li>{item.summary}</li>)}</ul>
     </section>
 
     <section id="research">
       <h2>{copy.research}</h2>
-      <p class="lead">{data.research.tagline}</p><p>{data.research.summary}</p>
+      <p class="research-summary">{data.research.summary}</p>
       <ul class="research-tags">
         {data.research.areas.map((item) => <li>{item.title}</li>)}
       </ul>
@@ -190,110 +177,111 @@ const copy = isZh
 <style>
   .profile-hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
-    gap: clamp(2rem, 6vw, 5rem);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+    gap: var(--layout-gap);
+    align-items: start;
   }
+
+  .profile-hero h1 {
+    margin: 0;
+  }
+
+  .profile-hero .subtitle,
+  .profile-hero .lead {
+    margin: 10px 0 0;
+  }
+
+  .hero-actions {
+    margin-top: 20px;
+  }
+
   .profile-card,
   .panel {
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius);
     background: var(--surface);
-    padding: 1.5rem;
+    padding: var(--space-5);
+    min-width: 0;
   }
+
   .profile-card {
     display: grid;
-    gap: 1.25rem;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
     scroll-margin-top: 100px;
   }
+
   .profile-card-copy {
     display: grid;
+    gap: 0.25rem;
     min-width: 0;
-    gap: 0.55rem;
     font-size: 0.88rem;
   }
-  .profile-card-copy strong {
-    font-size: 1.05rem;
-    color: var(--primary);
-  }
-  .profile-card-copy span {
-    color: var(--muted);
-  }
+
   .profile-card-copy a {
+    display: flex;
+    align-items: center;
     min-height: 28px;
     overflow-wrap: anywhere;
   }
-  .profile-card-copy a:hover,
-  .compact-award a:hover,
-  .project-row a:hover {
-    color: var(--secondary);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
+
   .profile-card img {
     width: 88px;
     height: 88px;
     border-radius: 50%;
     object-fit: cover;
   }
+
   .profile-sections {
     display: grid;
-    gap: 3.5rem;
-    padding-block: 0 5rem;
+    gap: var(--section-space);
+    padding-block: 0 var(--space-8);
   }
+
   .section-nav {
     display: flex;
-    overflow-x: auto;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
     border-block: 1px solid var(--border);
-    padding-block: 8px;
-    scrollbar-width: thin;
+    padding-block: var(--space-1);
   }
+
   .section-nav a {
     display: inline-flex;
-    flex-shrink: 0;
     min-height: 44px;
     align-items: center;
     color: var(--muted);
     font-size: 0.84rem;
   }
+
   .section-nav a:hover {
     color: var(--primary);
   }
-  .education-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin: 1.5rem 0 0;
-    border-top: 1px solid var(--border);
-    padding-top: 1.25rem;
-  }
-  .education-stats dt {
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
-  .education-stats dd {
-    margin: 4px 0 0;
-    color: var(--primary);
-    font-size: 1.85rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.3;
-  }
+
   .profile-sections > section {
     padding: 0;
+    min-width: 0;
+    scroll-margin-top: 96px;
   }
+
+  .profile-sections h2 {
+    margin: 0 0 var(--space-4);
+  }
+
   .section-line {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 1rem;
+    gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
   }
+
   .section-line h2 {
     margin: 0;
   }
+
   .section-line > a {
     display: inline-flex;
     min-height: 28px;
@@ -301,122 +289,227 @@ const copy = isZh
     color: var(--secondary);
     font-size: 0.85rem;
   }
-  .card-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1rem;
+
+  .panel h3,
+  .panel p {
+    margin: 0;
   }
+
+  .panel p {
+    margin-top: 6px;
+    color: var(--muted);
+  }
+
+  .education-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1rem 0 0;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  .education-stats dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .education-stats dd {
+    margin: 4px 0 0;
+    color: var(--primary);
+    font-size: clamp(1.4rem, 3vw, 1.85rem);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+
   .award-list,
   .skill-list,
-  .project-list {
+  .project-list,
+  .experience-list {
     display: grid;
     border-top: 1px solid var(--border);
   }
-  .award-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2rem;
-  }
+
   .compact-award,
   .skill-line,
-  .project-row {
-    border-bottom: 1px solid var(--border);
-    padding: 1.15rem 0;
-  }
-  .compact-award {
+  .project-row,
+  .experience-row {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
     align-items: baseline;
+    gap: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-4) 0;
+    min-width: 0;
   }
-  .compact-award a {
+
+  .compact-award {
+    grid-template-columns: 7.5rem 6.5rem minmax(0, 1fr);
+  }
+
+  .award-date,
+  .award-level {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .award-level {
+    color: var(--secondary);
+  }
+
+  .skill-line,
+  .project-row,
+  .experience-row {
+    grid-template-columns: minmax(0, 0.38fr) minmax(0, 1fr);
+  }
+
+  .compact-award h3,
+  .skill-line h3,
+  .project-row h3,
+  .experience-row h3,
+  .skill-line p,
+  .project-row p,
+  .experience-row p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .compact-award h3,
+  .skill-line h3,
+  .project-row h3,
+  .experience-row h3 {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .skill-line p,
+  .project-row p,
+  .experience-row p,
+  .research-summary,
+  .service-list {
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .experience-row p {
+    margin-top: 4px;
+  }
+
+  .compact-award a,
+  .project-row a {
     display: inline-block;
     min-height: 28px;
   }
+
   .compact-award a span {
     color: var(--secondary);
-    font-size: 0.85rem;
     white-space: nowrap;
   }
-  .compact-award .eyebrow,
-  .compact-award h3,
-  .skill-line h3,
-  .skill-line p,
-  .project-row h3,
-  .project-row p {
+
+  .profile-card-copy a:hover,
+  .compact-award a:hover,
+  .project-row a:hover {
+    color: var(--secondary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .service-list {
+    margin: 16px 0 0;
+    padding-left: 1.25rem;
+  }
+
+  .research-summary {
     margin: 0;
   }
-  .skill-line,
-  .project-row {
-    display: grid;
-    grid-template-columns: minmax(12rem, 0.42fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: start;
-  }
-  .skill-line p,
-  .project-row p {
-    color: var(--muted);
-  }
-  .project-row h3 a {
-    display: inline-flex;
-    min-height: 24px;
-    align-items: center;
-  }
+
   .research-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.55rem;
-    margin: 1.4rem 0 0;
+    gap: 8px;
+    margin: 16px 0 0;
     padding: 0;
     list-style: none;
   }
+
   .research-tags li {
     border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.42rem 0.75rem;
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
     color: var(--secondary);
     font-size: 0.88rem;
   }
-  .panel h3 {
-    margin-top: 0;
-  }
-  .panel p {
-    color: var(--muted);
-  }
-  .panel h3 a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-  }
-  .eyebrow,
-  .research-tags {
-    color: var(--secondary);
-    font-size: 0.9rem;
-  }
-  @media (max-width: 720px) {
-    .profile-sections {
-      gap: 3rem;
-    }
-    .profile-hero {
-      grid-template-columns: 1fr;
-    }
-    .profile-card {
-      grid-template-columns: 72px minmax(0, 1fr);
+
+  @media (min-width: 1000px) {
+    .profile-sections > section {
+      display: grid;
+      grid-template-columns: minmax(150px, 0.24fr) minmax(0, 1fr);
+      column-gap: var(--layout-gap);
+      row-gap: var(--space-3);
       align-items: start;
-      padding: 1.1rem;
-      gap: 1rem;
     }
+
+    .profile-sections > section > h2,
+    .profile-sections > section > .section-line {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .profile-sections > section > :not(h2, .section-line) {
+      grid-column: 2;
+    }
+
+    .profile-sections .section-line {
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .education-stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .research-tags {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .profile-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .profile-card {
+      grid-template-columns: 64px minmax(0, 1fr);
+      align-items: center;
+      padding: 1rem;
+    }
+
     .profile-card img {
-      width: 72px;
-      height: 72px;
+      width: 64px;
+      height: 64px;
     }
-    .award-list {
-      grid-template-columns: 1fr;
+
+    .section-nav {
+      gap: 0 16px;
     }
-    .compact-award,
+
+    .compact-award {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 12px;
+    }
+
+    .compact-award h3 {
+      grid-column: 1 / -1;
+    }
+
     .skill-line,
-    .project-row {
-      grid-template-columns: 1fr;
-      gap: 0.4rem;
+    .project-row,
+    .experience-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 5px;
     }
   }
 </style>

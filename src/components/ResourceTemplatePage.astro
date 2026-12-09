@@ -32,9 +32,7 @@ const copy = isZh
 
 <article class="resource-template">
   <header class="template-hero">
-    <p class="eyebrow">{data.eyebrow}</p>
     <h1>{data.title}</h1>
-    <p class="lead">{data.summary}</p>
     <ul class="meta-list">
       {data.meta.map((item) => <li>{item}</li>)}
     </ul>
@@ -42,7 +40,6 @@ const copy = isZh
 
   <section class="purpose" aria-labelledby="purpose-title">
     <div class="section-head">
-      <p class="kicker">why</p>
       <h2 id="purpose-title">{copy.purpose}</h2>
     </div>
     <p>{data.purpose}</p>
@@ -65,7 +62,6 @@ const copy = isZh
 
   <section class="template-block" aria-labelledby="template-title">
     <div class="section-head wide">
-      <p class="kicker">copy</p>
       <h2 id="template-title">{copy.copy}</h2>
     </div>
     <pre><code>{data.template}</code></pre>
@@ -78,7 +74,7 @@ const copy = isZh
 
 <style>
   .resource-template {
-    width: min(100%, 1120px);
+    width: min(100%, var(--editorial-width));
     margin: 0 auto;
     padding-bottom: var(--space-section);
   }
@@ -108,14 +104,6 @@ const copy = isZh
     max-width: 20ch;
     margin-top: 16px;
     font-size: var(--display-page-size);
-  }
-
-  .lead {
-    max-width: 760px;
-    margin: 24px 0 0;
-    color: var(--muted);
-    font-size: var(--lead-size);
-    line-height: 1.75;
   }
 
   .meta-list {
@@ -172,13 +160,13 @@ const copy = isZh
 
   .layout-grid article {
     border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 28px;
+    border-radius: var(--radius);
+    padding: var(--space-5);
     background: var(--surface);
   }
 
   .layout-grid h2 {
-    font-size: 26px;
+    font-size: var(--section-title-size);
   }
 
   .layout-grid ul {
@@ -210,8 +198,8 @@ const copy = isZh
     overflow-x: auto;
     margin: 30px 0 0;
     border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 26px;
+    border-radius: var(--radius);
+    padding: var(--space-5);
     background: var(--surface-strong);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -232,12 +220,6 @@ const copy = isZh
   @media (max-width: 760px) {
     h1 {
       margin-top: 12px;
-    }
-
-    .lead {
-      margin-top: 14px;
-      font-size: 16px;
-      line-height: 1.75;
     }
 
     .purpose > p,

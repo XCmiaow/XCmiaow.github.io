@@ -165,8 +165,8 @@ const editorialComponents = [
 for (const [relative, className] of editorialComponents) {
   if (!read(relative).includes(className)) failures.push(`${relative}: missing editorial marker ${className}`);
 }
-if (!heroSource.includes('hero-status')) {
-  failures.push('EmberHero must use one compact hero-status line');
+if (heroSource.includes('hero-status') || heroSource.includes('field-note')) {
+  failures.push('EmberHero must omit decorative status and field metadata');
 }
 for (const forbiddenHeroPattern of ['ActionButton', 'hero-actions', 'scroll-cue']) {
   if (heroSource.includes(forbiddenHeroPattern)) failures.push(`EmberHero still includes ${forbiddenHeroPattern}`);
@@ -201,7 +201,7 @@ for (const [relative, marker] of [
   ['src/components/silicon-embers/BrandNav.astro', 'archive-index'],
   ['src/components/silicon-embers/SiliconEmbersFooter.astro', 'archive-note'],
 ]) {
-  if (!read(relative).includes(marker)) failures.push(`${relative}: missing precision marker ${marker}`);
+  if (read(relative).includes(marker)) failures.push(`${relative}: decorative label ${marker} must be omitted`);
 }
 
 const navBlocks = [...homeCopySource.matchAll(/nav:\s*\[([\s\S]*?)\],/g)].map((match) => match[1]);

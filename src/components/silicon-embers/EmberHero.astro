@@ -15,11 +15,7 @@ const { copy, wordmark } = Astro.props;
   <EmberField />
 
   <div class="hero-primary">
-    <p class="hero-status" aria-hidden="true">
-      <span>silicon—carbon archive</span>
-      <span>field / active</span>
-    </p>
-    <p class="wordmark">{wordmark}</p>
+    {copy.title !== wordmark && <p class="wordmark">{wordmark}</p>}
     <h1 id="sa-title" class="hero-title">
       <FuzzyText
         fontSize="var(--hero-title-size)"
@@ -46,7 +42,6 @@ const { copy, wordmark } = Astro.props;
 
   <div class="hero-secondary">
     <p class="sublead">{copy.sublead}</p>
-    <p class="field-note" aria-hidden="true">FIELD 01 · GRAVITY / MEMORY</p>
   </div>
 </section>
 
@@ -111,27 +106,6 @@ const { copy, wordmark } = Astro.props;
     text-align: right;
   }
 
-  .hero-status {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.8rem;
-    margin: 0 0 clamp(1.9rem, 4vh, 3rem);
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.61rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .hero-status::before {
-    content: '';
-    width: 2rem;
-    height: 1px;
-    background: var(--ember-strong);
-  }
-
   .wordmark {
     margin: 0 0 0.7rem;
     color: var(--ember-strong);
@@ -157,45 +131,25 @@ const { copy, wordmark } = Astro.props;
   }
 
   .lead,
-  .sublead,
-  .field-note {
+  .sublead {
     margin: 0;
+    text-wrap: pretty;
   }
 
   .lead {
     max-width: 21rem;
-    margin-top: 1.45rem;
+    margin-top: var(--space-5);
     color: var(--paper);
     font-family: var(--font-display);
     font-size: clamp(1rem, 1.45vw, 1.3rem);
     line-height: 1.55;
-    text-wrap: balance;
   }
 
   .sublead {
     max-width: 25ch;
     color: var(--muted);
-    font-size: clamp(0.86rem, 1vw, 0.98rem);
+    font-size: var(--text-small);
     line-height: 1.72;
-    text-wrap: pretty;
-  }
-
-  .field-note {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    color: color-mix(in srgb, var(--muted) 68%, transparent);
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.09em;
-  }
-
-  .field-note::before {
-    content: '';
-    width: 2.4rem;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--ember-strong));
   }
 
   @media (max-width: 960px) {
@@ -236,12 +190,6 @@ const { copy, wordmark } = Astro.props;
       gap: 0.85rem;
     }
 
-    .hero-status {
-      max-width: 15rem;
-      margin-bottom: 1.35rem;
-      font-size: 0.55rem;
-    }
-
     .hero-title {
       max-width: 7ch;
       --hero-title-size: clamp(2.65rem, 12.5vw, 3.75rem);
@@ -269,10 +217,6 @@ const { copy, wordmark } = Astro.props;
 
     .hero-secondary {
       bottom: 1.55rem;
-    }
-
-    .field-note {
-      font-size: 0.53rem;
     }
   }
 </style>

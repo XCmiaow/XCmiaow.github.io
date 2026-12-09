@@ -18,11 +18,9 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
 <footer class:list={['sa-footer', variant]}>
   <div class="footer-intro">
-    {variant === 'contact' && <p class="contact-kicker">contact</p>}
     <div class="footer-identity">
       {variant === 'contact' && <h2 class="contact-heading">{title}</h2>}
       <p class="footer-note">{note}</p>
-      <p class="archive-note">OBSERVATIONS ON TECHNOLOGY, RESEARCH &amp; PRACTICE.</p>
     </div>
   </div>
 
@@ -102,7 +100,8 @@ const { title, note, links, variant = 'default' } = Astro.props;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 28px;
     align-items: start;
-    padding: 2rem 0 3.25rem;
+    border-top: 1px solid var(--line);
+    padding: var(--space-5) 0 var(--space-7);
   }
 
   .sa-footer.contact {
@@ -128,25 +127,15 @@ const { title, note, links, variant = 'default' } = Astro.props;
     gap: 0.6rem;
   }
 
-  .contact-kicker,
-  .footer-note,
-  .archive-note {
+  .footer-note {
     margin: 0;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 
-  .contact-kicker {
-    color: var(--ember-strong);
-    font-size: 0.64rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: lowercase;
-  }
-
   .contact-heading {
     max-width: 6ch;
-    font-size: clamp(3rem, 6vw, 5.4rem);
+    font-size: clamp(2.4rem, 5vw, 4rem);
     line-height: 0.92;
     letter-spacing: -0.045em;
   }
@@ -154,14 +143,6 @@ const { title, note, links, variant = 'default' } = Astro.props;
   .footer-note {
     font-size: 0.75rem;
     font-weight: 750;
-  }
-
-  .archive-note {
-    max-width: 36rem;
-    color: color-mix(in srgb, var(--muted) 68%, transparent);
-    font-size: 0.58rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
   }
 
   nav {
@@ -275,12 +256,12 @@ const { title, note, links, variant = 'default' } = Astro.props;
   @media (max-width: 720px) {
     .sa-footer.contact {
       min-height: 54dvh;
-      gap: 2.5rem;
-      padding: 4rem 0 4.75rem;
+      gap: var(--space-6);
+      padding: var(--space-8) 0;
     }
 
     .contact-heading {
-      font-size: clamp(2.8rem, 14vw, 4.4rem);
+      font-size: clamp(2rem, 9vw, 3rem);
     }
 
     .contact nav {

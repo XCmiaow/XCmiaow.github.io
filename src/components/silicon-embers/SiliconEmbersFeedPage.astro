@@ -24,7 +24,6 @@ const copy = isZh
   ? {
       eyebrow: '微信公众号',
       title: '硅基余烬',
-      lead: '最新更新发布在微信公众号。网站负责引导关注、沉淀资料、展示索引。',
       accountLabel: '公众号名称',
       searchHint: `在微信搜索「${accountName}」。`,
       qrHint: `扫码关注，或在微信搜索「${accountName}」。`,
@@ -34,16 +33,7 @@ const copy = isZh
       logoLabel: '微信搜索',
       qrAlt: '硅基余烬公众号二维码',
       logoAlt: '硅基余烬品牌标识',
-      howTitle: '如何关注',
-      howSteps: [
-        '打开微信，搜索公众号名称「硅基余烬」。',
-        '或扫描本页二维码，直接进入关注页。',
-        '关注后可在微信内阅读最新更新；网站只做索引和资料沉淀。',
-      ],
-      noteTitle: '说明',
-      noteBody: '本页是公众号入口，不是邮件更新或自动 RSS 更新中心。网站博客可单独浏览；更新节奏以公众号为准。',
-      indexTitle: '网站承接',
-      indexLead: '公众号负责更新；网站负责把可复用内容收成入口。',
+      indexTitle: '站内资源',
       lanes: [
         {
           title: '博客索引',
@@ -74,7 +64,6 @@ const copy = isZh
   : {
       eyebrow: 'WeChat',
       title: 'silicon-embers',
-      lead: 'Updates are published on WeChat. This site guides follow actions, archives materials, and keeps indexes.',
       accountLabel: 'Official account',
       searchHint: `Search "${accountName}" in WeChat.`,
       qrHint: `Scan the QR code, or search "${accountName}" in WeChat.`,
@@ -84,17 +73,7 @@ const copy = isZh
       logoLabel: 'WeChat search',
       qrAlt: 'silicon-embers WeChat QR code',
       logoAlt: 'silicon-embers brand mark',
-      howTitle: 'How to follow',
-      howSteps: [
-        'Open WeChat and search for "硅基余烬".',
-        'Or scan the QR code on this page.',
-        'Read new updates in WeChat; the website keeps indexes and reusable materials.',
-      ],
-      noteTitle: 'Note',
-      noteBody:
-        'This page is a WeChat entry, not an email or automatic RSS subscription hub. Blog pages remain readable on the site; the update source is WeChat.',
-      indexTitle: 'What the site holds',
-      indexLead: 'WeChat publishes updates; the site keeps reusable entry points.',
+      indexTitle: 'Explore the site',
       lanes: [
         {
           title: 'Blog index',
@@ -128,7 +107,6 @@ const copy = isZh
   <section class="feed-hero" aria-labelledby="feed-title">
     <p class="kicker">{copy.eyebrow}</p>
     <h1 id="feed-title">{copy.title}</h1>
-    <p class="lead">{copy.lead}</p>
   </section>
 
   <section class="wechat-panel" aria-label={copy.accountLabel}>
@@ -138,8 +116,6 @@ const copy = isZh
       <p>{qrSrc ? copy.qrHint : copy.searchHint}</p>
       <div class="feed-actions">
         <CopyButton value={accountName} label={copy.copyAction} copiedLabel={copy.copiedAction} variant="primary" />
-        <ActionButton href={resourcesHref}>{isZh ? '资源中枢' : 'Resources'}</ActionButton>
-        <ActionButton href={writingHref} variant="text">{isZh ? '博客索引' : 'Blog index'}</ActionButton>
       </div>
     </div>
 
@@ -149,34 +125,9 @@ const copy = isZh
     </figure>
   </section>
 
-  <section class="feed-how" aria-labelledby="feed-how-title">
-    <div class="section-copy">
-      <p class="kicker">guide</p>
-      <h2 id="feed-how-title">{copy.howTitle}</h2>
-    </div>
-    <ol>
-      {
-        copy.howSteps.map((step, index) => (
-          <li>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <p>{step}</p>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  <section class="feed-note" aria-labelledby="feed-note-title">
-    <p class="kicker">scope</p>
-    <h2 id="feed-note-title">{copy.noteTitle}</h2>
-    <p>{copy.noteBody}</p>
-  </section>
-
   <section class="feed-index" aria-labelledby="feed-index-title">
     <div class="section-copy">
-      <p class="kicker">index</p>
       <h2 id="feed-index-title">{copy.indexTitle}</h2>
-      <p>{copy.indexLead}</p>
     </div>
     <div class="lane-list">
       {
@@ -229,17 +180,7 @@ const copy = isZh
     text-wrap: balance;
   }
 
-  .lead {
-    max-width: 620px;
-    margin: 24px 0 0;
-    color: var(--muted);
-    font-size: var(--lead-size);
-    line-height: 1.75;
-  }
-
   .wechat-panel,
-  .feed-how,
-  .feed-note,
   .feed-index {
     border-bottom: 1px solid var(--line);
     padding: var(--space-section) 0;
@@ -298,7 +239,7 @@ const copy = isZh
     width: min(100%, 240px);
     aspect-ratio: 1;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius);
     padding: 10px;
     background: var(--surface);
     object-fit: cover;
@@ -315,11 +256,10 @@ const copy = isZh
     font-weight: 850;
   }
 
-  .feed-how,
   .feed-index {
     display: grid;
-    grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr);
-    gap: clamp(24px, 5vw, 72px);
+    grid-template-columns: minmax(180px, 0.3fr) minmax(0, 1fr);
+    gap: var(--layout-gap);
   }
 
   .section-copy {
@@ -328,57 +268,9 @@ const copy = isZh
     gap: 12px;
   }
 
-  .section-copy h2,
-  .feed-note h2 {
+  .section-copy h2 {
     font-size: var(--section-title-size);
     line-height: 1.2;
-  }
-
-  .section-copy p:not(.kicker),
-  .feed-note p:not(.kicker) {
-    max-width: 36rem;
-    margin: 0;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.72;
-  }
-
-  .feed-note h2 {
-    margin-top: 12px;
-  }
-
-  .feed-note > p:not(.kicker) {
-    margin-top: 14px;
-  }
-
-  .feed-how ol {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-    list-style: none;
-  }
-
-  .feed-how li {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 16px;
-    border-bottom: 1px solid var(--line);
-    padding: 18px 0;
-  }
-
-  .feed-how li span {
-    color: var(--ember-strong);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 850;
-  }
-
-  .feed-how li p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.7;
   }
 
   .lane-list {
@@ -397,7 +289,7 @@ const copy = isZh
   }
 
   .lane-card h3 {
-    font-size: clamp(1.08rem, 1.7vw, 1.34rem);
+    font-size: var(--text-item);
     line-height: 1.28;
   }
 
@@ -413,14 +305,7 @@ const copy = isZh
       margin-top: 12px;
     }
 
-    .lead {
-      margin-top: 14px;
-      font-size: 16px;
-      line-height: 1.75;
-    }
-
     .wechat-panel,
-    .feed-how,
     .feed-index {
       grid-template-columns: 1fr;
       gap: 22px;
@@ -428,9 +313,6 @@ const copy = isZh
     }
 
     .wechat-copy > p:not(.kicker),
-    .feed-how li p,
-    .section-copy p:not(.kicker),
-    .feed-note p:not(.kicker),
     .lane-card p {
       font-size: 15px;
       line-height: 1.75;

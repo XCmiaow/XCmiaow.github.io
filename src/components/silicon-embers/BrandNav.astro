@@ -24,7 +24,6 @@ const isActive = (href: string) => {
       <img src="/silicon-ashes/logo.jpg" alt="" width="38" height="38" decoding="async" />
     </span>
     <span class="brand-name">{copy.brand}</span>
-    <span class="archive-index" aria-hidden="true">A/01</span>
   </a>
   <nav aria-label={copy.navLabel}>
     {
@@ -50,7 +49,7 @@ const isActive = (href: string) => {
     min-height: 72px;
     align-items: center;
     justify-content: space-between;
-    gap: 2rem;
+    gap: var(--space-5);
     margin: 0 auto;
     border-bottom: 1px solid var(--line);
   }
@@ -69,7 +68,7 @@ const isActive = (href: string) => {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
-    gap: 0.7rem;
+    gap: var(--space-3);
     text-decoration: none;
   }
 
@@ -102,18 +101,6 @@ const isActive = (href: string) => {
     letter-spacing: 0.02em;
   }
 
-  .archive-index {
-    align-self: center;
-    margin-left: 0.15rem;
-    padding-left: 0.7rem;
-    border-left: 1px solid var(--line);
-    color: color-mix(in srgb, var(--muted) 72%, transparent);
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.08em;
-  }
-
   nav {
     display: flex;
     flex-wrap: wrap;
@@ -136,7 +123,7 @@ const isActive = (href: string) => {
     color: var(--muted);
     cursor: pointer;
     font: inherit;
-    font-size: 0.79rem;
+    font-size: var(--text-small);
     font-weight: 650;
     text-decoration: none;
     transition:
@@ -241,7 +228,7 @@ const isActive = (href: string) => {
     .theme-toggle {
       flex: 0 0 auto;
       padding-inline: 0.55rem;
-      font-size: 0.76rem;
+      font-size: 0.8125rem;
     }
 
     nav a::after {
@@ -253,10 +240,6 @@ const isActive = (href: string) => {
   @media (max-width: 360px) {
     .brand-name {
       font-size: 1rem;
-    }
-
-    .archive-index {
-      display: none;
     }
   }
 </style>

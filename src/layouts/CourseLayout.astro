@@ -54,8 +54,14 @@ const next = currentIndex >= 0 && currentIndex < sorted.length - 1 ? sorted[curr
       </div>
       <dl class="course-meta">
         <div><dt>时长</dt><dd>{durationMinutes} 分钟</dd></div>
-        <div><dt>教学方式</dt><dd>线下授课优先，同时兼容自学</dd></div>
-        <div><dt>适用人群</dt><dd>广泛科研人员；化学、化工教师案例为主</dd></div>
+        {
+          !currentId && (
+            <>
+              <div><dt>教学方式</dt><dd>线下授课 / 自学</dd></div>
+              <div><dt>适用人群</dt><dd>科研人员；化学、化工案例为主</dd></div>
+            </>
+          )
+        }
         {
           objectives.length > 0 && (
             <div>
