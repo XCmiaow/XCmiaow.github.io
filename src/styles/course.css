@@ -155,8 +155,8 @@
 .course-prose {
   min-width: 0;
   color: var(--course-ink);
-  font-size: 1.04rem;
-  line-height: 1.86;
+  font-size: var(--text-body);
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
@@ -180,7 +180,7 @@
 
 .course-prose > h3 {
   margin: 2.25em 0 0.7em;
-  font-size: 1.35rem;
+  font-size: 1rem;
 }
 
 .course-prose p,
@@ -261,7 +261,7 @@
 .course-block h3 {
   margin: 7px 0 0;
   color: var(--course-ink);
-  font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+  font-size: var(--section-title-size);
   line-height: 1.35;
 }
 
@@ -484,7 +484,7 @@
 
 .course-unit-list__copy strong {
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-size: var(--section-title-size);
   font-weight: 650;
   line-height: 1.4;
 }
