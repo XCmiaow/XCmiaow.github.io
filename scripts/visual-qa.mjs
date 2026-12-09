@@ -654,22 +654,22 @@ async function checkFooterVariants(page) {
     await waitForSettledPage(page);
     const state = await page.evaluate(() => {
       const footer = document.querySelector('.sa-footer');
-      const heading = document.querySelector('.contact-heading');
+      const sidebar = document.querySelector('.editorial-identity .sidebar-contact');
       return {
         className: footer?.className || '',
         height: footer?.getBoundingClientRect().height || 0,
         viewportHeight: innerHeight,
-        headingVisible: !!heading && getComputedStyle(heading).display !== 'none',
+        sidebarLinks: sidebar?.querySelectorAll('.contact-button').length || 0,
         linkCount: footer?.querySelectorAll('a').length || 0,
       };
     });
     if (!state.className.split(/\s+/).includes(expected)) fail(`${route} footer must use the ${expected} variant`);
     if (expected === 'contact') {
-      if (!state.headingVisible) fail(`${route} contact footer heading is not visible`);
+      if (state.sidebarLinks !== 5) fail(`${route} sidebar must expose five contacts`);
       if (state.height > 380) fail(`${route} contact footer is excessively tall`);
-      if (state.linkCount < 5) fail(`${route} contact footer is missing public contact links`);
+      if (state.linkCount > 1) fail(`${route} footer duplicates the sidebar contact buttons`);
     } else {
-      if (state.headingVisible) fail(`${route} default footer exposes the contact-stage heading`);
+      if (state.sidebarLinks) fail(`${route} interior page exposes the home sidebar`);
       if (state.height >= state.viewportHeight * 0.4)
         fail(`${route} default footer inherited the contact-stage height`);
     }
@@ -863,6 +863,33 @@ try {
         fail(`${route} ${width}px invalid responsive editorial layout: ${JSON.stringify(layout)}`);
       }
       await page.screenshot({ path: path.join(screenshotDir, `fluxian-${route === '/' ? 'zh' : 'en'}-${width}.png`) });
+    }
+  }
+  for (const route of ['/', '/en/']) {
+    for (const width of [320, 390, 430, 768]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`${base}${route}`, { waitUntil: 'load' });
+      await waitForSettledPage(page);
+      const mobile = await page.evaluate(() => {
+        const contacts = [...document.querySelectorAll('.sidebar-contact .contact-button')];
+        const rects = contacts.map((el) => el.getBoundingClientRect());
+        const sectionLinks = [...document.querySelectorAll('.section-links a')];
+        return {
+          contactCount: contacts.length,
+          oneRow: new Set(rects.map((r) => Math.round(r.top))).size === 1,
+          touchTargets: rects.every((r) => r.width >= 44 && r.height >= 44),
+          tabs: sectionLinks.length,
+          noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
+        };
+      });
+      if (mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 5 || !mobile.noOverflow) {
+        fail(`${route} mobile app layout at ${width}px: ${JSON.stringify(mobile)}`);
+      }
+      await page.locator('.sidebar-contact a[href="#wecom"]').click();
+      await page.waitForSelector('#wecom[open]');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#wecom', { state: 'hidden' });
+      await page.screenshot({ path: path.join(screenshotDir, `mobile-app-${route === '/' ? 'zh' : 'en'}-${width}.png`) });
     }
   }
   await checkFooterVariants(page);

@@ -16,3 +16,6 @@ src/pages/resume-sioc-summer.astro
 /.codex-*.png
 /output/
 /security_best_practices_report.md
+
+# Generated same-origin brand font assets
+/public/assets/fonts/

@@ -558,3 +558,13 @@
     height: 44px !important;
   }
 }
+
+@media screen and (max-width: 720px) {
+  body {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  footer {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}

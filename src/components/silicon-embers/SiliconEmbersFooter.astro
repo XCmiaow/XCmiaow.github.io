@@ -1,5 +1,6 @@
 ---
 import SiteQr from '../SiteQr.astro';
+import ContactIcon from './ContactIcon.astro';
 
 interface FooterLink {
   label: string;
@@ -15,14 +16,13 @@ interface Props {
   variant?: 'default' | 'contact';
 }
 
-const { title, note, links, variant = 'default' } = Astro.props;
+const { note, links, variant = 'default' } = Astro.props;
 const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
 ---
 
 <footer class:list={['sa-footer', variant]}>
   <div class="footer-intro">
     <div class="footer-identity">
-      {variant === 'contact' && <h2 class="contact-heading">{title}</h2>}
       <p class="footer-note">{note}</p>
       {
         variant === 'contact' && (
@@ -35,7 +35,7 @@ const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
     </div>
   </div>
 
-  <nav aria-label="Contact links">
+  <nav aria-label="Contact links" hidden={links.length === 0}>
     {
       links.map((link) => (
         <a
@@ -45,51 +45,7 @@ const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
           target={link.external ? '_blank' : undefined}
           rel={link.external ? 'noopener noreferrer' : undefined}
         >
-          {link.icon && (
-            <svg class="footer-icon" viewBox="0 0 24 24" aria-hidden="true">
-              {link.icon === 'mail' && (
-                <>
-                  <path d="M4 6.5h16v11H4z" />
-                  <path d="m4.5 7 7.5 6 7.5-6" />
-                </>
-              )}
-              {link.icon === 'github' && (
-                <path d="M9 19.5c-4.5 1.4-4.5-2.2-6.3-2.7m12.6 5.2v-3.5c0-1 .1-1.4-.5-2 2-.2 4.2-1 4.2-4.6a3.6 3.6 0 0 0-1-2.5 3.4 3.4 0 0 0-.1-2.5s-.8-.2-2.6 1a9 9 0 0 0-4.8 0c-1.8-1.2-2.6-1-2.6-1a3.4 3.4 0 0 0-.1 2.5 3.6 3.6 0 0 0-1 2.5c0 3.6 2.2 4.4 4.2 4.6-.3.3-.5.8-.5 1.5V22" />
-              )}
-              {link.icon === 'resume' && (
-                <>
-                  <path d="M7 3.5h7l3 3v14H7z" />
-                  <path d="M14 3.5v3h3" />
-                  <path d="M9.5 11h5" />
-                  <path d="M9.5 14h5" />
-                  <path d="M9.5 17h3" />
-                </>
-              )}
-              {link.icon === 'rss' && (
-                <>
-                  <path d="M6 17.5h.01" />
-                  <path d="M5.5 11.5a7 7 0 0 1 7 7" />
-                  <path d="M5.5 6a12.5 12.5 0 0 1 12.5 12.5" />
-                </>
-              )}
-              {link.icon === 'wecom' && (
-                <>
-                  <path d="M7.6 16.2c-2.5-.7-4.1-2.5-4.1-4.7 0-3 3.2-5.5 7.1-5.5s7.1 2.5 7.1 5.5-3.2 5.5-7.1 5.5c-.7 0-1.4-.1-2-.2L5.5 18z" />
-                  <path d="M14.4 17.3c.5.1 1 .2 1.6.2.6 0 1.1-.1 1.7-.2l2.8 1.1-1-2.2c1.5-.9 2.5-2.2 2.5-3.8 0-2.2-2-4.1-4.7-4.7" />
-                  <path d="M8.2 10.8h.01" />
-                  <path d="M12.6 10.8h.01" />
-                </>
-              )}
-              {link.icon === 'wechat' && (
-                <>
-                  <path d="M4 10.5c0-3 3-5.4 6.8-5.4s6.8 2.4 6.8 5.4-3 5.4-6.8 5.4c-.6 0-1.2-.1-1.8-.2L6 17.2l.8-2.3C5.1 13.9 4 12.3 4 10.5z" />
-                  <path d="M15.4 13.8c.6.2 1.2.3 1.9.3.5 0 1-.1 1.5-.2l2.2 1.1-.6-1.7c1-.7 1.6-1.8 1.6-3 0-1.8-1.4-3.4-3.5-4.1" />
-                  <path d="M8.4 9.8h.01" />
-                  <path d="M12.6 9.8h.01" />
-                </>
-              )}
-            </svg>
-          )}
+          {link.icon && <ContactIcon icon={link.icon} />}
           <span>{link.label}</span>
         </a>
       ))
@@ -118,7 +74,7 @@ const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
   .sa-footer.contact {
     display: grid;
     min-height: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 640px);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
     align-items: center;
     border-top: 1px solid var(--line);
@@ -156,13 +112,6 @@ const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
     font-variant-numeric: tabular-nums;
   }
 
-  .contact-heading {
-    max-width: 6ch;
-    font-size: var(--section-title-size);
-    line-height: 0.92;
-    letter-spacing: -0.045em;
-  }
-
   .footer-note {
     font-size: 0.75rem;
     font-weight: 750;
@@ -180,7 +129,11 @@ const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
     gap: 0.35rem 1.1rem;
   }
 
-  .contact nav {
+  nav[hidden] {
+    display: none;
+  }
+
+  .contact nav:not([hidden]) {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 4px;
@@ -233,17 +186,6 @@ const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
     bottom: -1px;
   }
 
-  .footer-icon {
-    width: 17px;
-    height: 17px;
-    flex: 0 0 auto;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
-  }
-
   .footer-link:hover,
   .footer-link:focus-visible {
     color: var(--paper);
@@ -286,10 +228,6 @@ const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
       min-height: 0;
       gap: var(--space-4);
       padding: var(--space-5) 0;
-    }
-
-    .contact-heading {
-      font-size: var(--section-title-size);
     }
 
     .contact nav {

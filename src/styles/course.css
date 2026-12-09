@@ -82,7 +82,7 @@
   top: 24px;
   max-height: calc(100dvh - 48px);
   overflow: auto;
-  border-top: 2px solid var(--course-ink);
+  border-top: 1px solid var(--course-ink);
   padding-top: 16px;
 }
 
@@ -136,7 +136,7 @@
 .course-mobile-toc summary {
   min-height: 44px;
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 44px;
 }
 
@@ -205,7 +205,7 @@
 .course-prose pre {
   overflow: auto;
   border: 1px solid var(--course-line);
-  border-left: 3px solid var(--course-accent);
+  border-left: 2px solid var(--course-accent);
   padding: 18px;
   background: var(--course-surface);
   line-height: 1.6;

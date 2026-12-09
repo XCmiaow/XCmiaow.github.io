@@ -62,7 +62,7 @@ const links = footerLinks ?? [
   <SiliconEmbersFooter
     note={copy.footer.note}
     title={copy.footer.contact}
-    links={links}
+    links={isHome ? [] : links}
     variant={isHome ? 'contact' : 'default'}
   />
 </div>

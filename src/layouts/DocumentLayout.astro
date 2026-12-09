@@ -37,7 +37,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
 <html lang={lang} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script is:inline data-theme-init>
       (function () {
         var root = document.documentElement;
@@ -88,6 +88,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
       })();
     </script>
     <link rel="stylesheet" href="/styles/site.css" />
+    <link rel="stylesheet" href="/styles/brand-fonts.css" />
     <PwaRuntime />
   </head>
   <body class={bodyClass}>

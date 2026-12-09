@@ -187,7 +187,7 @@ async function checkMobileContactRow(page) {
   for (const width of [320, 360, 390, 430, 768]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${previewBase}/`, { waitUntil: 'load' });
-    const layout = await page.locator('.sa-footer.contact nav .footer-link').evaluateAll((links) => {
+    const layout = await page.locator('.editorial-identity .sidebar-contact nav .contact-button').evaluateAll((links) => {
       const boxes = links.map((link) => link.getBoundingClientRect());
       const visibleLabels = links.filter((link) => {
         const label = link.querySelector('span');
@@ -266,6 +266,7 @@ async function checkInteractions(page) {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } });
   });
   await page.goto(`${previewBase}/#wechat`, { waitUntil: 'load' });
+  await page.waitForSelector('#wechat[open]');
   const copy = page.locator('[data-copy-control]').first();
   if ((await copy.count()) !== 1) {
     fail('Home contact is missing the shared copy control');
@@ -275,6 +276,8 @@ async function checkInteractions(page) {
     if ((await copy.innerText()).trim() !== copiedLabel) fail('Copy control did not expose its copied status');
   }
 
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#wechat', { state: 'hidden' });
   await page.goto(`${previewBase}/`, { waitUntil: 'load' });
   if ((await page.locator('.editorial-home .black-hole-scene').count()) !== 1)
     fail('Brand home lost its black-hole visual');
@@ -287,9 +290,10 @@ async function checkInteractions(page) {
     fail('Brand home must contain one editorial index');
   }
   if ((await page.locator('.editorial-content .project-entry').count()) !== 6) fail('Home project index is incomplete');
-  if ((await page.locator('.sa-footer.contact').count()) !== 1) {
-    fail('Brand home lost its contact footer stage');
+  if ((await page.locator('.editorial-identity .contact-button').count()) !== 5) {
+    fail('Brand home must expose five sidebar contact buttons');
   }
+  if (await page.locator('.sa-footer .footer-link').count()) fail('Homepage footer duplicates sidebar contacts');
   await page.setViewportSize({ width: 1440, height: 1000 });
 }
 
@@ -299,7 +303,7 @@ async function checkEditorialHome(page) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
       const ids = await page.locator('.editorial-content > section').evaluateAll((sections) => sections.map((s) => s.id));
-      if (ids.join(',') !== 'about,experience,works,writing,learning,contact') {
+      if (ids.join(',') !== 'about,experience,works,writing,learning') {
         fail(`${prefix}: editorial section order changed: ${ids.join(',')}`);
       }
       if ((await page.locator('#experience .timeline-entry').count()) < 3) fail(`${prefix}: timeline incomplete`);

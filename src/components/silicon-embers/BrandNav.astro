@@ -18,7 +18,7 @@ const isActive = (href: string) => {
 };
 ---
 
-<header class="sa-nav" aria-label={copy.htmlLabel}>
+<header class="sa-nav" data-home={isHome} aria-label={copy.htmlLabel}>
   <a class="sa-brand" href={copy.homeHref} aria-label={copy.brand} aria-current={isHome ? 'page' : undefined}>
     <span class="brand-mark">
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
@@ -34,7 +34,7 @@ const isActive = (href: string) => {
   <nav aria-label={copy.navLabel}>
     {
       copy.nav.map((item) => (
-        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+        <a class="primary-link" href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
           {item.label}
         </a>
       ))
@@ -52,7 +52,7 @@ const isActive = (href: string) => {
     z-index: 20;
     display: flex;
     width: var(--frame-width);
-    min-height: 72px;
+    min-height: 64px;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-5);
@@ -65,7 +65,7 @@ const isActive = (href: string) => {
     position: absolute;
     bottom: -1px;
     left: 0;
-    width: 3.25rem;
+    width: 2rem;
     height: 1px;
     background: var(--ember-strong);
   }
@@ -101,8 +101,8 @@ const isActive = (href: string) => {
     color: var(--paper);
     font-family: var(--font-mono);
     font-size: 1rem;
-    font-weight: 650;
-    letter-spacing: 0.1em;
+    font-weight: 400;
+    letter-spacing: 0.15em;
   }
 
   nav {
@@ -128,7 +128,7 @@ const isActive = (href: string) => {
     cursor: pointer;
     font: inherit;
     font-size: var(--text-small);
-    font-weight: 650;
+    font-weight: 550;
     text-decoration: none;
     transition:
       color 180ms ease,
@@ -156,11 +156,6 @@ const isActive = (href: string) => {
   .theme-toggle[aria-pressed='true'] {
     color: var(--paper);
     outline: none;
-  }
-
-  nav a:hover,
-  nav a:focus-visible {
-    transform: translateY(-1px);
   }
 
   nav a:hover::after,
@@ -214,7 +209,7 @@ const isActive = (href: string) => {
     .sa-nav {
       flex-wrap: wrap;
       gap: 0.35rem 1rem;
-      padding: 0.7rem 0 0.55rem;
+      padding: 0.4rem 0 0.35rem;
     }
 
     nav {
@@ -239,6 +234,43 @@ const isActive = (href: string) => {
     nav a::after {
       right: 0.55rem;
       left: 0.55rem;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .sa-nav[data-home='true'] {
+      flex-wrap: nowrap;
+      min-height: 56px;
+      padding: 0;
+      gap: 8px;
+    }
+
+    .sa-nav[data-home='true'] nav {
+      display: flex;
+      width: auto;
+      flex-shrink: 0;
+    }
+
+    .sa-nav[data-home='true'] .primary-link {
+      display: none;
+    }
+
+    .sa-nav[data-home='true'] :is(.language-link, .theme-toggle) {
+      min-width: 44px;
+    }
+
+    .sa-nav[data-home='true'] .brand-mark {
+      width: 28px;
+      height: 28px;
+    }
+
+    .sa-nav[data-home='true'] .sa-brand {
+      gap: 6px;
+    }
+
+    .sa-nav[data-home='true'] .brand-name {
+      font-size: 0.84rem;
+      letter-spacing: 0.085em;
     }
   }
 

@@ -37,7 +37,7 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
     <span>{isZh ? '技术示意' : 'Illustration'}</span>
   </div>
   <div class="project-copy">
-    <Heading class="work-title">{detail.title} <span aria-hidden="true">↗</span></Heading>
+    <Heading class="work-title">{detail.title} <span class="project-arrow" aria-hidden="true">↗</span></Heading>
     <p>{detail.summary}</p>
     <p class="project-status">{detail.status}</p>
     <ul class="project-tags" aria-label={isZh ? '技术与方法' : 'Tools and methods'}>
@@ -51,9 +51,9 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
     display: grid;
     grid-template-columns: minmax(0, 132px) minmax(0, 1fr);
     align-items: start;
-    gap: 20px;
+    gap: 22px;
     min-width: 0;
-    padding: 20px 0;
+    padding: 22px 0;
     border-bottom: 1px solid var(--line);
     color: var(--primary);
     transition: background-color 180ms ease;
@@ -75,13 +75,14 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
     width: 100%;
     height: auto;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 4px;
   }
 
   .project-visual span,
   .project-status {
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.025em;
   }
 
   .project-copy {
@@ -91,9 +92,23 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
   .work-title {
     margin: 0;
     color: var(--primary);
-    font-size: 1.05rem;
-    line-height: 1.5;
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.45;
     overflow-wrap: anywhere;
+  }
+
+  .project-arrow {
+    display: inline-block;
+    color: var(--muted);
+    font-size: 0.85em;
+    transition: transform 160ms ease;
+  }
+
+  .project-row:hover .project-arrow,
+  .project-row:focus-visible .project-arrow {
+    transform: translate(2px, -2px);
+    color: var(--accent);
   }
 
   .project-row:hover .work-title,
@@ -123,27 +138,49 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
   }
 
   .project-tags li {
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--primary);
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--muted);
     font-size: 0.75rem;
     line-height: 1.45;
   }
 
   @media (max-width: 480px) {
     .project-row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
+      grid-template-columns: minmax(0, 82px) minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px 0;
     }
 
     .project-visual {
-      max-width: 160px;
+      max-width: 100%;
+    }
+
+    .work-title {
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .project-copy p {
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+
+    .project-tags {
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .project-tags li {
+      padding: 2px 7px;
+      font-size: 0.68rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .project-row {
+    .project-row,
+    .project-arrow {
       transition: none;
     }
   }
