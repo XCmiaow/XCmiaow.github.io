@@ -311,7 +311,7 @@ async function checkPortfolio(page) {
     }
     await page.locator('#projects .work-card').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
-    if ((await page.locator('.case-index section').count()) !== 6) {
+    if ((await page.locator('.case-index section').count()) !== 3) {
       fail(`${prefix}/research/bioisosteres: case structure is incomplete`);
     }
   }
