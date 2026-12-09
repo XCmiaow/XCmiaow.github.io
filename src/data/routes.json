@@ -10,6 +10,16 @@
     "pwa": true
   },
   {
+    "id": "observatory",
+    "domain": "brand",
+    "kind": "static",
+    "zh": { "path": "/observatory/", "h1": "硅基余烬" },
+    "en": { "path": "/en/observatory/", "h1": "silicon-embers" },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
     "id": "profile",
     "domain": "resume",
     "kind": "static",
