@@ -21,8 +21,6 @@ const labels = isZh
       skills: '技能专长',
       experience: '学生工作与服务',
       research: '研究兴趣',
-      evidence: '项公开证据',
-      provincial: '项省级以上成果',
     }
   : {
       general: 'One-Page Resume',
@@ -34,13 +32,8 @@ const labels = isZh
       skills: 'Skills',
       experience: 'Leadership & Service',
       research: 'Research Interests',
-      evidence: 'public evidence items',
-      provincial: 'provincial-or-higher achievements',
     };
 const title = `${data.person.name} · ${labels[variant]}`;
-const summary = isZh
-  ? `${data.education.major}本科生，GPA ${data.education.gpa}，班级第 ${data.education.rankClass}、专业第 ${data.education.rankMajor}。以化学与工程基础为根，持续训练数学建模、科研表达和 AI 辅助工作流。`
-  : `${data.education.major} undergraduate with GPA ${data.education.gpa}, ranked ${data.education.rankClass}st in class and ${data.education.rankMajor}nd in major. Training across chemistry, mathematical modeling, research communication, and AI-assisted workflows.`;
 const projectIds =
   variant === 'career'
     ? ['chemexam', 'resume-site', 'modeling']
@@ -60,9 +53,7 @@ const levelLabel = (level: string) =>
 <PrintLayout title={title} lang={lang} variant={variant}>
   <header class="top">
     <div class="top-main">
-      <h1>{data.person.name}</h1><p class="sub">
-        {data.education.school} · {data.education.college} · {data.education.major}
-      </p><p class="tagline">{data.person.tagline}</p>
+      <h1>{data.person.name}</h1>
     </div>
     <div class="top-contact">
       <span>{data.person.email}</span><span>{data.person.github}</span><span>{data.person.location}</span>
@@ -72,25 +63,24 @@ const levelLabel = (level: string) =>
   <div class="metric-strip" aria-label={labels[variant]}>
     <div class="metric"><strong>{data.education.gpa.toFixed(2)}</strong><span>GPA</span></div>
     <div class="metric"><strong>{data.education.rankClass}</strong><span>{isZh ? '班级排名' : 'Class rank'}</span></div>
-    <div class="metric"><strong>{data.provincialOrHigherCount}</strong><span>{labels.provincial}</span></div>
-    <div class="metric"><strong>{data.evidenceCount}</strong><span>{labels.evidence}</span></div>
+    <div class="metric"><strong>{data.education.rankMajor}</strong><span>{isZh ? '专业排名' : 'Major rank'}</span></div>
   </div>
-
-  <p class="summary">{summary}</p>
 
   <div class="row-2">
     <section id="education">
       <h2>{labels.education}</h2><div class="item">
         <div class="item-head">
           <strong>{data.education.school} · {data.education.college}</strong><span>{data.education.period}</span>
-        </div><p>{data.education.major} · {data.education.degree} · {data.education.year}</p><p>
-          GPA {data.education.gpa.toFixed(2)} · {isZh ? '班级第' : 'Class rank'}
-          {data.education.rankClass} · {isZh ? '专业第' : 'Major rank'}
-          {data.education.rankMajor}
-        </p>
+        </div>
+        <p>{data.education.major} · {data.education.degree}</p>
       </div>
     </section>
-    <section id="research"><h2>{labels.research}</h2><p class="small">{data.research.summary}</p></section>
+    <section id="research">
+      <h2>{labels.research}</h2>
+      <ul class="resume-research">
+        {data.research.areas.map((item) => <li>{item.title}</li>)}
+      </ul>
+    </section>
   </div>
 
   <section id="honors">
@@ -99,11 +89,9 @@ const levelLabel = (level: string) =>
         >{
           data.achievements.map((item) => (
             <tr>
-              <>
-                <td class="yr">{item.period}</td>
-                <td class="lvl">{levelLabel(item.level)}</td>
-                <td>{item.title}</td>
-              </>
+              <td class="yr">{item.period}</td>
+              <td class="lvl">{levelLabel(item.level)}</td>
+              <td>{item.title}</td>
             </tr>
           ))
         }</tbody
@@ -117,12 +105,10 @@ const levelLabel = (level: string) =>
         (item) =>
           item && (
             <div class="item">
-              <>
-                <div class="item-head">
-                  <strong>{item.title}</strong>
-                </div>
-                <p class="small">{item.summary}</p>
-              </>
+              <div class="item-head">
+                <strong>{item.title}</strong>
+              </div>
+              <p class="small">{item.summary}</p>
             </div>
           ),
       )
@@ -158,3 +144,104 @@ const levelLabel = (level: string) =>
     </section>
   </div>
 </PrintLayout>
+
+<style>
+  .top {
+    align-items: start;
+    gap: 12pt;
+    padding-bottom: 7pt;
+    border-bottom: 1px solid #dedbd1;
+  }
+
+  .top-main,
+  .top-contact {
+    min-width: 0;
+  }
+
+  .top-contact {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .metric-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .metric strong {
+    font-variant-numeric: tabular-nums;
+  }
+
+  #education .item-head {
+    display: grid;
+    gap: 2pt;
+  }
+
+  #education .item-head span {
+    color: #555;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .resume-research {
+    margin: 0;
+    padding-left: 12pt;
+  }
+
+  .resume-research li {
+    margin-bottom: 1pt;
+  }
+
+  .honors-table {
+    table-layout: fixed;
+  }
+
+  .honors-table td {
+    overflow-wrap: anywhere;
+  }
+
+  .honors-table .yr {
+    width: 54pt;
+    color: #555;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .honors-table .lvl {
+    width: 40pt;
+  }
+
+  @media screen and (max-width: 840px) {
+    .top {
+      gap: 8pt;
+    }
+
+    .metric-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .honors-table .yr {
+      width: 54pt;
+    }
+
+    .honors-table .lvl {
+      width: 34pt;
+    }
+  }
+
+  @media print {
+    .top {
+      gap: 8pt;
+      padding-bottom: 5pt;
+    }
+
+    .top-contact {
+      white-space: normal;
+    }
+
+    .metric-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .honors-table tr {
+      break-inside: avoid;
+    }
+  }
+</style>
