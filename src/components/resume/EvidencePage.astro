@@ -48,13 +48,11 @@ const copy = isZh
 <BaseLayout title={copy.title} description={copy.lead} lang={lang}>
   <section class="hero">
     <div class="container">
-      <h1>{copy.h1}</h1><p class="lead">{copy.lead}</p><div
-        class="hero-actions"
-      >
-        <a class="btn primary" href={`${base}/profile/#honors`}>{copy.profile}</a><a
-          class="btn"
-          href={`${base}/materials`}>{copy.materials}</a
-        >
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      <div class="hero-actions">
+        <a class="btn primary" href={`${base}/profile/#honors`}>{copy.profile}</a>
+        <a class="btn" href={`${base}/materials`}>{copy.materials}</a>
       </div>
       <nav class="category-links" aria-label={isZh ? '证书分类' : 'Certificate categories'}>
         {

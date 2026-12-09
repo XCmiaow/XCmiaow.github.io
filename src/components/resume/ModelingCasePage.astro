@@ -50,15 +50,15 @@ const copy = isZh
 <BaseLayout title={copy.title} lang={lang}>
   <section class="hero">
     <div class="container">
-      <h1>{copy.h1}</h1><p class="lead">{copy.lead}</p><a
-        class="btn"
-        href={`${base}/profile/#projects`}>{copy.profile}</a
-      >
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      <a class="btn" href={`${base}/profile/#projects`}>{copy.profile}</a>
     </div>
   </section>
   <div class="container case-sections">
     <section id="method">
-      <h2>{copy.method}</h2><div class="case-grid">
+      <h2>{copy.method}</h2>
+      <div class="case-grid">
         {
           steps.map(([title, summary], index) => (
             <article>
@@ -73,7 +73,8 @@ const copy = isZh
       </div>
     </section>
     <section id="evidence">
-      <h2>{copy.evidence}</h2>{
+      <h2>{copy.evidence}</h2>
+      {
         claim && (
           <div class="claim">
             <>
@@ -86,7 +87,8 @@ const copy = isZh
             </>
           </div>
         )
-      }<div class="case-grid">
+      }
+      <div class="case-grid">
         {
           evidence.map((item) => (
             <article>
@@ -102,7 +104,8 @@ const copy = isZh
       </div>
     </section>
     <section id="related">
-      <h2>{isZh ? '相关项目' : 'Related Projects'}</h2><div class="case-grid">
+      <h2>{isZh ? '相关项目' : 'Related Projects'}</h2>
+      <div class="case-grid">
         {
           profile.projects
             .filter((item) => ['ai-km', 'chem-ai-lab'].includes(item.id))

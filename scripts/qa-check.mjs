@@ -292,6 +292,32 @@ async function checkInteractions(page) {
   await page.setViewportSize({ width: 1440, height: 1000 });
 }
 
+async function checkPortfolio(page) {
+  for (const prefix of ['', '/en']) {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${previewBase}${prefix}/projects`, { waitUntil: 'load' });
+      const cards = page.locator('.work-card');
+      if ((await cards.count()) !== 6) fail(`${prefix}/projects: expected six core projects`);
+      const links = await cards.evaluateAll((items) => items.map((item) => item.getAttribute('href')));
+      if (new Set(links).size !== 6) fail(`${prefix}/projects: duplicate project links`);
+      if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) {
+        fail(`${prefix}/projects: horizontal overflow at ${width}px`);
+      }
+    }
+    await page.goto(`${previewBase}${prefix}/profile`, { waitUntil: 'load' });
+    if ((await page.locator('#projects .work-card').count()) !== 6) {
+      fail(`${prefix}/profile: selected works are incomplete`);
+    }
+    await page.locator('#projects .work-card').first().click();
+    await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
+    if ((await page.locator('.case-index section').count()) !== 6) {
+      fail(`${prefix}/research/bioisosteres: case structure is incomplete`);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
 async function checkResumeAlignment(page) {
   for (const prefix of ['', '/en']) {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -369,6 +395,7 @@ await withPreview(async () => {
     await checkCourse(page);
     await checkMobileContactRow(page);
     await checkInteractions(page);
+    await checkPortfolio(page);
     await checkResumeAlignment(page);
     await checkPrint(page);
   } finally {
