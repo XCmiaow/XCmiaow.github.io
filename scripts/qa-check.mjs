@@ -254,6 +254,7 @@ async function checkStudyManager(browser) {
     await page.locator('#undo').click();
     await page.waitForFunction(() => document.querySelector('#draft-status').textContent.includes('草稿已保存'));
     if (writes) fail('Study manager wrote remotely before confirmation');
+    page.once('dialog', dialog => dialog.accept());
     await page.reload();
     await connect();
     if ((await page.locator('#file-list .file-row').count()) !== 2) fail('Study manager failed to restore uploaded files');
