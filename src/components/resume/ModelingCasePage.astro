@@ -30,8 +30,7 @@ const copy = isZh
       h1: '数学建模实践',
       lead: '全国大学生数学建模竞赛、MCM/ICM 与 MathorCup 竞赛实践。',
       method: '工作方法',
-      evidence: '证据链',
-      boundary: '公开边界',
+      evidence: '竞赛获奖',
       profile: '回到项目区',
     }
   : {
@@ -39,8 +38,7 @@ const copy = isZh
       h1: 'Mathematical Modeling Practice',
       lead: 'Competition experience in CUMCM, MCM/ICM, and MathorCup.',
       method: 'Working Method',
-      evidence: 'Evidence Chain',
-      boundary: 'Public Boundary',
+      evidence: 'Competition awards',
       profile: 'Back to projects',
     };
 ---
@@ -66,20 +64,6 @@ const copy = isZh
     </section>
     <section id="evidence">
       <h3>{copy.evidence}</h3>
-      {
-        claim && (
-          <div class="claim">
-            <>
-              <h4>{claim.title}</h4>
-              <p>{claim.claim}</p>
-              <p>
-                <strong>{copy.boundary}：</strong>
-                {claim.boundary}
-              </p>
-            </>
-          </div>
-        )
-      }
       <div class="case-grid">
         {
           evidence.map((item) => (
@@ -132,8 +116,7 @@ const copy = isZh
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     gap: 1rem;
   }
-  .case-grid article,
-  .claim {
+  .case-grid article {
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);

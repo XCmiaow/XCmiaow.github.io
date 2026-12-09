@@ -265,8 +265,8 @@ html[data-theme='dark'] body.silicon-embers-document {
 .sa-shell .sa-control.primary,
 .sa-shell .feed-actions .sa-control.primary {
   border-color: var(--ember-strong);
-  background: var(--ember-strong);
-  color: var(--primary-ink);
+  background: transparent;
+  color: var(--paper);
 }
 
 .sa-shell .sa-control.primary::after,
@@ -299,8 +299,8 @@ html[data-theme='dark'] body.silicon-embers-document {
 .sa-shell .sa-control.primary:focus-visible,
 .sa-shell .feed-actions .sa-control.primary:hover,
 .sa-shell .feed-actions .sa-control.primary:focus-visible {
-  background: var(--ember);
-  color: var(--primary-ink);
+  background: var(--surface-strong);
+  color: var(--paper);
 }
 
 .sa-shell .sa-control:focus-visible {
@@ -462,8 +462,8 @@ html[data-theme='dark'] body.silicon-embers-document {
 
 :root:not([data-theme='dark']) .sa-shell .copy-control {
   border-color: var(--ember-strong);
-  background: var(--ember-strong);
-  color: var(--coal);
+  background: transparent;
+  color: var(--paper);
 }
 
 @media (prefers-reduced-motion: reduce) {

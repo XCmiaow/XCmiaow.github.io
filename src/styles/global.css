@@ -262,8 +262,8 @@ section {
 }
 .btn.primary {
   border-color: var(--accent);
-  background: var(--accent);
-  color: var(--primary-ink);
+  background: transparent;
+  color: var(--primary);
 }
 .btn:hover {
   border-color: var(--accent);
@@ -283,18 +283,18 @@ section {
 :root[data-theme='dark'] .btn.primary,
 :root.dark .btn.primary {
   border-color: var(--accent);
-  background: var(--accent);
-  color: var(--primary-ink);
+  background: transparent;
+  color: var(--primary);
 }
 
 :root[data-theme='dark'] .btn:hover,
 :root.dark .btn:hover {
   border-color: rgba(232, 174, 98, 0.42);
-  background: var(--accent-soft);
+  background: var(--surface-strong);
 }
 :root[data-theme='dark'] .btn.primary:hover,
 :root.dark .btn.primary:hover {
-  background: var(--primary);
+  background: var(--surface-strong);
 }
 
 /* Shared reading rhythm for the profile, evidence, and project pages. */
@@ -453,9 +453,9 @@ html:has(.lightbox[open]) {
   transform: translateY(-1px);
 }
 .trail-link.primary {
-  border-color: transparent;
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: #fff;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--primary);
 }
 .trail-link strong {
   color: inherit;

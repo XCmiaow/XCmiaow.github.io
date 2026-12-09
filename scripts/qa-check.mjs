@@ -541,8 +541,8 @@ async function checkPortfolio(page) {
     await page.locator('#projects .work-card').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
     const expected = prefix
-      ? ['Approach', 'Contribution', 'Results and progress', 'Validation', 'Disclosure']
-      : ['技术路线', '个人贡献', '成果与进展', '验证', '公开范围'];
+      ? ['Approach', 'Contribution', 'Results and progress', 'Validation']
+      : ['技术路线', '个人贡献', '成果与进展', '验证'];
     const headings = await page.locator('.case-index section h2').allTextContents();
     if (JSON.stringify(headings.map(heading => heading.trim())) !== JSON.stringify(expected)) {
       fail(`${prefix}/research/bioisosteres: case structure is incomplete`);
@@ -578,6 +578,8 @@ async function checkResumeAlignment(page) {
   for (const prefix of ['', '/en']) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${previewBase}${prefix}/profile`, { waitUntil: 'load' });
+    const layout = await page.locator('.profile-layout').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    if (layout !== 2) fail(`${prefix}/profile: expected two-column editorial layout`);
     const columns = await page.locator('#honors .compact-award').evaluateAll((rows) =>
       rows.map((row) => {
         const children = [...row.children];

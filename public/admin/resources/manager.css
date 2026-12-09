@@ -80,8 +80,8 @@ body.study-manager {
 .study-manager button:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-strong); }
 .study-manager button:active:not(:disabled) { transform: scale(.985); }
 .study-manager button:disabled { opacity: .46; cursor: not-allowed; }
-.study-manager button.primary { background: var(--accent); color: var(--primary-ink); border-color: var(--accent); }
-.study-manager button.primary:hover:not(:disabled) { background: var(--secondary); color: var(--primary-ink); }
+.study-manager button.primary { background: transparent; color: var(--ink); border-color: var(--accent); }
+.study-manager button.primary:hover:not(:disabled) { background: var(--surface-strong); color: var(--ink); }
 .study-manager input::placeholder { color: var(--muted); opacity: 1; }
 .study-manager input[type='checkbox'] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: 0 0 auto; }
 .study-manager label { font-size: var(--text-small); color: var(--muted); }
@@ -209,7 +209,7 @@ body.study-manager {
 #studio-fields textarea{width:100%;min-height:108px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--bg);color:var(--ink);font:inherit;line-height:1.7}
 #studio-fields label:has(textarea):last-of-type textarea{min-height:180px}
 #studio-fields .tools select{flex:1}
-#content-studio button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+#content-studio button[aria-pressed=true]{border-color:var(--accent);background:transparent}
 #studio-status,#history-status{color:var(--secondary);overflow-wrap:anywhere}
 .history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:12px 0}
 .history-row>div{min-width:0;overflow-wrap:anywhere}.history-row small{display:block}

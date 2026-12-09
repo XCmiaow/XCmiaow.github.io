@@ -1,5 +1,5 @@
 ---
-import { getClaims, getMaterials } from '../../lib/resumeData';
+import { getMaterials } from '../../lib/resumeData';
 import type { SiteLang } from '../../data/resumeCatalog';
 
 interface Props {
@@ -7,7 +7,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
-const claim = getClaims(lang).find((item) => item.id === 'research-workflow');
 const material = getMaterials(lang).find((item) => item.id === 'ai-km-case');
 const steps = isZh
   ? [
@@ -28,20 +27,16 @@ const copy = isZh
       h1: 'AI-KM 科研学习工作流',
       lead: '文献阅读、知识组织与科研表达工作流。',
       workflow: '工作流',
-      matrix: '声明与边界',
       material: '材料状态',
       profile: '回到项目区',
-      boundary: '公开边界',
     }
   : {
       title: 'AI-KM Research Workflow | Xujie Fang',
       h1: 'AI-KM Research Workflow',
       lead: 'A workflow for literature review, knowledge organization, and research communication.',
       workflow: 'Workflow',
-      matrix: 'Claims and Boundaries',
       material: 'Material Status',
       profile: 'Back to projects',
-      boundary: 'Public boundary',
     };
 ---
 
@@ -62,22 +57,6 @@ const copy = isZh
           ))
         }
       </div>
-    </section>
-    <section id="claim-matrix">
-      <h3>{copy.matrix}</h3>{
-        claim && (
-          <article class="claim">
-            <>
-              <h4>{claim.title}</h4>
-              <p>{claim.claim}</p>
-              <p>
-                <strong>{copy.boundary}：</strong>
-                {claim.boundary}
-              </p>
-            </>
-          </article>
-        )
-      }
     </section>
     <section id="material">
       <h3>{copy.material}</h3>{

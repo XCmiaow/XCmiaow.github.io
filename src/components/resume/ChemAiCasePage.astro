@@ -1,13 +1,11 @@
 ---
 import { chemAiModuleCount, chemAiModuleIds, type SiteLang } from '../../data/resumeCatalog';
-import { getClaims } from '../../lib/resumeData';
 
 interface Props {
   lang: SiteLang;
 }
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
-const claim = getClaims(lang).find((item) => item.id === 'chemistry-foundation');
 const labels: Record<(typeof chemAiModuleIds)[number], [string, string]> = {
   data: ['分子数据', 'Molecular data'],
   features: ['特征工程', 'Feature engineering'],
@@ -31,7 +29,6 @@ const copy = isZh
       lead: '面向化学研究训练的机器学习与量子化学平台（架构与学习规划）。',
       architecture: '模块架构',
       count: '个稳定模块标识',
-      boundary: '可信度边界',
       roadmap: '学习路线',
       profile: '回到项目区',
     }
@@ -40,7 +37,6 @@ const copy = isZh
       lead: 'A machine learning and quantum chemistry training platform (architecture and learning plan).',
       architecture: 'Module Architecture',
       count: 'stable module IDs',
-      boundary: 'Credibility Boundary',
       roadmap: 'Learning Roadmap',
       profile: 'Back to projects',
     };
@@ -95,19 +91,6 @@ const roadmap = isZh
         }
       </div>
     </section>
-    <section id="credibility">
-      <h3>{copy.boundary}</h3>{
-        claim && (
-          <div class="claim">
-            <>
-              <h4>{claim.title}</h4>
-              <p>{claim.claim}</p>
-              <p>{claim.boundary}</p>
-            </>
-          </div>
-        )
-      }
-    </section>
   </div>
 </div>
 
@@ -135,8 +118,7 @@ const roadmap = isZh
     gap: 1rem;
   }
   .module-grid article,
-  .case-grid article,
-  .claim {
+  .case-grid article {
     display: grid;
     gap: 0.5rem;
     border: 1px solid var(--border);
