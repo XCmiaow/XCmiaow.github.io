@@ -1,0 +1,20 @@
+---
+import OpenLearningHub from '../../components/OpenLearningHub.astro';
+import SiliconEmbersLayout from '../../layouts/SiliconEmbersLayout.astro';
+import { alternatePath as routeAlternatePath, routePath, type RouteId } from '../../lib/siteRoutes';
+
+const routeId: RouteId = 'open-learning';
+const lang = 'en' as const;
+const canonicalPath = routePath(routeId, lang);
+const alternatePath = routeAlternatePath(routeId, lang);
+---
+
+<SiliconEmbersLayout
+  lang={lang}
+  title="NJFU Open Learning | Silicon Ashes"
+  description="Student-led open learning resources and tools."
+  canonicalPath={canonicalPath}
+  alternatePath={alternatePath}
+>
+  <OpenLearningHub lang={lang} />
+</SiliconEmbersLayout>
