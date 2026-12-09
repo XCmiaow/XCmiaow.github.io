@@ -1,5 +1,5 @@
 ---
-import projects from '../../data/portfolio.json';
+import type projects from '../../data/portfolio.json';
 import type { SiteLang } from '../../lib/siteRoutes';
 
 interface Props {
@@ -22,9 +22,19 @@ const tags: Record<string, string[]> = {
 };
 ---
 
-<a class:list={['project-record', context === 'home' ? 'project-entry' : 'work-card']} href={`${isZh ? '' : '/en'}${project.path}`}>
+<a
+  class:list={['project-record', context === 'home' ? 'project-entry' : 'work-card']}
+  href={`${isZh ? '' : '/en'}${project.path}`}
+>
   <div class="project-visual" aria-hidden="true">
-    <svg viewBox="0 0 144 94" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <svg
+      viewBox="0 0 144 94"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
       <rect x="8" y="8" width="128" height="78" rx="2" opacity=".25" />
       {
         project.id === 'bioisosteres' ? (
@@ -50,7 +60,7 @@ const tags: Record<string, string[]> = {
         ) : project.id === 'chemexam' ? (
           <g>
             <rect x="16" y="18" width="53" height="58" rx="2" />
-            {[0, 1, 2, 3].map((i) => <path d={`M23 ${29+i*11}h5m5 0h27`} />)}
+            {[0, 1, 2, 3].map((i) => <path d={`M23 ${29 + i * 11}h5m5 0h27`} />)}
             <path d="M72 47H89m-5 -5 5 5 -5 5" class="accent-stroke" />
             <path d="M96 22H119L128 31V76H96Z M119 22V31H128 M102 40H122 M102 49H122 M102 58H117 M102 67H122" />
           </g>
@@ -62,7 +72,10 @@ const tags: Record<string, string[]> = {
           </g>
         ) : (
           <g>
-            <path d="M14 74 72 41 130 74 M14 21 72 41 130 21 M14 21V74 M130 21V74 M72 41V12 M39 60V30 M105 60V30" opacity=".7" />
+            <path
+              d="M14 74 72 41 130 74 M14 21 72 41 130 21 M14 21V74 M130 21V74 M72 41V12 M39 60V30 M105 60V30"
+              opacity=".7"
+            />
             <path d="M39 60 72 70 105 60 72 50Z M39 60V68L72 79 105 68V60 M72 70V79" />
             <path d="M42 15 72 28 102 15" class="accent-stroke" />
           </g>
@@ -72,7 +85,9 @@ const tags: Record<string, string[]> = {
     <span>{isZh ? '概念示意' : 'Schematic'}</span>
   </div>
   <div class="project-copy">
-    <Heading class="work-title">{item.title} <span class="project-arrow" aria-hidden="true">↗</span></Heading>
+    <Heading class="work-title">
+      {item.title} <span class="project-arrow" aria-hidden="true">↗</span>
+    </Heading>
     <p>{item.summary}</p>
     <ul class="project-tags" aria-label={isZh ? '技术与方法' : 'Methods and tools'}>
       {tags[project.id]?.map((tag) => <li>{tag}</li>)}
