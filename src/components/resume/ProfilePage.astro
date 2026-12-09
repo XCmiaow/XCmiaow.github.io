@@ -55,7 +55,9 @@ const copy = isZh
         <p class="subtitle">{data.education.school} · {data.education.major}</p>
         <p class="lead">Computational Chemistry × AI × Engineering</p>
         <div class="hero-actions no-print">
-          <a class="btn primary" href={`${base}/projects`}>{isZh ? '科研与工程作品集' : 'Research & engineering portfolio'}</a>
+          <a class="btn primary" href={`${base}/projects`}>
+            {isZh ? '科研与工程作品集' : 'Research & engineering portfolio'}
+          </a>
           <a class="btn" href={`${base}/cv`}>{isZh ? '科研简历' : 'Curriculum vitae'}</a>
           <a class="btn" href={`${base}/materials`}>{copy.materials}</a>
         </div>
@@ -84,7 +86,7 @@ const copy = isZh
         <h2>{copy.projects}</h2>
         <a href={`${base}/projects`}>{isZh ? '全部作品' : 'All projects'}</a>
       </div>
-      <PortfolioProjects lang={lang} />
+      <PortfolioProjects lang={lang} nested />
     </section>
 
     <section id="education">
