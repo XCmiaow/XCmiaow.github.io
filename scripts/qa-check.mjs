@@ -323,6 +323,43 @@ async function checkInteractions(page) {
   await page.setViewportSize({ width: 1440, height: 1000 });
 }
 
+async function checkContentDiscovery(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const prefix of ['', '/en']) {
+    for (const [route, selector] of [
+      ['/silicon-ashes/writing/', '.article-card'],
+      ['/silicon-ashes/resources/', '.resource-row'],
+    ]) {
+      await page.goto(`${previewBase}${prefix}${route}`, { waitUntil: 'load' });
+      const search = page.locator('[data-index-search]');
+      await search.waitFor({ state: 'visible' });
+      const items = page.locator(selector);
+      const total = await items.count();
+      if (total === 0) continue;
+      await search.locator('input').fill('zz-no-matches-999');
+      if ((await page.locator(`${selector}:visible`).count()) !== 0) fail(`${route}: search failed to filter`);
+      if (!(await search.locator('[data-no-results]').isVisible())) fail(`${route}: missing empty state`);
+      await search.locator('[data-clear]').click();
+      if ((await page.locator(`${selector}:visible`).count()) !== total) fail(`${route}: clear did not restore results`);
+      if (selector === '.article-card') {
+        await items.first().click();
+        const guide = page.locator('[data-reading-guide]');
+        if ((await page.locator('#article-prose h2, #article-prose h3').count()) > 0) {
+          await guide.waitFor({ state: 'visible' });
+          if ((await guide.locator('nav a').count()) === 0) fail(`${prefix}: article outline is empty`);
+        }
+      }
+    }
+    await page.goto(`${previewBase}${prefix}/projects`, { waitUntil: 'load' });
+    const controls = page.locator('[data-filter-controls]');
+    await controls.waitFor({ state: 'visible' });
+    await controls.locator('[data-filter="research"]').click();
+    if ((await page.locator('.work-card:visible').count()) !== 2) fail(`${prefix}: research filter is incorrect`);
+    await controls.locator('[data-filter="all"]').click();
+    if ((await page.locator('.work-card:visible').count()) !== 6) fail(`${prefix}: project filter reset is incorrect`);
+  }
+}
+
 async function checkPortfolio(page) {
   for (const prefix of ['', '/en']) {
     for (const width of [390, 1440]) {
@@ -427,6 +464,7 @@ await withPreview(async () => {
     await checkMobileContactRow(page);
     await checkEditorialControls(page);
     await checkInteractions(page);
+    await checkContentDiscovery(page);
     await checkPortfolio(page);
     await checkResumeAlignment(page);
     await checkPrint(page);
