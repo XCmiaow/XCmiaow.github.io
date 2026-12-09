@@ -890,6 +890,18 @@ try {
       await page.keyboard.press('Escape');
       await page.waitForSelector('#wecom', { state: 'hidden' });
       await page.screenshot({ path: path.join(screenshotDir, `mobile-app-${route === '/' ? 'zh' : 'en'}-${width}.png`) });
+      const initialGravity = await page.locator('.gravity-background').evaluate((el) => Number(getComputedStyle(el).opacity));
+      await page.locator('#writing').scrollIntoViewIfNeeded();
+      await page.waitForSelector('.section-dock[data-docked]');
+      await page.waitForTimeout(300);
+      const reading = await page.evaluate(() => ({
+        opacity: Number(getComputedStyle(document.querySelector('.gravity-background')).opacity),
+        dockTop: document.querySelector('.section-links').getBoundingClientRect().top,
+        fixed: getComputedStyle(document.querySelector('.section-links')).position === 'fixed',
+      }));
+      if (reading.opacity >= initialGravity || !reading.fixed || reading.dockTop > 20) {
+        fail(`${route} ${width}px reading state did not settle: ${JSON.stringify(reading)}`);
+      }
     }
   }
   await checkFooterVariants(page);

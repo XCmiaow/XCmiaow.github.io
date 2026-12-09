@@ -7,9 +7,11 @@ interface Props {
   lang: SiteLang;
   home?: boolean;
   nested?: boolean;
+  featured?: boolean;
+  compact?: boolean;
 }
 
-const { project, lang, home = false, nested = false } = Astro.props;
+const { project, lang, home = false, nested = false, featured = false, compact = false } = Astro.props;
 const isZh = lang === 'zh';
 const detail = project[lang];
 const Heading = nested ? 'h4' : 'h3';
@@ -24,7 +26,7 @@ const tags: Record<string, string[]> = {
 const href = `${isZh ? '' : '/en'}${project.path}`;
 ---
 
-<a class:list={['project-row', home ? 'project-entry' : 'work-card']} href={href}>
+<a class:list={['project-row', home ? 'project-entry' : 'work-card', { featured, compact }]} href={href} data-project={project.id}>
   <div class="project-visual">
     <img
       src={`/assets/project-diagrams/${project.id}.svg`}
@@ -39,6 +41,7 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
   <div class="project-copy">
     <Heading class="work-title">{detail.title} <span class="project-arrow" aria-hidden="true">↗</span></Heading>
     <p>{detail.summary}</p>
+    {featured && <p class="featured-contribution">{detail.role}</p>}
     <p class="project-status">{detail.status}</p>
     <ul class="project-tags" aria-label={isZh ? '技术与方法' : 'Tools and methods'}>
       {(tags[project.id] ?? []).map((tag) => <li>{tag}</li>)}
@@ -146,11 +149,74 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
     line-height: 1.45;
   }
 
+  .featured {
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+    padding-block: 26px;
+    gap: 22px;
+  }
+
+  .featured .work-title {
+    font-size: clamp(1.1rem, 1.8vw, 1.32rem);
+  }
+
+  .featured .featured-contribution {
+    color: var(--primary);
+    font-size: 0.84rem;
+  }
+
+  .featured .project-status {
+    color: var(--secondary);
+  }
+
+  .compact {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 12px;
+  }
+
+  .compact .work-title {
+    font-size: 0.96rem;
+  }
+
+  .compact .project-copy p {
+    font-size: 0.8rem;
+  }
+
+  .compact .project-visual span {
+    font-size: 0.62rem;
+  }
+
+  .compact .project-tags {
+    margin-top: 6px;
+    gap: 4px;
+  }
+
+  .compact .project-tags li {
+    font-size: 0.65rem;
+  }
+
   @media (max-width: 480px) {
     .project-row {
       grid-template-columns: minmax(0, 82px) minmax(0, 1fr);
       gap: 12px;
       padding: 16px 0;
+    }
+
+    .featured {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .featured .project-visual {
+      width: min(100%, 240px);
+    }
+
+    .featured .work-title {
+      font-size: 1.13rem;
+    }
+
+    .compact {
+      grid-template-columns: 64px minmax(0, 1fr);
     }
 
     .project-visual {

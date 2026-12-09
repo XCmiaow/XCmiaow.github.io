@@ -45,11 +45,21 @@ const { copy, wordmark } = Astro.props;
   </div>
 </section>
 
+<script>
+  const hero = document.querySelector<HTMLElement>('.ember-hero');
+  const header = document.querySelector<HTMLElement>('.sa-nav');
+  if (hero && header) {
+    const sync = () => hero.style.setProperty('--hero-nav-height', `${header.getBoundingClientRect().height}px`);
+    sync();
+    new ResizeObserver(sync).observe(header);
+  }
+</script>
+
 <style>
   .ember-hero {
     position: relative;
     isolation: isolate;
-    min-height: max(42rem, calc(100dvh - 72px));
+    min-height: max(42rem, calc(100dvh - var(--hero-nav-height, 64px)));
     overflow: clip;
     border-bottom: 1px solid var(--line);
   }
@@ -170,7 +180,7 @@ const { copy, wordmark } = Astro.props;
 
   @media (max-width: 720px) {
     .ember-hero {
-      min-height: max(42rem, calc(100dvh - 7.25rem));
+      min-height: max(42rem, calc(100dvh - var(--hero-nav-height, 7.25rem)));
     }
 
     .ember-hero::before {

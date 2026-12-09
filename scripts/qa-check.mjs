@@ -303,12 +303,15 @@ async function checkEditorialHome(page) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
       const ids = await page.locator('.editorial-content > section').evaluateAll((sections) => sections.map((s) => s.id));
-      if (ids.join(',') !== 'about,experience,works,writing,learning') {
+      if (ids.join(',') !== 'about,works,experience,writing,learning') {
         fail(`${prefix}: editorial section order changed: ${ids.join(',')}`);
       }
       if ((await page.locator('#experience .timeline-entry').count()) < 3) fail(`${prefix}: timeline incomplete`);
       const projects = page.locator('#works .project-entry');
-      if ((await projects.count()) !== 6) fail(`${prefix}: six featured projects required`);
+      if ((await projects.count()) !== 6) fail(`${prefix}: six project entries required`);
+      const selected = await page.locator('#works .featured').evaluateAll((items) => items.map((item) => item.getAttribute('data-project')));
+      if (selected.join(',') !== 'bioisosteres,engiflow,chemexam') fail(`${prefix}: selected project order changed`);
+      if ((await page.locator('#works .compact').count()) !== 3) fail(`${prefix}: compact archive incomplete`);
       for (const card of await projects.all()) {
         if ((await card.locator('img').count()) !== 1 || (await card.locator('.project-tags li').count()) < 2) {
           fail(`${prefix}: project illustration or method tags missing`);

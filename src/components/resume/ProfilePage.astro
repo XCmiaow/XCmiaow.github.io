@@ -64,7 +64,6 @@ const copy = isZh
         </div>
       </div>
       <aside class="profile-card" id="contact">
-        <img src={data.person.avatar} alt={data.person.name} width="88" height="88" loading="eager" />
         <div class="profile-card-copy">
           <a href={`mailto:${data.person.email}`}>{data.person.email}</a>
           <a href={`https://${data.person.github}`}>{data.person.github}</a>
@@ -220,7 +219,7 @@ const copy = isZh
 
   .profile-card {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: var(--space-4);
     scroll-margin-top: 100px;
@@ -238,13 +237,6 @@ const copy = isZh
     align-items: center;
     min-height: 28px;
     overflow-wrap: anywhere;
-  }
-
-  .profile-card img {
-    width: 88px;
-    height: 88px;
-    border-radius: var(--radius-sm);
-    object-fit: cover;
   }
 
   .profile-sections {
@@ -521,14 +513,9 @@ const copy = isZh
     }
 
     .profile-card {
-      grid-template-columns: 64px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
       align-items: center;
       padding: 1rem;
-    }
-
-    .profile-card img {
-      width: 64px;
-      height: 64px;
     }
 
     .section-nav {
@@ -559,14 +546,9 @@ const copy = isZh
 
   @media (max-width: 640px) {
     .profile-card {
-      grid-template-columns: 52px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-3);
       padding: var(--space-3);
-    }
-
-    .profile-card > img {
-      width: 52px;
-      height: 52px;
     }
 
     .profile-card-copy a,
