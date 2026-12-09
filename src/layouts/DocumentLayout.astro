@@ -3,6 +3,7 @@ import PwaRuntime from '../components/PwaRuntime.astro';
 import SecurityMeta from '../components/SecurityMeta.astro';
 import ThemeRuntime from '../components/ThemeRuntime.astro';
 import CommandPalette from '../components/CommandPalette.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
 import { absoluteUrl } from '../data/siteConfig';
 
 export interface Props {
@@ -95,6 +96,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
   <body class={bodyClass}>
     <slot />
     <CommandPalette {lang} />
+    <ReadingProgress {lang} />
     <ThemeRuntime />
   </body>
 </html>

@@ -1,0 +1,53 @@
+---
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+---
+
+<div class="reading-tools" hidden data-reading-tools>
+  <progress max="100" value="0" aria-label={lang === 'zh' ? '阅读进度' : 'Reading progress'}></progress>
+  <button type="button" data-reading-resume hidden>{lang === 'zh' ? '继续上次阅读' : 'Resume reading'}</button>
+</div>
+
+<script>
+  import '../lib/readingProgress';
+</script>
+
+<style>
+  .reading-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .reading-tools[hidden],
+  button[hidden] {
+    display: none;
+  }
+
+  progress {
+    flex: 1;
+    width: 100%;
+    height: 3px;
+    accent-color: var(--accent);
+  }
+
+  button {
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 4px 10px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.8rem;
+  }
+
+  @media print {
+    .reading-tools {
+      display: none;
+    }
+  }
+</style>

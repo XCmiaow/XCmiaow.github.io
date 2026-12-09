@@ -417,6 +417,48 @@ async function checkResumeAlignment(page) {
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
+async function checkCommandPalette(page) {
+  const response = await page.request.get(previewBase + '/search-index.json');
+  if (!response.ok()) fail('Public search index is unavailable');
+  else {
+    const index = await response.json();
+    for (const lang of ['zh', 'en']) {
+      const entries = index.filter((entry) => entry.lang === lang);
+      for (const project of ['EngiFlow', 'ChemExam']) {
+        if (!entries.some((entry) => entry.title === project)) fail(`${lang}: missing search entry for ${project}`);
+      }
+      for (const entry of entries) {
+        const target = await page.request.get(previewBase + entry.href);
+        if (!target.ok()) fail(`Search index contains a broken link: ${entry.href}`);
+      }
+    }
+  }
+  for (const route of ['/', '/en/profile']) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(previewBase + route, { waitUntil: 'load' });
+    await page.locator('[data-command-open]').click();
+    const panel = page.locator('#fluxian-command');
+    await panel.waitFor({ state: 'visible' });
+    await panel.locator('input').fill('ChemExam');
+    const result = panel.locator('.command-item').filter({ hasText: 'ChemExam' }).first();
+    await result.waitFor();
+    if (!(await result.getAttribute('href'))?.endsWith('/chemexam')) fail(route + ': incorrect search result');
+    await page.keyboard.press('Escape');
+    await panel.waitFor({ state: 'hidden' });
+    if (!(await page.locator('[data-command-open]').evaluate((el) => el === document.activeElement))) {
+      fail(route + ': command palette does not restore focus');
+    }
+    await page.keyboard.press('Control+k');
+    await panel.waitFor({ state: 'visible' });
+    await panel.locator('input').fill(route === '/' ? '切换明暗主题' : 'Toggle color theme');
+    const previous = await page.locator('html').getAttribute('data-theme');
+    await page.keyboard.press('Enter');
+    await panel.waitFor({ state: 'hidden' });
+    if ((await page.locator('html').getAttribute('data-theme')) === previous) fail(route + ': theme command failed');
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
 async function checkPrint(page) {
   for (const route of printRoutes) {
     await page.goto(`${previewBase}${route}`, { waitUntil: 'load' });
@@ -463,6 +505,7 @@ await withPreview(async () => {
     await checkPortfolio(page);
     await checkWebsiteQr(page);
     await checkResumeAlignment(page);
+    await checkCommandPalette(page);
     await checkPrint(page);
   } finally {
     await browser.close();

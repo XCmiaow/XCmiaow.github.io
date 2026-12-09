@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { canonicalRoutes, routePath } from '../lib/siteRoutes';
-import { courseModules, coursePaths } from '../data/courseCatalog';
+import { coursePaths } from '../data/courseCatalog';
 import projects from '../data/portfolio.json';
 import { resourceTemplates } from '../data/siliconAshesResources';
 
@@ -9,6 +9,7 @@ export const prerender = true;
 
 export const GET: APIRoute = async () => {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const lessons = await getCollection('course', ({ data }) => data.kind === 'lesson' || data.kind === 'lab');
   const entries = (['zh', 'en'] as const).flatMap((lang) => {
     const isZh = lang === 'zh';
     const labels = isZh
@@ -55,12 +56,12 @@ export const GET: APIRoute = async () => {
         description: isZh ? '硅基余烬 · 课程' : 'Silicon Embers · Course',
       },
       ...(isZh
-        ? courseModules.map((module) => ({
+        ? lessons.map((lesson) => ({
             lang,
-            title: module.title,
-            href: coursePaths.zh + '/' + module.slug + '/',
+            title: lesson.data.title,
+            href: coursePaths.zh + '/' + lesson.id + '/',
             kind: labels.course,
-            description: module.shortTitle,
+            description: lesson.data.summary,
           }))
         : []),
     ];

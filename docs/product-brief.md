@@ -28,3 +28,5 @@ High-density, accessible, editorial presentation. No duplicate routes or forced 
 
 ## Implementation increment
 The first functional increment adds the draft bilingual manifesto, publication imprint, a single keyboard-and-touch command palette and a generated public metadata index. No account, external API or unpublished source content is indexed. Search indexing includes public project summaries, article titles and metadata, resources and course modules. Reading progress and sound remain separate increments.
+
+Reading progress now uses local path-specific state, a lightweight progress indicator and an explicit resume action on articles and course prose. It never auto-jumps on entry, and does not override deep links. Command palette tests cover actual index links, mobile access, escape/focus restoration, and keyboard theme action.
