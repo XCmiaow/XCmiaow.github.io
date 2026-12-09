@@ -387,6 +387,34 @@ async function checkPortfolio(page) {
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
+async function checkWebsiteQr(page) {
+  for (const prefix of ['', '/en']) {
+    await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
+    await page.locator('.website-share summary').click();
+    const share = page.locator('.website-share .site-qr');
+    if (!(await share.isVisible())) fail(`${prefix}: website QR is not visible after opening`);
+    for (const route of ['profile', 'resume-onepage', 'resume-academic', 'resume-career']) {
+      await page.goto(`${previewBase}${prefix}/${route}`, { waitUntil: 'load' });
+      const qr = page.locator('.site-qr');
+      if ((await qr.count()) !== 1) {
+        fail(`${prefix}/${route}: expected exactly one website QR`);
+        continue;
+      }
+      const info = await qr.evaluate((link) => {
+        const img = link.querySelector('img');
+        return {
+          href: link.getAttribute('href'),
+          src: img?.getAttribute('src'),
+          loaded: !!img?.complete && img.naturalWidth > 0,
+        };
+      });
+      if (info.href !== 'https://xcmiaow.github.io/' || info.src !== '/assets/website-qr.svg' || !info.loaded) {
+        fail(`${prefix}/${route}: static website QR is missing or incorrect`);
+      }
+    }
+  }
+}
+
 async function checkResumeAlignment(page) {
   for (const prefix of ['', '/en']) {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -467,6 +495,7 @@ await withPreview(async () => {
     await checkInteractions(page);
     await checkContentDiscovery(page);
     await checkPortfolio(page);
+    await checkWebsiteQr(page);
     await checkResumeAlignment(page);
     await checkPrint(page);
   } finally {
