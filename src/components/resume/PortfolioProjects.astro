@@ -29,7 +29,9 @@ const groups = [
             .filter((project) => project.group === group.id)
             .map((project) => (
               <a class="work-card" href={`${base}${project.path}`}>
-                <WorkHeading class="work-title">{project[lang].title} <span aria-hidden="true">↗</span></WorkHeading>
+                <WorkHeading class="work-title">
+                  {project[lang].title} <span aria-hidden="true">↗</span>
+                </WorkHeading>
                 <p>{project[lang].summary}</p>
               </a>
             ))}

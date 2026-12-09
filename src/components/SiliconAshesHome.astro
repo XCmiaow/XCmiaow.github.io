@@ -58,7 +58,9 @@ const sections = [
         {
           projects.map((project) => (
             <a class="editorial-entry project-entry" href={`${base}${project.path}`}>
-              <h3>{project[lang].title} <span aria-hidden="true">↗</span></h3>
+              <h3>
+                {project[lang].title} <span aria-hidden="true">↗</span>
+              </h3>
               <p>{project[lang].summary}</p>
             </a>
           ))
@@ -74,7 +76,9 @@ const sections = [
           posts.map((post) => (
             <a class="editorial-entry" href={`${routePath('writing', lang)}${post.id}/`}>
               <time datetime={post.data.date.toISOString()}>{post.data.date.toISOString().slice(0, 10)}</time>
-              <h3>{post.data.title} <span aria-hidden="true">↗</span></h3>
+              <h3>
+                {post.data.title} <span aria-hidden="true">↗</span>
+              </h3>
             </a>
           ))
         }

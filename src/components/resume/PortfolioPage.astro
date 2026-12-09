@@ -14,11 +14,7 @@ const isZh = lang === 'zh';
 const project = projects.find((item) => item.id === page);
 const detail = project?.[lang];
 const isIndex = page === 'projects';
-const title = isIndex
-  ? isZh
-    ? '科研与工程作品集'
-    : 'Research & Engineering Portfolio'
-  : (detail?.title ?? '');
+const title = isIndex ? (isZh ? '科研与工程作品集' : 'Research & Engineering Portfolio') : (detail?.title ?? '');
 const sections = detail
   ? [
       [isZh ? '技术路线' : 'Approach', detail.method],
