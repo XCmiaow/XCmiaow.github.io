@@ -14,7 +14,6 @@ export interface Props {
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
 const profile = getProfile(lang);
-const base = isZh ? '' : '/en';
 const posts = (await getCollection('blog', ({ data }) => data.lang === lang && !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
@@ -63,14 +62,26 @@ const sections = [
           <div>
             <h3>{profile.education.school}</h3>
             <p>{profile.education.major} · {profile.education.degree}</p>
-            <p>GPA {profile.education.gpa.toFixed(2)} · {isZh ? '专业排名' : 'Major rank'} {profile.education.rankMajor}</p>
+            <p>
+              GPA {profile.education.gpa.toFixed(2)} · {isZh ? '专业排名' : 'Major rank'} {profile.education.rankMajor}
+            </p>
+          </div>
+        </article>
+        <article class="timeline-row">
+          <span class="record-date">{isZh ? '研究方向' : 'Research'}</span>
+          <div>
+            <h3>{isZh ? '分子几何与计算化学' : 'Molecular geometry and computational chemistry'}</h3>
+            <p>{projects[0][lang].method}</p>
           </div>
         </article>
         {
           profile.experience.map((item) => (
             <article class="timeline-row">
               <span class="record-date">{item.period}</span>
-              <div><h3>{item.title}</h3><p>{item.summary}</p></div>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.summary}</p>
+              </div>
             </article>
           ))
         }
