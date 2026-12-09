@@ -180,17 +180,9 @@ const copy = isZh
     text-wrap: balance;
   }
 
-  .lead {
-    max-width: 620px;
-    margin: 24px 0 0;
-    color: var(--muted);
-    font-size: var(--lead-size);
-    line-height: 1.75;
-  }
-
   .wechat-panel,
-  .feed-how,
-  .feed-note,
+
+
   .feed-index {
     border-bottom: 1px solid var(--line);
     padding: var(--space-section) 0;
@@ -266,7 +258,6 @@ const copy = isZh
     font-weight: 850;
   }
 
-  .feed-how,
   .feed-index {
     display: grid;
     grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr);
@@ -279,57 +270,9 @@ const copy = isZh
     gap: 12px;
   }
 
-  .section-copy h2,
-  .feed-note h2 {
+  .section-copy h2 {
     font-size: var(--section-title-size);
     line-height: 1.2;
-  }
-
-  .section-copy p:not(.kicker),
-  .feed-note p:not(.kicker) {
-    max-width: 36rem;
-    margin: 0;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.72;
-  }
-
-  .feed-note h2 {
-    margin-top: 12px;
-  }
-
-  .feed-note > p:not(.kicker) {
-    margin-top: 14px;
-  }
-
-  .feed-how ol {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-    list-style: none;
-  }
-
-  .feed-how li {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 16px;
-    border-bottom: 1px solid var(--line);
-    padding: 18px 0;
-  }
-
-  .feed-how li span {
-    color: var(--ember-strong);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 850;
-  }
-
-  .feed-how li p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.7;
   }
 
   .lane-list {
@@ -364,14 +307,8 @@ const copy = isZh
       margin-top: 12px;
     }
 
-    .lead {
-      margin-top: 14px;
-      font-size: 16px;
-      line-height: 1.75;
-    }
-
     .wechat-panel,
-    .feed-how,
+
     .feed-index {
       grid-template-columns: 1fr;
       gap: 22px;
@@ -379,9 +316,9 @@ const copy = isZh
     }
 
     .wechat-copy > p:not(.kicker),
-    .feed-how li p,
-    .section-copy p:not(.kicker),
-    .feed-note p:not(.kicker),
+
+
+
     .lane-card p {
       font-size: 15px;
       line-height: 1.75;
