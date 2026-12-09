@@ -96,7 +96,9 @@ const description = detail?.summary ?? title;
               </section>
             ))}
           </div>
-          <a class="btn" href={routePath('projects', lang)}>{isZh ? '全部项目' : 'All projects'}</a>
+          <a class="btn" href={routePath('projects', lang)}>
+            {isZh ? '全部项目' : 'All projects'}
+          </a>
         </>
       ) : isLab ? (
         <>
