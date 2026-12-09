@@ -38,7 +38,7 @@ const expectedStaticPaths = {
   'resume-academic': { zh: '/resume-academic', en: '/en/resume-academic' },
   'resume-career': { zh: '/resume-career', en: '/en/resume-career' },
   writing: { zh: '/silicon-ashes/writing/', en: '/en/silicon-ashes/writing/' },
-  resources: { zh: '/silicon-ashes/resources/', en: '/en/silicon-ashes/resources/' },
+  resources: { zh: '/resources/', en: '/en/resources/' },
 };
 const expectedPatternRoutes = {
   'writing-entry': {
@@ -50,8 +50,8 @@ const expectedPatternRoutes = {
   'resource-entry': {
     domain: 'brand',
     source: 'resources',
-    zh: '/silicon-ashes/resources/:slug/',
-    en: '/en/silicon-ashes/resources/:slug/',
+    zh: '/resources/:slug/',
+    en: '/en/resources/:slug/',
   },
 };
 const domains = new Set(['brand', 'resume', 'course', 'compatibility']);
@@ -157,7 +157,7 @@ export function validateRoutes(value) {
 
   const dynamicParents = [
     ['/silicon-ashes/writing/', '/en/silicon-ashes/writing/'],
-    ['/silicon-ashes/resources/', '/en/silicon-ashes/resources/'],
+    ['/resources/', '/en/resources/'],
   ];
   for (const route of value.filter(isRecord)) {
     if (route.kind !== 'static') continue;

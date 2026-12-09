@@ -678,14 +678,14 @@ async function checkFooterVariants(page) {
 }
 
 async function checkBrandLightThemeAndAlignment(page) {
-  await page.goto(`${base}/silicon-ashes/resources/`, { waitUntil: 'load' });
+  await page.goto(`${base}/resources/`, { waitUntil: 'load' });
   const templateRoute = await page
-    .locator('.resource-row[href^="/silicon-ashes/resources/"]')
+    .locator('.resource-row[href^="/resources/"]')
     .first()
     .getAttribute('href');
   const cases = [
     { route: '/', lead: null },
-    { route: '/silicon-ashes/resources/', lead: '.group-copy > p' },
+    { route: '/resources/', lead: '.group-copy > p' },
     { route: templateRoute, lead: '.purpose > p' },
   ];
 

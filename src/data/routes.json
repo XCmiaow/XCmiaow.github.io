@@ -244,11 +244,11 @@
     "domain": "brand",
     "kind": "static",
     "zh": {
-      "path": "/silicon-ashes/resources/",
+      "path": "/resources/",
       "h1": "资源"
     },
     "en": {
-      "path": "/en/silicon-ashes/resources/",
+      "path": "/en/resources/",
       "h1": "Resources"
     },
     "canonical": true,
@@ -278,11 +278,11 @@
     "kind": "pattern",
     "source": "resources",
     "zh": {
-      "path": "/silicon-ashes/resources/:slug/",
+      "path": "/resources/:slug/",
       "h1": "资源标题"
     },
     "en": {
-      "path": "/en/silicon-ashes/resources/:slug/",
+      "path": "/en/resources/:slug/",
       "h1": "Resource title"
     },
     "canonical": true,

@@ -11,7 +11,7 @@ export interface Props {
 const { lang, template } = Astro.props;
 const isZh = lang === 'zh';
 const data = template[lang];
-const resourcesHref = isZh ? '/silicon-ashes/resources/' : '/en/silicon-ashes/resources/';
+const resourcesHref = isZh ? '/resources/' : '/en/resources/';
 
 const copy = isZh
   ? {

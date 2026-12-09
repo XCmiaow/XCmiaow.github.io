@@ -16,7 +16,7 @@ export const siliconEmbersHomeCopy = {
     switchLabel: 'EN',
     nav: [
       { label: '博客', href: '/silicon-ashes/writing/' },
-      { label: '资源', href: '/silicon-ashes/resources/' },
+      { label: '资源', href: '/resources/' },
       { label: '关于', href: '/#contact' },
     ],
     hero: {
@@ -27,7 +27,7 @@ export const siliconEmbersHomeCopy = {
       actionsLabel: '主要入口',
       actions: [
         { label: '读博客', href: '/silicon-ashes/writing/', variant: 'primary' },
-        { label: '看资源', href: '/silicon-ashes/resources/', variant: 'default' },
+        { label: '看资源', href: '/resources/', variant: 'default' },
       ],
     },
     thesis: {
@@ -102,14 +102,14 @@ export const siliconEmbersHomeCopy = {
           code: 'learn',
           title: '学流程',
           body: '把方法落到个人工作。',
-          href: '/silicon-ashes/resources/#course-materials',
+          href: '/resources/#course-materials',
           cta: '课程资料',
         },
         {
           code: 'use',
           title: '用模板',
           body: '让协作更清楚。',
-          href: '/silicon-ashes/resources/',
+          href: '/resources/',
           cta: '进入资源',
         },
       ],
@@ -119,7 +119,7 @@ export const siliconEmbersHomeCopy = {
       title: 'AI 编程与科研效率基础课',
       body: '面向非计算机背景。目标是一套可执行的科研 AI 工作流。',
       links: [
-        { label: '课程资料', href: '/silicon-ashes/resources/#course-materials' },
+        { label: '课程资料', href: '/resources/#course-materials' },
         { label: '课程首页', href: courseBase },
         { label: '课程安排', href: `${courseBase}schedule/` },
         { label: '连续讲义', href: `${courseBase}handout/` },
@@ -130,10 +130,10 @@ export const siliconEmbersHomeCopy = {
       title: '资源',
       body: '课程资料、模板和清单。够用优先。',
       links: [
-        { label: '课程资料', href: '/silicon-ashes/resources/#course-materials' },
-        { label: '任务说明模板', href: '/silicon-ashes/resources/task-brief/' },
-        { label: 'Prompt 模板', href: '/silicon-ashes/resources/prompt-template/' },
-        { label: '验收清单', href: '/silicon-ashes/resources/review-checklist/' },
+        { label: '课程资料', href: '/resources/#course-materials' },
+        { label: '任务说明模板', href: '/resources/task-brief/' },
+        { label: 'Prompt 模板', href: '/resources/prompt-template/' },
+        { label: '验收清单', href: '/resources/review-checklist/' },
       ],
     },
     footer: {
@@ -153,7 +153,7 @@ export const siliconEmbersHomeCopy = {
     switchLabel: '中文',
     nav: [
       { label: 'Blog', href: '/en/silicon-ashes/writing/' },
-      { label: 'Resources', href: '/en/silicon-ashes/resources/' },
+      { label: 'Resources', href: '/en/resources/' },
       { label: 'About', href: '/en/#contact' },
     ],
     hero: {
@@ -164,7 +164,7 @@ export const siliconEmbersHomeCopy = {
       actionsLabel: 'Primary links',
       actions: [
         { label: 'Read blog', href: '/en/silicon-ashes/writing/', variant: 'primary' },
-        { label: 'Resources', href: '/en/silicon-ashes/resources/', variant: 'default' },
+        { label: 'Resources', href: '/en/resources/', variant: 'default' },
       ],
     },
     thesis: {
@@ -239,14 +239,14 @@ export const siliconEmbersHomeCopy = {
           code: 'learn',
           title: 'Learn a workflow',
           body: 'Bring methods into personal work.',
-          href: '/en/silicon-ashes/resources/#course-materials',
+          href: '/en/resources/#course-materials',
           cta: 'Course materials',
         },
         {
           code: 'use',
           title: 'Use a template',
           body: 'Make the next collaboration clearer.',
-          href: '/en/silicon-ashes/resources/',
+          href: '/en/resources/',
           cta: 'Open resources',
         },
       ],
@@ -256,7 +256,7 @@ export const siliconEmbersHomeCopy = {
       title: 'AI Programming and Research Efficiency Basics',
       body: 'For non-CS backgrounds. The goal is an executable research AI workflow.',
       links: [
-        { label: 'Course materials', href: '/en/silicon-ashes/resources/#course-materials' },
+        { label: 'Course materials', href: '/en/resources/#course-materials' },
         { label: 'English course overview', href: `${coursePaths.en}/` },
         { label: 'Schedule · Chinese', href: `${courseBase}schedule/` },
         { label: 'Handout · Chinese', href: `${courseBase}handout/` },
@@ -267,10 +267,10 @@ export const siliconEmbersHomeCopy = {
       title: 'Resources',
       body: 'Course materials, templates, and checklists. Useful first.',
       links: [
-        { label: 'Course materials', href: '/en/silicon-ashes/resources/#course-materials' },
-        { label: 'Task brief', href: '/en/silicon-ashes/resources/task-brief/' },
-        { label: 'Prompt template', href: '/en/silicon-ashes/resources/prompt-template/' },
-        { label: 'Review checklist', href: '/en/silicon-ashes/resources/review-checklist/' },
+        { label: 'Course materials', href: '/en/resources/#course-materials' },
+        { label: 'Task brief', href: '/en/resources/task-brief/' },
+        { label: 'Prompt template', href: '/en/resources/prompt-template/' },
+        { label: 'Review checklist', href: '/en/resources/review-checklist/' },
       ],
     },
     footer: {

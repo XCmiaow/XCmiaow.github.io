@@ -414,13 +414,13 @@ const templateRegistryEntries: ResourceRegistryEntry[] = resourceTemplates.map((
   zh: {
     title: template.zh.title,
     summary: template.zh.summary,
-    href: `/silicon-ashes/resources/${template.slug}/`,
+    href: `/resources/${template.slug}/`,
     meta: [...template.zh.meta],
   },
   en: {
     title: template.en.title,
     summary: template.en.summary,
-    href: `/en/silicon-ashes/resources/${template.slug}/`,
+    href: `/en/resources/${template.slug}/`,
     meta: [...template.en.meta],
   },
 }));

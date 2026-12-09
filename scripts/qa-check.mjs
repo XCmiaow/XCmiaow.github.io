@@ -167,10 +167,11 @@ async function checkXml(page) {
 async function checkStudyLibrary(page) {
   for (const prefix of ['', '/en']) {
     await page.goto(previewBase + prefix + '/', { waitUntil: 'load' });
-    const entry = page.locator('#learning a[href$="#study-materials"]');
+    const entry = page.locator('#learning a').filter({ hasText: prefix ? 'Study archive' : '复习资料库' });
     if ((await entry.count()) !== 1) fail(prefix + ': study archive entry missing');
     await entry.click();
     await page.locator('#study-materials').waitFor();
+    if (new URL(page.url()).pathname.replace(/\/$/, '') !== prefix + '/resources') fail('Study archive must open /resources');
     for (const link of await page.locator('#study-materials a[download]').all()) {
       const href = await link.getAttribute('href');
       if (!href || !(await page.request.get(previewBase + href)).ok()) fail('Broken study material: ' + href);
@@ -179,7 +180,7 @@ async function checkStudyLibrary(page) {
 }
 
 async function checkCourse(page) {
-  await page.goto(`${previewBase}/silicon-ashes/resources/`, { waitUntil: 'load' });
+  await page.goto(`${previewBase}/resources/`, { waitUntil: 'load' });
   const courseHref = await page.locator('.resource-row[href="/silicon-ashes/courses/ai-research-efficiency/"]').first().getAttribute('href');
   if (normalizePathname(courseHref || '/') !== normalizePathname(courseRoutes[0])) {
     fail(`Course CTA points to ${courseHref}; expected ${courseRoutes[0]}`);
