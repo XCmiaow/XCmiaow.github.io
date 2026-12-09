@@ -66,7 +66,7 @@ const groups = getResourceIndexGroups(lang);
     margin: 0;
     color: var(--paper);
     font-family: var(--font-display);
-    font-weight: 750;
+    font-weight: 600;
     letter-spacing: -0.025em;
   }
 
@@ -123,12 +123,11 @@ const groups = getResourceIndexGroups(lang);
     text-decoration: none;
     transition:
       color 180ms ease,
-      transform 180ms ease;
+      background-color 180ms ease;
   }
 
   .resource-row:hover,
   .resource-row:focus-visible {
-    transform: translateX(2px);
     color: var(--paper);
     background: var(--surface-strong);
   }
@@ -166,8 +165,8 @@ const groups = getResourceIndexGroups(lang);
 
   .resource-meta em {
     border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: 5px 9px;
+    border-radius: 3px;
+    padding: 3px 7px;
     color: var(--muted);
     font-size: 12px;
     font-style: normal;

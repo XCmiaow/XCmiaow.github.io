@@ -52,7 +52,7 @@ const isActive = (href: string) => {
     z-index: 20;
     display: flex;
     width: var(--frame-width);
-    min-height: 72px;
+    min-height: 64px;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-5);
@@ -65,7 +65,7 @@ const isActive = (href: string) => {
     position: absolute;
     bottom: -1px;
     left: 0;
-    width: 3.25rem;
+    width: 2rem;
     height: 1px;
     background: var(--ember-strong);
   }
@@ -128,7 +128,7 @@ const isActive = (href: string) => {
     cursor: pointer;
     font: inherit;
     font-size: var(--text-small);
-    font-weight: 650;
+    font-weight: 550;
     text-decoration: none;
     transition:
       color 180ms ease,
@@ -156,11 +156,6 @@ const isActive = (href: string) => {
   .theme-toggle[aria-pressed='true'] {
     color: var(--paper);
     outline: none;
-  }
-
-  nav a:hover,
-  nav a:focus-visible {
-    transform: translateY(-1px);
   }
 
   nav a:hover::after,
@@ -214,7 +209,7 @@ const isActive = (href: string) => {
     .sa-nav {
       flex-wrap: wrap;
       gap: 0.35rem 1rem;
-      padding: 0.7rem 0 0.55rem;
+      padding: 0.4rem 0 0.35rem;
     }
 
     nav {

@@ -104,6 +104,7 @@ const items = [
     justify-content: center;
     border: 1px solid var(--line);
     border-radius: 6px;
+    background: transparent;
     color: var(--muted);
     transition:
       color 180ms ease,
@@ -116,6 +117,11 @@ const items = [
     color: var(--ember-strong);
     border-color: var(--ember-strong);
     background: var(--surface-strong);
+  }
+
+  .contact-button:active {
+    background: var(--surface-strong);
+    transform: scale(0.97);
   }
 
   .contact-button:focus-visible,
@@ -132,7 +138,7 @@ const items = [
     margin: auto;
     padding: 28px;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--coal);
     color: var(--paper);
     text-align: center;
@@ -177,8 +183,8 @@ const items = [
     }
 
     .contact-button {
-      border-radius: 10px;
-      background: var(--surface);
+      border-radius: 8px;
+      background: transparent;
     }
   }
 
@@ -189,7 +195,7 @@ const items = [
       max-width: 100%;
       margin: 0;
       padding: 32px 24px max(28px, env(safe-area-inset-bottom));
-      border-radius: 22px 22px 0 0;
+      border-radius: 16px 16px 0 0;
       border-bottom: 0;
     }
 

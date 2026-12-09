@@ -3,8 +3,8 @@
     'Fluxian Glow', 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
     'Microsoft YaHei', sans-serif;
   --font-display:
-    'Fluxian Glow', 'Segoe UI Variable', 'Avenir Next', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei',
-    sans-serif;
+    'Fluxian Glow', 'Segoe UI Variable', 'Avenir Next', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
+    'Microsoft YaHei', sans-serif;
   --font-mono: 'IBM Plex Mono', 'Fluxian Glow', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
 
@@ -89,8 +89,8 @@ html[data-theme='dark'] body.silicon-embers-document {
   --moss: #c89b52;
   --coal: #080a0b;
   --coal-2: #161a1d;
-  --surface: rgba(230, 216, 188, 0.025);
-  --surface-strong: rgba(230, 216, 188, 0.055);
+  --surface: rgba(230, 216, 188, 0.035);
+  --surface-strong: rgba(230, 216, 188, 0.075);
   --primary-ink: #080a0b;
   --display-section-max: 3.4rem;
   --space-section: var(--section-space);
@@ -185,8 +185,8 @@ html[data-theme='dark'] body.silicon-embers-document {
   margin: 0;
   color: var(--paper);
   font-family: var(--font-display);
-  font-weight: 780;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -309,7 +309,7 @@ html[data-theme='dark'] body.silicon-embers-document {
 }
 
 .sa-shell .sa-control:active {
-  transform: translateY(1px) scale(0.985);
+  transform: scale(0.985);
   transition-duration: 70ms;
 }
 
@@ -449,7 +449,7 @@ html[data-theme='dark'] body.silicon-embers-document {
 :root:not([data-theme='dark']) .sa-shell .wechat-mark img {
   border-color: var(--line);
   background: rgba(255, 252, 245, 0.55);
-  box-shadow: 0 16px 38px rgba(68, 47, 29, 0.055);
+  box-shadow: none;
 }
 
 :root:not([data-theme='dark']) .sa-shell .post-row:hover,
@@ -457,7 +457,7 @@ html[data-theme='dark'] body.silicon-embers-document {
 :root:not([data-theme='dark']) .sa-shell .resource-card:hover,
 :root:not([data-theme='dark']) .sa-shell .course-card:hover {
   border-color: rgba(123, 66, 31, 0.35);
-  box-shadow: 0 18px 42px rgba(68, 47, 29, 0.085);
+  box-shadow: none;
 }
 
 :root:not([data-theme='dark']) .sa-shell .copy-control {

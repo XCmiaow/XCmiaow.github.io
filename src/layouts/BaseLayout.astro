@@ -119,18 +119,18 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     z-index: 20;
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     border-bottom: 1px solid var(--line);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
   [data-theme='dark'] .site-header {
-    background: rgba(7, 6, 5, 0.82);
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
     border-bottom-color: rgba(242, 223, 189, 0.14);
   }
   .nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 72px;
+    min-height: 64px;
     gap: 14px;
   }
   .brand {
@@ -143,8 +143,8 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   }
   .brand-name {
     font-family: var(--font-mono);
-    font-weight: 650;
-    letter-spacing: 0.1em;
+    font-weight: 400;
+    letter-spacing: 0.15em;
   }
   .brand-mark {
     display: grid;
@@ -168,7 +168,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     gap: var(--space-4);
     color: var(--muted);
     font-size: var(--text-small);
-    font-weight: 650;
+    font-weight: 550;
   }
   .nav-links a {
     display: inline-flex;
@@ -207,7 +207,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     place-items: center;
     border: 1px solid var(--line);
     border-radius: var(--radius-control);
-    background: var(--paper);
+    background: transparent;
     color: var(--primary);
     cursor: pointer;
     transition:
