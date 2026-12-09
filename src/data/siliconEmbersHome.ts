@@ -86,9 +86,7 @@ export const siliconEmbersHomeCopy = {
       body: '选择文章或资源。',
       statsLabel: 'signal',
       postCountLabel: '篇文章',
-      stats: [
-        { value: '8h', label: '课程起步' },
-      ],
+      stats: [{ value: '8h', label: '课程起步' }],
       lanes: [
         {
           code: 'read',
@@ -128,9 +126,7 @@ export const siliconEmbersHomeCopy = {
       kicker: 'resources',
       title: '资源',
       body: '按科目查找和下载复习资料。',
-      links: [
-        { label: '课程资料', href: '/resources/' },
-      ],
+      links: [{ label: '课程资料', href: '/resources/' }],
     },
     footer: {
       note: 'silicon-embers / 硅基余烬',
@@ -219,9 +215,7 @@ export const siliconEmbersHomeCopy = {
       body: 'Pick an essay or a resource.',
       statsLabel: 'signal',
       postCountLabel: 'essays',
-      stats: [
-        { value: '8h', label: 'course start' },
-      ],
+      stats: [{ value: '8h', label: 'course start' }],
       lanes: [
         {
           code: 'read',
@@ -261,9 +255,7 @@ export const siliconEmbersHomeCopy = {
       kicker: 'resources',
       title: 'Resources',
       body: 'Find and download study materials by subject.',
-      links: [
-        { label: 'Course materials', href: '/en/resources/' },
-      ],
+      links: [{ label: 'Course materials', href: '/en/resources/' }],
     },
     footer: {
       note: 'silicon-embers',

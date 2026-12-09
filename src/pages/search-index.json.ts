@@ -19,7 +19,8 @@ export const GET: APIRoute = async () => {
     return [
       ...canonicalRoutes
         .filter(
-          (route) => route.kind === 'static' && route.id !== 'resources' && !projects.some((project) => project.id === route.id),
+          (route) =>
+            route.kind === 'static' && route.id !== 'resources' && !projects.some((project) => project.id === route.id),
         )
         .map((route) => ({
           lang,
