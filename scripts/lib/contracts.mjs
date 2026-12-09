@@ -43,7 +43,7 @@ export const accessibilityRoutes = [
   '/en/chemexam',
   '/materials',
   '/silicon-ashes/writing/',
-  '/silicon-ashes/resources/',
+  '/resources/',
   courseRoutes[0],
   courseRoutes[1],
   courseRoutes[10],

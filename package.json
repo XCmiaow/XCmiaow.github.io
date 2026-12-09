@@ -4,7 +4,8 @@
   "description": "Xujie Fang - Personal Academic Resume Website (Astro)",
   "type": "module",
   "scripts": {
-    "prebuild": "node scripts/write-route.mjs disable && node scripts/generate-site-css.mjs && node scripts/generate-build-meta.mjs",
+    "predev": "node scripts/generate-study-index.mjs",
+    "prebuild": "node scripts/generate-study-index.mjs && node scripts/write-route.mjs disable && node scripts/generate-site-css.mjs && node scripts/generate-build-meta.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

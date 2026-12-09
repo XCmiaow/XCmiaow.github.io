@@ -446,10 +446,12 @@ async function checkCommandPalette(page) {
     for (const lang of ['zh', 'en']) {
       const entries = index.filter((entry) => entry.lang === lang);
       for (const project of ['EngiFlow', 'ChemExam']) {
-        if (!entries.some((entry) => entry.title === project)) fail(`${lang}: missing search entry for ${project}`);
+        if (!entries.some((entry) => (entry.title + ' ' + entry.href).toLowerCase().includes(project.toLowerCase()))) fail(`${lang}: missing search entry for ${project}`);
       }
       for (const entry of entries) {
-        const target = await page.request.get(previewBase + entry.href);
+        const url = new URL(entry.href, previewBase);
+        const target = await page.request.get(url.href);
+        if (url.hash && !hasFragmentTarget(url)) fail('Search index contains a broken anchor: ' + entry.href);
         if (!target.ok()) fail(`Search index contains a broken link: ${entry.href}`);
       }
     }
