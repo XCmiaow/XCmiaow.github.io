@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SiteQr from '../SiteQr.astro';
 import PortfolioProjects from './PortfolioProjects.astro';
 import { getProfile } from '../../lib/resumeData';
 import { evidenceById } from '../../data/credibilityCatalog';
@@ -68,7 +67,6 @@ const copy = isZh
           <a href={`mailto:${data.person.email}`}>{data.person.email}</a>
           <a href={`https://${data.person.github}`}>{data.person.github}</a>
         </div>
-        <div class="profile-qr"><SiteQr {lang} /></div>
       </aside>
     </div>
   </section>
@@ -538,12 +536,6 @@ const copy = isZh
       gap: 5px;
     }
   }
-  .profile-qr {
-    grid-column: 1 / -1;
-    justify-self: start;
-    margin-top: var(--space-2);
-  }
-
   @media (max-width: 640px) {
     .profile-card {
       grid-template-columns: minmax(0, 1fr);

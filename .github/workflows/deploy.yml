@@ -40,6 +40,12 @@ jobs:
       - name: Run release quality gate
         run: npm run check
 
+      - name: Print exact formatting corrections on failure
+        if: failure()
+        run: |
+          npm run format
+          git diff -- src README.md package.json
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 

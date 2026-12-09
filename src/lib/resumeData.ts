@@ -171,12 +171,14 @@ export function getProfile(lang: SiteLang): ProfileViewModel {
       tags: item.tags,
       href: localize(item.href, lang),
     })),
-    experience: experience.map((item) => ({
-      id: item.id,
-      period: localize(item.period, lang),
-      title: localize(item.title, lang),
-      summary: localize(item.summary, lang),
-    })),
+    experience: experience
+      .filter((item) => !['class-academic-representative', 'teaching-information-liaison'].includes(item.id))
+      .map((item) => ({
+        id: item.id,
+        period: localize(item.period, lang),
+        title: localize(item.title, lang),
+        summary: localize(item.summary, lang),
+      })),
     service: service.map((item) => ({ id: item.id, summary: localize(item.summary, lang) })),
     research: {
       tagline: localize(researchOverview.tagline, lang),

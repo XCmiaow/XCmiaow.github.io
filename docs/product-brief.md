@@ -4,10 +4,10 @@
 A unified personal brand platform for research, creation and education. Academics, potential collaborators and readers have equal importance. The desired first impression is a creative interdisciplinary explorer, an independent creator and a rigorous researcher.
 
 ## Brand
-FLUXIAN is primary; the real name is secondary. No profile portrait as a brand element; the existing black hole and nameplate express identity. Default dark, with a fully usable light theme. Existing card typography, palette and central gravity geometry remain.
+FLUXIAN is primary; omit the real name from the home sidebar, retaining it in academic identity content. No profile portrait as a brand element; the existing black hole and nameplate express identity. Default dark, with a fully usable light theme. Existing card typography, palette and central gravity geometry remain.
 
 ## Home
-An asymmetric two-column composition, a larger identity area at entry that settles into a smaller sticky reading state. The gravity field is strongest at entry, then fades with scroll. On phones the inline chapter rail docks at the top while reading. Compact controls, magazine-like reading, motion reduced when the visitor prefers reduced motion.
+An asymmetric two-column composition, a larger identity area at entry that settles into a smaller sticky reading state. The gravity field maintains its initial theme- and viewport-specific opacity throughout scrolling. On phones the inline chapter rail docks at the top while reading. Compact controls, magazine-like reading, motion reduced when the visitor prefers reduced motion.
 
 Featured: benzene-replacement scaffold research, EngiFlow and ChemExam, in that order. Other projects remain available as a compact index and in the full archive. Feature content must describe real contributions and status; schematic previews are explicitly illustrations, not screenshots. No new lifestyle pages: personal interests are expressed through writing.
 
@@ -30,3 +30,6 @@ High-density, accessible, editorial presentation. No duplicate routes or forced 
 The first functional increment adds the draft bilingual manifesto, publication imprint, a single keyboard-and-touch command palette and a generated public metadata index. No account, external API or unpublished source content is indexed. Search indexing includes public project summaries, article titles and metadata, resources and course modules. Reading progress and sound remain separate increments.
 
 Reading progress now uses local path-specific state, a lightweight progress indicator and an explicit resume action on articles and course prose. It never auto-jumps on entry, and does not override deep links. Command palette tests cover actual index links, mobile access, escape/focus restoration, and keyboard theme action.
+
+## Owner refinements
+Keep the black hole at constant initial brightness; remove the legal name from the sidebar. Omit routine class and teaching liaison roles from public experience views. Do not display the main-site QR on any web page or printable resume; retain its static asset and the stable root URL for existing printed codes. Keep contact QR dialogs intact.

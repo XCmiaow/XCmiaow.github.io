@@ -306,6 +306,7 @@ async function checkEditorialHome(page) {
       if (ids.join(',') !== 'about,works,experience,writing,learning') {
         fail(`${prefix}: editorial section order changed: ${ids.join(',')}`);
       }
+      if (await page.locator('.editorial-identity .identity-name').count()) fail(`${prefix}: real name remains in brand sidebar`);
       if ((await page.locator('#experience .timeline-entry').count()) < 3) fail(`${prefix}: timeline incomplete`);
       const projects = page.locator('#works .project-entry');
       if ((await projects.count()) !== 6) fail(`${prefix}: six project entries required`);
@@ -355,28 +356,19 @@ async function checkPortfolio(page) {
 }
 
 async function checkWebsiteQr(page) {
+  const resource = await page.request.get(previewBase + '/assets/website-qr.svg');
+  if (!resource.ok()) fail('Existing website QR resource is unavailable');
   for (const prefix of ['', '/en']) {
-    await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
-    await page.locator('.website-share summary').click();
-    const share = page.locator('.website-share .site-qr');
-    if (!(await share.isVisible())) fail(`${prefix}: website QR is not visible after opening`);
-    for (const route of ['profile', 'resume-onepage', 'resume-academic', 'resume-career']) {
+    for (const route of ['', 'profile', 'resume-onepage', 'resume-academic', 'resume-career']) {
       await page.goto(`${previewBase}${prefix}/${route}`, { waitUntil: 'load' });
-      const qr = page.locator('.site-qr');
-      if ((await qr.count()) !== 1) {
-        fail(`${prefix}/${route}: expected exactly one website QR`);
-        continue;
+      if (await page.locator('.site-qr, .website-share, img[src*="website-qr.svg"]').count()) {
+        fail(`${prefix}/${route}: unnecessary main-site QR is displayed`);
       }
-      const info = await qr.evaluate((link) => {
-        const img = link.querySelector('img');
-        return {
-          href: link.getAttribute('href'),
-          src: img?.getAttribute('src'),
-          loaded: !!img?.complete && img.naturalWidth > 0,
-        };
-      });
-      if (info.href !== 'https://xcmiaow.github.io/' || info.src !== '/assets/website-qr.svg' || !info.loaded) {
-        fail(`${prefix}/${route}: static website QR is missing or incorrect`);
+      if (await page.locator('#experience').count()) {
+        const text = await page.locator('#experience').innerText();
+        if (/学习委员|教学信息员|Class Academic Representative|Teaching Information Liaison/i.test(text)) {
+          fail(`${prefix}/${route}: low-priority routine roles remain visible`);
+        }
       }
     }
   }

@@ -116,7 +116,7 @@ if (!/routePath\('writing', lang\)/.test(siteFrameSource) || !/routePath\('resou
 }
 
 const footerSource = read('src/components/silicon-embers/SiliconEmbersFooter.astro');
-for (const marker of ["variant?: 'default' | 'contact'", "class:list={['sa-footer', variant]}", 'website-share']) {
+for (const marker of ["variant?: 'default' | 'contact'", "class:list={['sa-footer', variant]}"]) {
   if (!footerSource.includes(marker)) failures.push(`SiliconEmbersFooter is missing ${marker}`);
 }
 

@@ -1,5 +1,4 @@
 ---
-import SiteQr from '../SiteQr.astro';
 import ContactIcon from './ContactIcon.astro';
 
 interface FooterLink {
@@ -17,21 +16,12 @@ interface Props {
 }
 
 const { note, links, variant = 'default' } = Astro.props;
-const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
 ---
 
 <footer class:list={['sa-footer', variant]}>
   <div class="footer-intro">
     <div class="footer-identity">
       <p class="footer-note">{note}</p>
-      {
-        variant === 'contact' && (
-          <details class="website-share">
-            <summary>{lang === 'zh' ? '主站二维码' : 'Website QR code'}</summary>
-            <SiteQr {lang} />
-          </details>
-        )
-      }
     </div>
   </div>
 
@@ -92,18 +82,6 @@ const lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'zh';
 
   .footer-identity {
     gap: 0.6rem;
-  }
-
-  .website-share summary {
-    display: list-item;
-    min-height: 44px;
-    line-height: 44px;
-    cursor: pointer;
-    font-size: 0.875rem;
-  }
-
-  .website-share[open] {
-    padding-bottom: var(--space-3);
   }
 
   .footer-note {

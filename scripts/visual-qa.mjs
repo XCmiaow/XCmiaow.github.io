@@ -899,7 +899,7 @@ try {
         dockTop: document.querySelector('.section-links').getBoundingClientRect().top,
         fixed: getComputedStyle(document.querySelector('.section-links')).position === 'fixed',
       }));
-      if (reading.opacity >= initialGravity || !reading.fixed || reading.dockTop > 20) {
+      if (Math.abs(reading.opacity - initialGravity) > 0.01 || !reading.fixed || reading.dockTop > 20) {
         fail(`${route} ${width}px reading state did not settle: ${JSON.stringify(reading)}`);
       }
     }

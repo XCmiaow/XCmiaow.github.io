@@ -48,7 +48,6 @@ const sections = [
   <aside class="editorial-identity">
     <h1>FLUXIAN</h1>
     <p class="pen-name">浔川</p>
-    <p class="identity-name">{profile.person.name}</p>
     <p class="identity-focus">{isZh ? '计算化学 × AI 工程' : 'Computational chemistry × AI engineering'}</p>
     <p class="motto">We must know.<br />We shall know.</p>
     <SidebarContact {lang} />
@@ -153,13 +152,10 @@ const sections = [
   const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
   const home = document.querySelector<HTMLElement>('.editorial-home');
   const dock = document.querySelector<HTMLElement>('.section-dock');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let queued = false;
   const update = () => {
     queued = false;
     const scroll = Math.max(0, window.scrollY);
-    const progress = Math.min(1, scroll / Math.max(1, innerHeight * 1.15));
-    home?.style.setProperty('--reading-progress', String(reducedMotion.matches ? 0 : progress));
     home?.toggleAttribute('data-reading', scroll > innerHeight * 0.35);
     dock?.toggleAttribute('data-docked', innerWidth <= 900 && dock.getBoundingClientRect().top <= 8);
     let active = 0;
@@ -180,7 +176,6 @@ const sections = [
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
   addEventListener('hashchange', schedule);
-  reducedMotion.addEventListener('change', schedule);
   schedule();
 </script>
 
@@ -207,8 +202,7 @@ const sections = [
     pointer-events: none;
     z-index: 0;
     --gravity-strength: 0.3;
-    opacity: calc(var(--gravity-strength) * (1 - var(--reading-progress, 0) * 0.9));
-    transition: opacity 180ms ease-out;
+    opacity: var(--gravity-strength);
   }
 
   :global(html[data-theme='dark']) .gravity-background {
@@ -246,13 +240,6 @@ const sections = [
     margin: 4px 0 24px;
     font-size: 1.8rem;
     letter-spacing: 0.22em;
-  }
-
-  .identity-name {
-    margin: 0;
-    color: var(--paper);
-    font-size: 1.4rem;
-    font-weight: 550;
   }
 
   .identity-focus {
@@ -516,10 +503,6 @@ const sections = [
       margin: 3px 0 14px;
     }
 
-    .identity-name {
-      font-size: 1.2rem;
-    }
-
     .identity-focus {
       margin: 2px 0 10px;
       font-size: 1rem;
@@ -562,10 +545,6 @@ const sections = [
     .editorial-identity h1,
     .gravity-background {
       transition: none;
-    }
-
-    .gravity-background {
-      opacity: calc(var(--gravity-strength) * 0.5);
     }
   }
 </style>
