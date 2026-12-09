@@ -2,6 +2,7 @@
 import type { CollectionEntry, RenderResult } from 'astro:content';
 import type { SiliconEmbersLang } from '../../data/siliconEmbersHome';
 import ActionButton from './ActionButton.astro';
+import ReadingGuide from '../ReadingGuide.astro';
 
 type BlogPost = CollectionEntry<'blog'>;
 type ContentComponent = RenderResult['Content'];
@@ -79,8 +80,11 @@ const formatDate = (date: Date) => {
     }
   </header>
 
-  <div class="prose">
-    <Content />
+  <div class="article-reading">
+    <ReadingGuide {lang} target="article-prose" />
+    <div class="prose" id="article-prose">
+      <Content />
+    </div>
   </div>
 
   {
@@ -124,9 +128,24 @@ const formatDate = (date: Date) => {
 
 <style>
   .article-page {
-    width: min(100%, var(--reading-width));
+    width: min(100%, 1080px);
     margin: 0 auto;
     padding: var(--page-head-top) 0 var(--space-section);
+  }
+
+  .article-header,
+  .article-nav,
+  .article-return {
+    width: min(100%, var(--reading-width));
+    margin-inline: auto;
+  }
+
+  .article-reading {
+    display: grid;
+    grid-template-columns: minmax(160px, 210px) minmax(0, var(--reading-width));
+    gap: var(--space-6);
+    align-items: start;
+    justify-content: center;
   }
 
   .article-header {
@@ -187,12 +206,13 @@ const formatDate = (date: Date) => {
 
   .prose {
     color: color-mix(in srgb, var(--paper) 90%, var(--coal));
+    min-width: 0;
     font-size: 17px;
-    line-height: 1.92;
+    line-height: 1.85;
   }
 
   .prose :global(h2) {
-    margin: 52px 0 18px;
+    margin: 40px 0 14px;
     color: var(--paper);
     font-family: var(--font-display);
     font-size: var(--section-title-size);
@@ -201,12 +221,22 @@ const formatDate = (date: Date) => {
   }
 
   .prose :global(h3) {
-    margin: 38px 0 14px;
+    margin: 28px 0 12px;
     color: var(--paper);
     font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 850;
+    font-size: 1.0625rem;
+    font-weight: 650;
     line-height: 1.25;
+  }
+
+  .prose :global(h2),
+  .prose :global(h3) {
+    scroll-margin-top: 32px;
+  }
+
+  .prose :global(img) {
+    max-width: 100%;
+    height: auto;
   }
 
   .prose :global(p) {
@@ -382,6 +412,13 @@ const formatDate = (date: Date) => {
     padding-top: 24px;
   }
 
+  @media (max-width: 860px) {
+    .article-reading {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
+    }
+  }
+
   @media (max-width: 720px) {
     .article-page {
       width: min(100%, 720px);
@@ -412,6 +449,12 @@ const formatDate = (date: Date) => {
 
     .next-prev {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media print {
+    .article-reading {
+      display: block;
     }
   }
 
