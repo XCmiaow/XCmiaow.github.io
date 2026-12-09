@@ -1,0 +1,126 @@
+---
+import projects from '../../data/portfolio.json';
+import type { SiteLang } from '../../lib/siteRoutes';
+
+interface Props {
+  lang: SiteLang;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const base = isZh ? '' : '/en';
+const groups = [
+  { id: 'research', title: isZh ? '科学研究' : 'Scientific research' },
+  { id: 'software', title: isZh ? '科研与教学软件' : 'Research infrastructure' },
+  { id: 'engineering', title: isZh ? 'AI 工程实践' : 'AI engineering' },
+];
+---
+
+<div class="portfolio-groups">
+  {
+    groups.map((group) => (
+      <section class="portfolio-group" aria-label={group.title}>
+        <h3 class="group-name">{group.title}</h3>
+        <div class="project-grid">
+          {projects
+            .filter((project) => project.group === group.id)
+            .map((project) => (
+              <a class="work-card" href={`${base}${project.path}`}>
+                <span class="work-status">{project[lang].status}</span>
+                <h4>{project[lang].title}</h4>
+                <p>{project[lang].summary}</p>
+                <span class="work-link">
+                  {isZh ? '查看项目' : 'View project'} <span aria-hidden="true">↗</span>
+                </span>
+              </a>
+            ))}
+        </div>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .portfolio-groups {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .portfolio-group {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .group-name {
+    margin: 0 0 var(--space-3);
+    color: var(--secondary);
+    font-size: var(--text-small);
+    font-weight: 650;
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .work-card {
+    display: flex;
+    min-width: 0;
+    min-height: 208px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: var(--space-5);
+  }
+
+  .work-card:hover,
+  .work-card:focus-visible {
+    border-color: var(--accent);
+  }
+
+  .work-status {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  h4 {
+    margin: 0;
+    color: var(--primary);
+    font-size: var(--text-item);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .work-link {
+    display: flex;
+    min-height: var(--control-height);
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+    color: var(--secondary);
+    font-size: var(--text-small);
+    font-weight: 650;
+  }
+
+  @media (max-width: 680px) {
+    .project-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .work-card {
+      min-height: 0;
+    }
+  }
+</style>
