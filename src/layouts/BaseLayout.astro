@@ -46,9 +46,13 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
         <a
           href={`${profileHomePath}/`}
           class:list={[{ active: isPage('profile') }]}
-          aria-current={isPage('profile') ? 'page' : undefined}>{isZh ? '个人简历' : 'Profile'}</a
+          aria-current={isPage('profile') ? 'page' : undefined}>{isZh ? '学术主页' : 'Profile'}</a
         >
-        <a href={`${profileHomePath}/#projects`}>{labels.projects}</a>
+        <a
+          href={routePath('projects', lang)}
+          class:list={[{ active: isPage('projects') }]}
+          aria-current={isPage('projects') ? 'page' : undefined}>{isZh ? '作品集' : 'Portfolio'}</a
+        >
         <a
           href={`${basePath}/evidence`}
           class:list={[{ active: isPage('evidence') }]}
