@@ -20,5 +20,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - name: Print formatter correction for project list
+        run: npx prettier src/components/resume/PortfolioProjects.astro
       - run: npx playwright install --with-deps chromium
       - run: npm run check
