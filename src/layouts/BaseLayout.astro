@@ -44,13 +44,11 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
       <nav class="nav-links" id="navLinks" aria-label={isZh ? '个人站导航' : 'Profile navigation'}>
         <a
           href={`${routePath('brand-home', lang)}#about`}
-          class:list={[{ active: isPage('profile') }]}
-          aria-current={isPage('profile') ? 'page' : undefined}>{isZh ? '学术主页' : 'Profile'}</a
+          class:list={[{ active: isPage('profile') }]}>{isZh ? '关于' : 'About'}</a
         >
         <a
           href={`${routePath('brand-home', lang)}#works`}
-          class:list={[{ active: isPage('projects') }]}
-          aria-current={isPage('projects') ? 'page' : undefined}>{isZh ? '作品集' : 'Portfolio'}</a
+          class:list={[{ active: isPage('projects') }]}>{isZh ? '作品' : 'Projects'}</a
         >
         <a href={`${routePath('brand-home', lang)}#writing`}>{labels.blog}</a>
         <a class="mobile-link" href={routePath('resume-onepage', lang)}>{labels.onepage}</a>

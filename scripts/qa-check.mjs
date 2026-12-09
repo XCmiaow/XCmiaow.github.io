@@ -293,6 +293,34 @@ async function checkInteractions(page) {
   await page.setViewportSize({ width: 1440, height: 1000 });
 }
 
+async function checkEditorialHome(page) {
+  for (const prefix of ['', '/en']) {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
+      const ids = await page.locator('.editorial-content > section').evaluateAll((sections) => sections.map((s) => s.id));
+      if (ids.join(',') !== 'about,experience,works,writing,learning') {
+        fail(`${prefix}: editorial section order changed: ${ids.join(',')}`);
+      }
+      if ((await page.locator('#experience .timeline-entry').count()) < 3) fail(`${prefix}: timeline incomplete`);
+      const projects = page.locator('#works .project-entry');
+      if ((await projects.count()) !== 6) fail(`${prefix}: six featured projects required`);
+      for (const card of await projects.all()) {
+        if ((await card.locator('img').count()) !== 1 || (await card.locator('.project-tags li').count()) < 2) {
+          fail(`${prefix}: project illustration or method tags missing`);
+        }
+        if (!(await card.locator('.project-status').innerText()).trim()) fail(`${prefix}: missing project status`);
+      }
+      await page.locator('#works').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      if (width > 900) {
+        const top = await page.locator('.editorial-identity').evaluate((el) => el.getBoundingClientRect().top);
+        if (top < 0 || top > 100) fail(`${prefix}: desktop identity not sticky at ${top}px`);
+      }
+    }
+  }
+}
+
 async function checkPortfolio(page) {
   for (const prefix of ['', '/en']) {
     for (const width of [390, 1440]) {
@@ -424,6 +452,7 @@ await withPreview(async () => {
     await checkCourse(page);
     await checkMobileContactRow(page);
     await checkInteractions(page);
+    await checkEditorialHome(page);
     await checkPortfolio(page);
     await checkWebsiteQr(page);
     await checkResumeAlignment(page);
