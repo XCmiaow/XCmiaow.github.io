@@ -661,12 +661,14 @@ async function checkFooterVariants(page) {
         viewportHeight: innerHeight,
         headingVisible: !!heading && getComputedStyle(heading).display !== 'none',
         linkCount: footer?.querySelectorAll('a').length || 0,
+        linkRows: new Set(Array.from(footer?.querySelectorAll('a') ?? [], (link) => Math.round(link.getBoundingClientRect().top))).size,
       };
     });
     if (!state.className.split(/\s+/).includes(expected)) fail(`${route} footer must use the ${expected} variant`);
     if (expected === 'contact') {
       if (!state.headingVisible) fail(`${route} contact footer heading is not visible`);
-      if (state.height < state.viewportHeight * 0.47) fail(`${route} contact footer is shorter than the contact stage`);
+      if (state.height > 360) fail(`${route} contact footer is unnecessarily tall`);
+      if (state.linkRows !== 1) fail(`${route} contact links must fit on one row`);
       if (state.linkCount < 5) fail(`${route} contact footer is missing public contact links`);
     } else {
       if (state.headingVisible) fail(`${route} default footer exposes the contact-stage heading`);
