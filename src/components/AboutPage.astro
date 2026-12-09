@@ -42,8 +42,7 @@ const t = isZh
     }
   : {
       title: 'About silicon-embers',
-      intro:
-        'Exploring AI in research, education, and communication, and its effects on people.',
+      intro: 'Exploring AI in research, education, and communication, and its effects on people.',
       focusTitle: 'Current work',
       focus: [
         'Designing AI research efficiency courses for non-CS teachers and packaging toolchains as resources.',
@@ -73,14 +72,12 @@ const t = isZh
 
 <div class="about-page">
   <section class="about-hero" aria-labelledby="about-title">
-
     <h1 id="about-title">{t.title}</h1>
     <p>{t.intro}</p>
   </section>
 
   <section class="about-ledger" aria-labelledby="focus-title">
     <div class="section-copy">
-
       <h2 id="focus-title">{t.focusTitle}</h2>
     </div>
     <ol>
@@ -97,7 +94,6 @@ const t = isZh
 
   <section class="about-ledger compact" aria-labelledby="background-title">
     <div class="section-copy">
-
       <h2 id="background-title">{t.backgroundTitle}</h2>
     </div>
     <ol>
@@ -114,9 +110,7 @@ const t = isZh
 
   <section class="contact-board" aria-labelledby="contact-title">
     <div class="contact-copy">
-
       <h2 id="contact-title">{t.contactTitle}</h2>
-
     </div>
     <div class="contact-actions">
       <nav aria-label={t.contactTitle}>
@@ -215,7 +209,7 @@ const t = isZh
     display: grid;
     grid-template-columns: minmax(0, 0.58fr) minmax(280px, 0.42fr);
     gap: clamp(34px, 7vw, 92px);
-    align-items: end;
+    align-items: start;
     padding: var(--space-section) 0;
   }
 
@@ -223,14 +217,6 @@ const t = isZh
     margin-top: 14px;
     font-size: var(--section-title-size);
     line-height: 1.2;
-  }
-
-  .contact-copy > p:not(.kicker) {
-    max-width: 650px;
-    margin: 22px 0 0;
-    color: var(--muted);
-    font-size: var(--lead-size);
-    line-height: 1.78;
   }
 
   .contact-board nav {
@@ -307,11 +293,6 @@ const t = isZh
     .contact-board h2 {
       font-size: var(--section-title-size);
       line-height: 1.2;
-    }
-
-    .contact-copy > p:not(.kicker) {
-      font-size: 16px;
-      line-height: 1.75;
     }
 
     .about-ledger li {
