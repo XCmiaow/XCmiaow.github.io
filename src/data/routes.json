@@ -140,6 +140,16 @@
     "pwa": true
   },
   {
+    "id": "open-learning",
+    "domain": "brand",
+    "kind": "static",
+    "zh": { "path": "/open-learning/", "h1": "南林开放学习计划" },
+    "en": { "path": "/en/open-learning/", "h1": "NJFU Open Learning" },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
     "id": "feed",
     "domain": "brand",
     "kind": "static",

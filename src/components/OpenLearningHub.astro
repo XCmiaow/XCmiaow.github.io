@@ -1,0 +1,215 @@
+---
+interface Props {
+  lang: 'zh' | 'en';
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const copy = isZh
+  ? {
+      eyebrow: 'OPEN LEARNING / NJFU',
+      title: '南林开放学习计划',
+      lead: '让知识不必从头寻找。由学生自主建设的课程资源与学习工具，免费、可修订、可传承。',
+      status: '建设试点 · 非学校官方平台',
+      courses: '课程试点',
+      course: '化工原理 A（2）',
+      scope: '精馏 · 吸收 · 干燥',
+      summary: '首个试点课程。复习手册与结构化题库将在完成公开发布授权核查后上架。',
+      practice: '原创练习 · 自测',
+      question: '连续干燥过程中，湿物料流量为 1000 kg/h，湿基含水量由 20% 降至 5%。假设绝干物料无损失，求水分蒸发量。',
+      reveal: '展开解题过程',
+      solution: '绝干物料为 1000 × 0.8 = 800 kg/h。产品流量为 800 ÷ 0.95 ≈ 842.11 kg/h，因此水分蒸发量约为 157.89 kg/h。',
+      tools: 'ChemExam Study',
+      toolSummary: '计划提供个人题库、章节训练、自主组卷、错题与资源包导入导出。网页版与离线版优先保障个人数据自主权。',
+      teacher: '了解现有教师命题项目',
+      contribute: '参与共建',
+      rules: [
+        '只提交原创或已获得公开授权的学习资料；不收录未公开考试内容。',
+        '题目需附来源、答案、适用范围及版本信息。',
+        '公开资源经人工核查后发布，个人修改与学习记录默认私有。',
+      ],
+      feedback: '查看网站仓库与协作入口',
+      back: '返回资源中心',
+    }
+  : {
+      eyebrow: 'OPEN LEARNING / NJFU',
+      title: 'NJFU Open Learning',
+      lead: 'Knowledge should not have to be rediscovered every year. Student-led, freely accessible, revisable learning resources and tools.',
+      status: 'Pilot in development · Independent student initiative',
+      courses: 'Pilot course',
+      course: 'Principles of Chemical Engineering A (2)',
+      scope: 'Distillation · Absorption · Drying',
+      summary: 'The first pilot course. The review handbook and structured question bank will be published after distribution rights are verified.',
+      practice: 'Original practice · Self-check',
+      question: 'A continuous dryer receives 1000 kg/h of wet solids at 20% moisture (wet basis) and produces solids at 5% moisture. Assuming no dry-solids loss, find the evaporation rate.',
+      reveal: 'Reveal the solution',
+      solution: 'Dry solids: 1000 × 0.8 = 800 kg/h. Product flow: 800 ÷ 0.95 ≈ 842.11 kg/h. Water evaporation: approximately 157.89 kg/h.',
+      tools: 'ChemExam Study',
+      toolSummary: 'Planned capabilities include personal question banks, chapter practice, custom tests, error review, and course-package import/export. Web and offline editions will prioritize user control of personal data.',
+      teacher: 'Explore the existing teacher assessment project',
+      contribute: 'Contribute',
+      rules: [
+        'Submit only original or authorized resources; never submit unpublished examination content.',
+        'Include question sources, answers, scope, and version information.',
+        'Public content is reviewed before release; personal edits and learning records remain private by default.',
+      ],
+      feedback: 'View the website repository and collaboration entry',
+      back: 'Back to resources',
+    };
+const prefix = isZh ? '' : '/en';
+---
+
+<article class="learning">
+  <header class="learning-hero">
+    <p class="eyebrow">{copy.eyebrow}</p>
+    <h1>{copy.title}</h1>
+    <p class="lead">{copy.lead}</p>
+    <p class="status">{copy.status}</p>
+  </header>
+
+  <section class="learning-section" aria-labelledby="learning-courses">
+    <h2 id="learning-courses">{copy.courses}</h2>
+    <div class="learning-card">
+      <h3>{copy.course}</h3>
+      <p class="scope">{copy.scope}</p>
+      <p>{copy.summary}</p>
+      <div class="practice">
+        <h4>{copy.practice}</h4>
+        <p>{copy.question}</p>
+        <details>
+          <summary>{copy.reveal}</summary>
+          <p>{copy.solution}</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="learning-section" aria-labelledby="learning-tools">
+    <h2 id="learning-tools">{copy.tools}</h2>
+    <p>{copy.toolSummary}</p>
+    <a href={`${prefix}/chemexam`}>{copy.teacher}</a>
+  </section>
+
+  <section class="learning-section" aria-labelledby="learning-contribute">
+    <h2 id="learning-contribute">{copy.contribute}</h2>
+    <ul>
+      {copy.rules.map((rule) => <li>{rule}</li>)}
+    </ul>
+    <a href="https://github.com/XCmiaow/XCmiaow.github.io">{copy.feedback}</a>
+  </section>
+
+  <footer class="learning-return">
+    <a href={`${prefix}/silicon-ashes/resources/`}>{copy.back}</a>
+  </footer>
+</article>
+
+<style>
+  .learning {
+    width: min(100%, 1120px);
+    margin: 0 auto;
+    padding-bottom: var(--space-section);
+  }
+
+  .learning-hero {
+    padding: var(--page-head-top) 0 var(--page-head-bottom);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    color: var(--paper);
+    font-family: var(--font-display);
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    margin-top: 16px;
+    font-size: var(--display-page-size);
+    line-height: var(--page-title-leading);
+    letter-spacing: -0.025em;
+  }
+
+  h2 {
+    font-size: var(--section-title-size);
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+  }
+
+  h4 {
+    font-size: 1rem;
+  }
+
+  p,
+  li {
+    max-width: 48rem;
+    color: var(--muted);
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .lead {
+    font-size: var(--lead-size);
+    margin-top: 24px;
+  }
+
+  .status,
+  .scope {
+    font-size: 14px;
+  }
+
+  .learning-section {
+    border-top: 1px solid var(--line);
+    padding: clamp(28px, 5vw, 56px) 0;
+  }
+
+  .learning-card {
+    margin-top: 24px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: clamp(18px, 4vw, 32px);
+    background: var(--surface);
+  }
+
+  .practice {
+    border-top: 1px solid var(--line);
+    margin-top: 24px;
+    padding-top: 24px;
+  }
+
+  details {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 12px 16px;
+  }
+
+  summary {
+    min-height: 44px;
+    display: list-item;
+    cursor: pointer;
+    color: var(--paper);
+    line-height: 44px;
+  }
+
+  a {
+    display: inline-block;
+    padding: 12px 0;
+    color: var(--paper);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--ember-strong);
+    outline-offset: 4px;
+  }
+
+  .learning-return {
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+</style>

@@ -17,6 +17,7 @@ export const routeIds = [
   'writing',
   'course-home',
   'resources',
+  'open-learning',
   'feed',
   'about',
   'writing-entry',
