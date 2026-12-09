@@ -26,7 +26,11 @@ const tags: Record<string, string[]> = {
 const href = `${isZh ? '' : '/en'}${project.path}`;
 ---
 
-<a class:list={['project-row', home ? 'project-entry' : 'work-card', { featured, compact }]} href={href} data-project={project.id}>
+<a
+  class:list={['project-row', home ? 'project-entry' : 'work-card', { featured, compact }]}
+  href={href}
+  data-project={project.id}
+>
   <div class="project-visual">
     <img
       src={`/assets/project-diagrams/${project.id}.svg`}
