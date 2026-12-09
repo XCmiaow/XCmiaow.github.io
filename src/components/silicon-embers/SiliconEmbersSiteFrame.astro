@@ -24,6 +24,7 @@ const { lang, footerLinks, alternateHref } = Astro.props;
 const copy = siliconEmbersHomeCopy[lang];
 const normalizePath = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 const isHome = normalizePath(Astro.url.pathname) === normalizePath(routePath('brand-home', lang));
+const isObservatory = normalizePath(Astro.url.pathname) === normalizePath(routePath('observatory', lang));
 const navCopy: SiliconEmbersNavCopy = {
   ...copy,
   homeHref: routePath('brand-home', lang),
@@ -50,7 +51,7 @@ const links = footerLinks ?? [
 ];
 ---
 
-<div class="sa-shell" data-lang={lang} data-page={isHome ? 'home' : 'interior'}>
+<div class="sa-shell" data-lang={lang} data-page={isHome ? 'editorial' : isObservatory ? 'home' : 'interior'}>
   <a class="skip-link" href="#main">{copy.skipLabel}</a>
   <BrandLoader overlay size={152} />
   <BrandNav copy={navCopy} />
