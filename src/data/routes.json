@@ -20,6 +20,86 @@
     "pwa": true
   },
   {
+    "id": "projects",
+    "domain": "resume",
+    "kind": "static",
+    "zh": { "path": "/projects", "h1": "科研与工程作品集" },
+    "en": { "path": "/en/projects", "h1": "Research & Engineering Portfolio" },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
+    "id": "bioisosteres",
+    "domain": "resume",
+    "kind": "static",
+    "zh": { "path": "/research/bioisosteres", "h1": "苯环替代骨架计算研究" },
+    "en": { "path": "/en/research/bioisosteres", "h1": "Benzene-replacement scaffold research" },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
+    "id": "cellulose-cof",
+    "domain": "resume",
+    "kind": "static",
+    "zh": { "path": "/research/cellulose-cof", "h1": "纤维素与 COF 计算研究" },
+    "en": { "path": "/en/research/cellulose-cof", "h1": "Cellulose and COF computational research" },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
+    "id": "engiflow",
+    "domain": "resume",
+    "kind": "static",
+    "zh": { "path": "/engiflow", "h1": "EngiFlow" },
+    "en": { "path": "/en/engiflow", "h1": "EngiFlow" },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
+    "id": "wood-architecture",
+    "domain": "resume",
+    "kind": "static",
+    "zh": { "path": "/engineering/wood-architecture", "h1": "木结构建筑设计" },
+    "en": { "path": "/en/engineering/wood-architecture", "h1": "Timber architecture design" },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
+    "id": "momo",
+    "domain": "resume",
+    "kind": "static",
+    "zh": { "path": "/engineering/momo", "h1": "MOMO 日式餐饮空间" },
+    "en": { "path": "/en/engineering/momo", "h1": "MOMO Japanese dining space" },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
+    "id": "computing-lab",
+    "domain": "resume",
+    "kind": "static",
+    "zh": { "path": "/computing-lab", "h1": "个人计算化学实验室" },
+    "en": { "path": "/en/computing-lab", "h1": "Computational Chemistry Lab" },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
+    "id": "cv",
+    "domain": "resume",
+    "kind": "static",
+    "zh": { "path": "/cv", "h1": "科研简历" },
+    "en": { "path": "/en/cv", "h1": "Curriculum Vitae" },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
     "id": "materials",
     "domain": "resume",
     "kind": "static",
