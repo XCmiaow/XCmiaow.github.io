@@ -229,6 +229,9 @@ const copy = isZh
   }
 
   .profile-card {
+    border: 0;
+    background: transparent;
+    padding: 0;
     display: grid;
     grid-template-columns: 88px minmax(0, 1fr);
     align-items: center;
@@ -468,10 +471,9 @@ const copy = isZh
   }
 
   .research-tags li {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 6px 10px;
-    color: var(--secondary);
+    border: 0;
+    padding: 0 8px 0 0;
+    color: var(--muted);
     font-size: 0.88rem;
   }
 
@@ -526,7 +528,7 @@ const copy = isZh
     .profile-card {
       grid-template-columns: 64px minmax(0, 1fr);
       align-items: center;
-      padding: 1rem;
+      padding: 0;
     }
 
     .profile-card img {
