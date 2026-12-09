@@ -34,9 +34,9 @@
   --text-small: 0.875rem;
   --text-body: 1rem;
   --text-item: clamp(1rem, 1.35vw, 1.2rem);
-  --font-sans: 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Fluxian Glow', 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-display: var(--font-sans);
-  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --font-mono: 'IBM Plex Mono', 'Fluxian Glow', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --site-gutter: clamp(24px, 4vw, 56px);
   --frame-width: min(100% - var(--site-gutter) * 2, 1320px);
   --display-page-size: clamp(2.25rem, 4.2vw, 3.75rem);

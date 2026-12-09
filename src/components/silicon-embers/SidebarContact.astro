@@ -1,0 +1,181 @@
+---
+import common from '../../data/common.json';
+import { routePath, type SiteLang } from '../../lib/siteRoutes';
+import ContactIcon from './ContactIcon.astro';
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  lang: SiteLang;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const items = [
+  { icon: 'mail', label: isZh ? '邮箱' : 'Email', href: `mailto:${common.person.email}` },
+  { icon: 'wecom', label: isZh ? '企业微信' : 'WeCom', href: '#wecom' },
+  { icon: 'github', label: 'GitHub', href: `https://${common.person.github}` },
+  { icon: 'resume', label: isZh ? '个人信息' : 'Personal info', href: routePath('profile', lang) },
+  { icon: 'wechat', label: isZh ? '公众号' : 'WeChat', href: '#wechat' },
+] as const;
+---
+
+<div class="sidebar-contact" id="contact">
+  <nav aria-label={isZh ? '联系方式' : 'Contact links'}>
+    {
+      items.map((item) => (
+        <a
+          class="contact-button"
+          href={item.href}
+          aria-label={item.label}
+          title={item.label}
+          aria-haspopup={item.icon === 'wecom' || item.icon === 'wechat' ? 'dialog' : undefined}
+        >
+          <ContactIcon icon={item.icon} />
+        </a>
+      ))
+    }
+  </nav>
+  <dialog id="wecom" class="contact-dialog" aria-labelledby="wecom-title">
+    <form method="dialog">
+      <button class="close-dialog" aria-label={isZh ? '关闭' : 'Close'}>×</button>
+    </form>
+    <h2 id="wecom-title">{isZh ? '企业微信' : 'WeCom'}</h2>
+    <img src={common.person.wecomQr} alt={isZh ? '企业微信二维码' : 'WeCom QR code'} width="184" height="184" />
+  </dialog>
+  <dialog id="wechat" class="contact-dialog" aria-labelledby="wechat-title">
+    <form method="dialog">
+      <button class="close-dialog" aria-label={isZh ? '关闭' : 'Close'}>×</button>
+    </form>
+    <h2 id="wechat-title">{isZh ? '微信公众号' : 'WeChat official account'}</h2>
+    <p>{common.person.wechatPublicName}</p>
+    <CopyButton
+      value={common.person.wechatPublicName}
+      label={isZh ? '复制名称' : 'Copy name'}
+      copiedLabel={isZh ? '已复制' : 'Copied'}
+    />
+  </dialog>
+</div>
+
+<script>
+  const openContact = () => {
+    const id = location.hash.slice(1);
+    if (id !== 'wechat' && id !== 'wecom') return;
+    const dialog = document.getElementById(id);
+    if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+  };
+
+  document.querySelectorAll<HTMLAnchorElement>('.sidebar-contact a[aria-haspopup="dialog"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const dialog = document.getElementById(link.hash.slice(1));
+      if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+    });
+  });
+  document.querySelectorAll<HTMLDialogElement>('.contact-dialog').forEach((dialog) => {
+    dialog.addEventListener('close', () => {
+      if (location.hash === `#${dialog.id}`) history.replaceState(null, '', location.pathname + location.search);
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+  openContact();
+  addEventListener('hashchange', openContact);
+</script>
+
+<style>
+  .sidebar-contact {
+    margin-top: 24px;
+  }
+
+  nav {
+    display: grid;
+    grid-template-columns: repeat(5, 44px);
+    gap: 6px;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  .contact-button {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--muted);
+    transition:
+      color 180ms ease,
+      border-color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .contact-button:hover,
+  .contact-button:focus-visible {
+    color: var(--ember-strong);
+    border-color: var(--ember-strong);
+    background: var(--surface-strong);
+  }
+
+  .contact-button:focus-visible,
+  .close-dialog:focus-visible {
+    outline: 2px solid var(--ember-strong);
+    outline-offset: 2px;
+  }
+
+  .contact-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(320px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--coal);
+    color: var(--paper);
+    text-align: center;
+  }
+
+  .contact-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .contact-dialog h2 {
+    margin: 0 0 16px;
+    font-size: 1.1rem;
+  }
+
+  .contact-dialog img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 12px auto 0;
+  }
+
+  .close-dialog {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--paper);
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar-contact {
+      margin-top: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-button {
+      transition: none;
+    }
+  }
+</style>

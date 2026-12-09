@@ -654,22 +654,22 @@ async function checkFooterVariants(page) {
     await waitForSettledPage(page);
     const state = await page.evaluate(() => {
       const footer = document.querySelector('.sa-footer');
-      const heading = document.querySelector('.contact-heading');
+      const sidebar = document.querySelector('.editorial-identity .sidebar-contact');
       return {
         className: footer?.className || '',
         height: footer?.getBoundingClientRect().height || 0,
         viewportHeight: innerHeight,
-        headingVisible: !!heading && getComputedStyle(heading).display !== 'none',
+        sidebarLinks: sidebar?.querySelectorAll('.contact-button').length || 0,
         linkCount: footer?.querySelectorAll('a').length || 0,
       };
     });
     if (!state.className.split(/\s+/).includes(expected)) fail(`${route} footer must use the ${expected} variant`);
     if (expected === 'contact') {
-      if (!state.headingVisible) fail(`${route} contact footer heading is not visible`);
+      if (state.sidebarLinks !== 5) fail(`${route} sidebar must expose five contacts`);
       if (state.height > 380) fail(`${route} contact footer is excessively tall`);
-      if (state.linkCount < 5) fail(`${route} contact footer is missing public contact links`);
+      if (state.linkCount > 1) fail(`${route} footer duplicates the sidebar contact buttons`);
     } else {
-      if (state.headingVisible) fail(`${route} default footer exposes the contact-stage heading`);
+      if (state.sidebarLinks) fail(`${route} interior page exposes the home sidebar`);
       if (state.height >= state.viewportHeight * 0.4)
         fail(`${route} default footer inherited the contact-stage height`);
     }
