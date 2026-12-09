@@ -138,23 +138,24 @@ const copy = isZh
   }
 
   .series-section {
-    padding: 48px 0 0;
+    max-width: var(--editorial-width);
+    padding: var(--section-space) 0 0;
   }
   .section-title {
     color: var(--paper);
     font-family: var(--font-display);
-    font-size: 28px;
+    font-size: var(--section-title-size);
     font-weight: 800;
-    margin: 0 0 40px;
+    margin: 0 0 var(--space-5);
   }
 
   .series-group {
-    margin-bottom: 48px;
+    margin-bottom: var(--section-space);
   }
   .series-name {
     color: var(--ember-strong);
     font-family: var(--font-mono);
-    font-size: 15px;
+    font-size: var(--text-small);
     font-weight: 800;
     margin: 0 0 18px;
     padding-bottom: 10px;
@@ -167,7 +168,7 @@ const copy = isZh
   }
   .article-card {
     display: block;
-    padding: 24px 0;
+    padding: var(--space-5) 0;
     border-bottom: 1px solid var(--line);
     text-decoration: none;
     transition: background 160ms ease;
@@ -205,7 +206,7 @@ const copy = isZh
     height: 22px;
     align-items: center;
     padding: 0 8px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     font-size: 11px;
     font-weight: 800;
     border: 1px solid var(--line);
@@ -217,7 +218,7 @@ const copy = isZh
     margin: 0;
     color: var(--paper);
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--text-item);
     font-weight: 800;
     line-height: 1.5;
   }
