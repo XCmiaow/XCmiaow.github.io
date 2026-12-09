@@ -186,7 +186,7 @@ async function checkCourse(page) {
 }
 
 async function checkMobileContactRow(page) {
-  for (const width of [360, 390]) {
+  for (const width of [360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${previewBase}/`, { waitUntil: 'load' });
     const layout = await page.locator('.sa-footer.contact nav .footer-link').evaluateAll((links) => {
@@ -212,8 +212,39 @@ async function checkMobileContactRow(page) {
     }
     if (layout.minHeight < 44) fail(`Mobile contact targets are shorter than 44px at ${width}px`);
     if (layout.overflow) fail(`Mobile contact row overflows at ${width}px`);
-    if (layout.visibleLabels !== 0) fail(`Mobile contact row still shows ${layout.visibleLabels} labels at ${width}px`);
+    if (width <= 720 && layout.visibleLabels !== 0) fail(`Mobile contact row still shows ${layout.visibleLabels} labels at ${width}px`);
     if (layout.missingNames !== 0) fail(`Mobile contact row has ${layout.missingNames} unnamed links at ${width}px`);
+  }
+}
+
+async function checkEditorialControls(page) {
+  for (const prefix of ['', '/en']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const route of ['/', '/profile', '/projects']) {
+      await page.goto(`${previewBase}${prefix}${route}`, { waitUntil: 'load' });
+      const theme = page.locator('[data-theme-toggle]').first();
+      const state = await theme.evaluate((node) => {
+        const style = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        return {
+          border: parseFloat(style.borderTopWidth),
+          width: box.width,
+          height: box.height,
+        };
+      });
+      if (state.border !== 0) fail(`${prefix}${route}: theme switch has a decorative border`);
+      if (state.width < 44 || state.height < 44) fail(`${prefix}${route}: theme switch target is too small`);
+      await theme.focus();
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Enter');
+      await page.goto(`${previewBase}${prefix}${route}`, { waitUntil: 'load' });
+      if (route === '/profile') {
+        const backgrounds = await page.locator('.hero-actions .btn').evaluateAll((items) =>
+          items.map((item) => getComputedStyle(item).backgroundColor),
+        );
+        if (new Set(backgrounds).size !== 1) fail(`${prefix}/profile: inconsistent resume action surfaces`);
+      }
+    }
   }
 }
 
@@ -394,6 +425,7 @@ await withPreview(async () => {
     await checkXml(page);
     await checkCourse(page);
     await checkMobileContactRow(page);
+    await checkEditorialControls(page);
     await checkInteractions(page);
     await checkPortfolio(page);
     await checkResumeAlignment(page);
