@@ -512,8 +512,16 @@ async function checkPortfolio(page) {
     }
     await page.locator('#projects .work-card').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
-    if ((await page.locator('.case-index section').count()) !== 3) {
+    const expected = prefix
+      ? ['Approach', 'Contribution', 'Results and progress', 'Validation', 'Disclosure']
+      : ['技术路线', '个人贡献', '成果与进展', '验证', '公开范围'];
+    const headings = await page.locator('.case-index section h2').allTextContents();
+    if (JSON.stringify(headings.map(heading => heading.trim())) !== JSON.stringify(expected)) {
       fail(`${prefix}/research/bioisosteres: case structure is incomplete`);
+    }
+    if ((await page.locator('.featured-study .method-steps li').count()) !== 4 ||
+        !(await page.locator('.featured-study .case-question').count())) {
+      fail(`${prefix}/research/bioisosteres: research question or method steps missing`);
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
