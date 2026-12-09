@@ -512,3 +512,31 @@ html[data-theme='dark'] body.silicon-embers-document {
 .sa-shell .sa-control:focus-visible {
   transform: none;
 }
+
+/* Reading content must fit narrow screens without hiding useful information. */
+@media screen and (max-width: 900px) {
+  .sa-shell :is(main, section, article, .group-copy, .resource-copy) {
+    min-width: 0;
+  }
+
+  .sa-shell :is(img, video) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .sa-shell :is(pre, .katex-display, .mermaid) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .sa-shell :is(.prose, .course-prose) table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .sa-shell :is(.resource-row, .article-card) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
