@@ -239,10 +239,10 @@ async function checkEditorialControls(page) {
       await page.keyboard.press('Enter');
       await page.goto(`${previewBase}${prefix}${route}`, { waitUntil: 'load' });
       if (route === '/profile') {
-        const backgrounds = await page.locator('.hero-actions .btn').evaluateAll((items) =>
+        const backgrounds = await page.locator('.hero-actions .profile-text-link').evaluateAll((items) =>
           items.map((item) => getComputedStyle(item).backgroundColor),
         );
-        if (backgrounds.length > 0 && new Set(backgrounds).size !== 1) fail(`${prefix}/profile: inconsistent resume action surfaces`);
+        if (backgrounds.length !== 3 || new Set(backgrounds).size !== 1) fail(`${prefix}/profile: inconsistent resume action surfaces`);
       }
     }
   }
