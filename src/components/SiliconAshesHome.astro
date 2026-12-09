@@ -1,13 +1,326 @@
 ---
-import { siliconEmbersHomeCopy, type SiliconEmbersLang } from '../data/siliconEmbersHome';
-import EmberHero from './silicon-embers/EmberHero.astro';
+import { getCollection } from 'astro:content';
+import type { SiliconEmbersLang } from '../data/siliconEmbersHome';
+import { routePath } from '../lib/siteRoutes';
+import { getProfile } from '../lib/resumeData';
+import projects from '../data/portfolio.json';
+import EmberField from './silicon-embers/EmberField.astro';
 
 export interface Props {
   lang: SiliconEmbersLang;
 }
 
 const { lang } = Astro.props;
-const copy = siliconEmbersHomeCopy[lang];
+const isZh = lang === 'zh';
+const profile = getProfile(lang);
+const base = isZh ? '' : '/en';
+const posts = (await getCollection('blog', ({ data }) => data.lang === lang && !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const sections = [
+  { id: 'about', title: isZh ? '关于' : 'About' },
+  { id: 'works', title: isZh ? '作品' : 'Projects' },
+  { id: 'writing', title: isZh ? '文章' : 'Writing' },
+  { id: 'learning', title: isZh ? '学习资源' : 'Resources' },
+];
 ---
 
-<EmberHero copy={copy.hero} wordmark={copy.wordmark} />
+<div class="editorial-home">
+  <div class="gravity-background" aria-hidden="true"><EmberField /></div>
+  <aside class="editorial-identity">
+    <h1>FLUXIAN</h1>
+    <p class="pen-name">浔川</p>
+    <p class="motto">We must know.<br />We shall know.</p>
+    <nav class="section-links" aria-label={isZh ? '首页目录' : 'Home sections'}>
+      {sections.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
+    </nav>
+    <div class="identity-links">
+      <a href={routePath('profile', lang)}>{isZh ? '学术履历' : 'Profile'} ↗</a>
+      <a href={routePath('resume-academic', lang)}>{isZh ? '科研简历' : 'CV'} ↗</a>
+    </div>
+  </aside>
+  <div class="editorial-content">
+    <section id="about">
+      <h2>{sections[0].title}</h2>
+      <p class="intro">{profile.person.name} · {profile.education.school} · {profile.education.major}</p>
+      <p>
+        {
+          isZh
+            ? '分子几何、构象与化学信息学；科研自动化与教学软件。'
+            : 'Molecular geometry, conformational analysis, cheminformatics, and research and teaching software.'
+        }
+      </p>
+    </section>
+    <section id="works">
+      <h2>{sections[1].title}</h2>
+      <div class="entry-list">
+        {
+          projects.map((project) => (
+            <a class="editorial-entry project-entry" href={`${base}${project.path}`}>
+              <h3>{project[lang].title} <span aria-hidden="true">↗</span></h3>
+              <p>{project[lang].summary}</p>
+            </a>
+          ))
+        }
+      </div>
+      <a class="text-link" href={routePath('projects', lang)}>{isZh ? '全部作品' : 'All projects'} ↗</a>
+    </section>
+    <section id="writing">
+      <h2>{sections[2].title}</h2>
+      <p class="intro">{isZh ? '硅基余烬' : 'Silicon Embers'}</p>
+      <div class="entry-list">
+        {
+          posts.map((post) => (
+            <a class="editorial-entry" href={`${routePath('writing', lang)}${post.id}/`}>
+              <time datetime={post.data.date.toISOString()}>{post.data.date.toISOString().slice(0, 10)}</time>
+              <h3>{post.data.title} <span aria-hidden="true">↗</span></h3>
+            </a>
+          ))
+        }
+      </div>
+      <a class="text-link" href={routePath('writing', lang)}>{isZh ? '全部文章' : 'All writing'} ↗</a>
+    </section>
+    <section id="learning">
+      <h2>{sections[3].title}</h2>
+      <div class="entry-list">
+        <a class="editorial-entry" href={routePath('course-home', lang)}>
+          <h3>{isZh ? 'AI 编程与科研效率' : 'AI programming and research efficiency'} ↗</h3>
+        </a>
+        <a class="editorial-entry" href={routePath('resources', lang)}>
+          <h3>{isZh ? '模板与学习资料' : 'Templates and learning materials'} ↗</h3>
+        </a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.section-links a'));
+  const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+  let queued = false;
+  const update = () => {
+    queued = false;
+    let active = 0;
+    sections.forEach((section, index) => {
+      if (section && section.getBoundingClientRect().top < innerHeight * 0.3) active = index;
+    });
+    links.forEach((link, index) => {
+      if (index === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  schedule();
+</script>
+
+<style>
+  .editorial-home {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+    align-items: start;
+    isolation: isolate;
+    gap: clamp(40px, 8vw, 100px);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-block: 72px 48px;
+  }
+
+  .gravity-background {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.12;
+  }
+
+  :global(html[data-theme='dark']) .gravity-background {
+    opacity: 0.28;
+  }
+
+  .editorial-identity {
+    position: sticky;
+    top: 40px;
+    min-width: 0;
+  }
+
+  h1 {
+    font-family: var(--font-mono);
+    font-size: clamp(2rem, 4.8vw, 3.75rem);
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+  }
+
+  .pen-name {
+    margin: 8px 0 24px;
+    font-size: 1.5rem;
+    letter-spacing: 0.3em;
+  }
+
+  .motto {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .section-links {
+    display: grid;
+    margin-top: 32px;
+    justify-items: start;
+  }
+
+  .section-links a,
+  .identity-links a,
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-small);
+  }
+
+  .section-links a::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+    margin-right: 12px;
+    transition: width 180ms ease;
+  }
+
+  .section-links a[aria-current='location'] {
+    color: var(--ember-strong);
+  }
+
+  .section-links a[aria-current='location']::before {
+    width: 44px;
+  }
+
+  .identity-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    margin-top: 24px;
+    color: var(--muted);
+  }
+
+  .editorial-content {
+    display: grid;
+    gap: 36px;
+    min-width: 0;
+  }
+
+  .editorial-content section {
+    min-width: 0;
+    padding: 0;
+    scroll-margin-top: 24px;
+  }
+
+  h2 {
+    margin-bottom: 16px;
+    font-size: 1.2rem;
+  }
+
+  p {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .intro {
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  .entry-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .editorial-entry {
+    display: block;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    transition: background-color 180ms ease;
+  }
+
+  .editorial-entry:hover,
+  .editorial-entry:focus-visible {
+    background: var(--surface);
+  }
+
+  .editorial-entry h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+
+  .editorial-entry p {
+    margin: 6px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .editorial-entry time {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-link {
+    color: var(--ember-strong);
+  }
+
+  @media (max-width: 900px) {
+    .editorial-home {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      padding-block: 32px;
+    }
+
+    .editorial-identity {
+      position: static;
+    }
+
+    .section-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 16px;
+      border-block: 1px solid var(--line);
+    }
+
+    .section-links a::before {
+      display: none;
+    }
+
+    .identity-links {
+      margin-top: 12px;
+    }
+
+    .editorial-content {
+      gap: 28px;
+    }
+
+    .gravity-background {
+      opacity: 0.07;
+    }
+
+    :global(html[data-theme='dark']) .gravity-background {
+      opacity: 0.16;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section-links a::before,
+    .editorial-entry {
+      transition: none;
+    }
+  }
+</style>
