@@ -427,22 +427,6 @@ const templateRegistryEntries: ResourceRegistryEntry[] = resourceTemplates.map((
 
 export const resourceRegistry: readonly ResourceRegistryEntry[] = [
   {
-    id: 'course-hub',
-    category: 'course-materials',
-    zh: {
-      title: 'AI 编程与科研效率基础课',
-      summary: '12 小时科研 AI 课程总览、学习路径和讲义。',
-      href: '/silicon-ashes/courses/',
-      meta: ['课程', '总览'],
-    },
-    en: {
-      title: 'AI Programming and Research Efficiency Basics',
-      summary: '12-hour research AI course: overview, learning path, and handout.',
-      href: '/en/silicon-ashes/courses/',
-      meta: ['Course', 'Overview'],
-    },
-  },
-  {
     id: 'course-home',
     category: 'course-materials',
     zh: {
@@ -528,13 +512,13 @@ export const resourceRegistry: readonly ResourceRegistryEntry[] = [
     zh: {
       title: '公众号入口',
       summary: '关注「硅基余烬」，获取最新更新。',
-      href: '/silicon-ashes/feed/',
+      href: '/#wechat',
       meta: ['公众号', '更新源'],
     },
     en: {
       title: 'WeChat entry',
       summary: 'Follow silicon-embers for new updates.',
-      href: '/en/silicon-ashes/feed/',
+      href: '/en/#wechat',
       meta: ['WeChat', 'Updates'],
     },
   },

@@ -20,8 +20,8 @@
       "tags": ["React", "TypeScript", "Electron", "FastAPI", "SQLAlchemy", "SQLite", "LaTeX"],
       "link": "/chemexam"
     },
-    { "id": "modeling", "tags": ["Python", "Data Analysis", "Academic Writing"], "link": "/modeling" },
-    { "id": "ai-km", "tags": ["AI Workflow", "Zotero", "Obsidian"], "link": "/ai-km" },
+    { "id": "modeling", "tags": ["Python", "Data Analysis", "Academic Writing"], "link": "/projects#modeling" },
+    { "id": "ai-km", "tags": ["AI Workflow", "Zotero", "Obsidian"], "link": "/projects#ai-km" },
     {
       "id": "resume-site",
       "tags": ["Astro", "HTML", "CSS", "JavaScript", "GitHub Pages", "CI/CD"],
@@ -30,7 +30,7 @@
     {
       "id": "chem-ai-lab",
       "tags": ["Python", "PyTorch", "RDKit", "ML", "Computational Chemistry"],
-      "link": "/chem-ai-lab"
+      "link": "/projects#chem-ai-lab"
     }
   ]
 }

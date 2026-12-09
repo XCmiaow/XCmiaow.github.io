@@ -17,7 +17,7 @@ export const siliconEmbersHomeCopy = {
     nav: [
       { label: '博客', href: '/silicon-ashes/writing/' },
       { label: '资源', href: '/silicon-ashes/resources/' },
-      { label: '关于', href: '/silicon-ashes/about/' },
+      { label: '关于', href: '/#contact' },
     ],
     hero: {
       eyebrow: '',
@@ -139,7 +139,7 @@ export const siliconEmbersHomeCopy = {
     footer: {
       note: 'silicon-embers / 硅基余烬',
       contact: '联系',
-      aboutHref: '/silicon-ashes/about/',
+      aboutHref: '/#contact',
     },
   },
   en: {
@@ -154,7 +154,7 @@ export const siliconEmbersHomeCopy = {
     nav: [
       { label: 'Blog', href: '/en/silicon-ashes/writing/' },
       { label: 'Resources', href: '/en/silicon-ashes/resources/' },
-      { label: 'About', href: '/en/silicon-ashes/about/' },
+      { label: 'About', href: '/en/#contact' },
     ],
     hero: {
       eyebrow: '',
@@ -276,7 +276,7 @@ export const siliconEmbersHomeCopy = {
     footer: {
       note: 'silicon-embers',
       contact: 'Contact',
-      aboutHref: '/en/silicon-ashes/about/',
+      aboutHref: '/en/#contact',
     },
   },
 } as const;

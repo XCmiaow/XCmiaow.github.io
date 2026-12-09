@@ -105,7 +105,7 @@ const copy = isZh
     </section>
 
     <section id="honors">
-      <div class="section-line"><h2>{copy.honors}</h2><a href={`${base}/evidence`}>{copy.evidence}</a></div>
+      <div class="section-line"><h2>{copy.honors}</h2><a href={`${base}/materials#evidence`}>{copy.evidence}</a></div>
       <div class="award-list">
         {
           data.achievements.map((item) => (
@@ -114,7 +114,7 @@ const copy = isZh
               <span class="award-level">{copy.level[item.level]}</span>
               <h3>
                 {item.evidenceIds.length ? (
-                  <a href={`${base}/evidence/#${item.evidenceIds[0]}`}>
+                  <a href={`${base}/materials#${item.evidenceIds[0]}`}>
                     {item.title}
                     <span aria-hidden="true"> ↗</span>
                   </a>
@@ -144,18 +144,7 @@ const copy = isZh
 
     <section id="additional-projects">
       <h2>{isZh ? '其他项目与实践' : 'Additional projects'}</h2>
-      <div class="project-list">
-        {
-          data.projects.map((item) => (
-            <article class="project-row">
-              <h3>
-                <a href={item.href}>{item.title}</a>
-              </h3>
-              <p>{item.summary}</p>
-            </article>
-          ))
-        }
-      </div>
+      <a href={`${base}/projects#practice-heading`}>{isZh ? '查看补充实践档案' : 'Explore additional practice'} ↗</a>
     </section>
 
     <section id="experience">
@@ -179,7 +168,7 @@ const copy = isZh
             <li>
               {item.summary}
               {evidenceById.has(item.id) && (
-                <a href={`${base}/evidence/#${item.id}`} aria-label={`${copy.evidence} · ${item.summary}`}>
+                <a href={`${base}/materials#${item.id}`} aria-label={`${copy.evidence} · ${item.summary}`}>
                   {isZh ? '证明' : 'Evidence'}
                 </a>
               )}

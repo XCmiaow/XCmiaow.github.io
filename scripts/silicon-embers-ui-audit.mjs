@@ -8,36 +8,19 @@ const allowedSaControl = new Set([
   'src/components/silicon-embers/CopyButton.astro',
 ]);
 const shellContentComponents = [
-  'src/components/AboutPage.astro',
-  'src/components/CoursesHub.astro',
   'src/components/ResourcesHub.astro',
   'src/components/ResourceTemplatePage.astro',
   'src/components/SiliconAshesHome.astro',
   'src/components/WritingHub.astro',
   'src/components/silicon-embers/SiliconEmbersArticlePage.astro',
-  'src/components/silicon-embers/SiliconEmbersFeedPage.astro',
 ];
 const staticBrandPages = [
   'src/pages/index.astro',
   'src/pages/en/index.astro',
-  'src/pages/silicon-ashes/about.astro',
-  'src/pages/en/silicon-ashes/about.astro',
-  'src/pages/silicon-ashes/courses.astro',
-  'src/pages/en/silicon-ashes/courses.astro',
-  'src/pages/silicon-ashes/feed.astro',
-  'src/pages/en/silicon-ashes/feed.astro',
   'src/pages/silicon-ashes/resources.astro',
   'src/pages/en/silicon-ashes/resources.astro',
   'src/pages/silicon-ashes/writing.astro',
   'src/pages/en/silicon-ashes/writing.astro',
-];
-const compatibilityPages = [
-  'src/pages/silicon-ashes.astro',
-  'src/pages/en/silicon-ashes.astro',
-  'src/pages/blog/index.astro',
-  'src/pages/en/blog/index.astro',
-  'src/pages/blog/[slug].astro',
-  'src/pages/en/blog/[slug].astro',
 ];
 const forbiddenLocalButtonSelectors = [
   '.gateway-link',
@@ -238,13 +221,6 @@ if (/variant:\s*'(?:quiet|secondary)'/.test(homeCopySource)) {
   failures.push('Brand data must use only default/primary/text control variants');
 }
 
-for (const relative of [
-  'src/components/CoursesHub.astro',
-  'src/components/silicon-embers/SiliconEmbersFeedPage.astro',
-]) {
-  if (read(relative).includes('订阅')) failures.push(`${relative}: brand chrome must not use the literal “订阅”`);
-}
-
 const resourceSource = read('src/data/siliconAshesResources.ts');
 const templateDefinitions = [
   ...resourceSource.matchAll(/slug:\s*'([^']+)',\s*\r?\n\s*category:\s*'(templates|checklists)'/g),
@@ -266,14 +242,6 @@ for (const relative of staticBrandPages) {
   if (!/routePath\(routeId, lang\)/.test(source) || !/routeAlternatePath\(routeId, lang\)/.test(source)) {
     failures.push(`${relative}: static canonical and alternate paths must come from RouteId`);
   }
-}
-
-for (const relative of compatibilityPages) {
-  const source = read(relative);
-  if (!/CompatibilityEntry/.test(source) || !/canonicalPath=\{canonicalPath\}/.test(source)) {
-    failures.push(`${relative}: compatibility pages need canonical metadata and accessible canonical navigation`);
-  }
-  if (/\brender\s*\(/.test(source)) failures.push(`${relative}: compatibility pages must not render duplicate content`);
 }
 
 const routes = JSON.parse(read('src/data/routes.json'));
@@ -444,9 +412,10 @@ if (
 ) {
   failures.push('ProfilePage must expose exactly one contact anchor on the hero card');
 }
-for (const collection of ['data.achievements.map', 'data.skills.map', 'data.projects.map', 'data.research.areas.map']) {
+for (const collection of ['data.achievements.map', 'data.skills.map', 'data.research.areas.map']) {
   if (!profileSource.includes(collection)) failures.push(`ProfilePage must retain the full ${collection} collection`);
 }
+if (!profileSource.includes('/projects#practice-heading')) failures.push('ProfilePage must link to consolidated practice archive');
 const baseLayoutSource = read('src/layouts/BaseLayout.astro');
 if (!/faviconPath="\/assets\/avatar\.jpg"/.test(baseLayoutSource)) {
   failures.push('BaseLayout must provide the existing avatar favicon');

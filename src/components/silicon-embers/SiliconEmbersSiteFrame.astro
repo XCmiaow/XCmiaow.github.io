@@ -30,9 +30,9 @@ const navCopy: SiliconEmbersNavCopy = {
   brand: 'FLUXIAN',
   homeHref: routePath('brand-home', lang),
   nav: [
-    { ...copy.nav[0], href: routePath('writing', lang) },
-    { ...copy.nav[1], href: routePath('resources', lang) },
-    { label: lang === 'zh' ? '作品' : 'Projects', href: routePath('projects', lang) },
+    { ...copy.nav[0], href: isHome ? '#writing' : routePath('writing', lang) },
+    { ...copy.nav[1], href: isHome ? '#learning' : routePath('resources', lang) },
+    { label: lang === 'zh' ? '作品' : 'Projects', href: isHome ? '#works' : routePath('projects', lang) },
   ],
   switchHref: alternateHref ?? alternatePath('brand-home', lang),
 };
@@ -41,8 +41,8 @@ const wecomLabel = lang === 'zh' ? '企业微信' : 'WeCom';
 const resumeLabel = lang === 'zh' ? '个人信息' : 'Personal info';
 const feedLabel = lang === 'zh' ? '公众号' : 'WeChat';
 const resumeHref = routePath('profile', lang);
-const feedHref = routePath('feed', lang);
-const wecomHref = `${routePath('about', lang)}#wecom`;
+const feedHref = `${routePath('brand-home', lang)}#wechat`;
+const wecomHref = `${routePath('brand-home', lang)}#wecom`;
 const links = footerLinks ?? [
   { label: emailLabel, href: `mailto:${common.person.email}`, icon: 'mail' },
   { label: wecomLabel, href: wecomHref, icon: 'wecom' },

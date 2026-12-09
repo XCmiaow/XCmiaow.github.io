@@ -165,13 +165,11 @@ async function checkXml(page) {
 }
 
 async function checkCourse(page) {
-  await page.goto(`${previewBase}/silicon-ashes/courses/`, { waitUntil: 'load' });
-  const courseHref = await page.locator('.primary-course-link').first().getAttribute('href');
+  await page.goto(`${previewBase}/silicon-ashes/resources/`, { waitUntil: 'load' });
+  const courseHref = await page.locator('.resource-row[href="/silicon-ashes/courses/ai-research-efficiency/"]').first().getAttribute('href');
   if (normalizePathname(courseHref || '/') !== normalizePathname(courseRoutes[0])) {
     fail(`Course CTA points to ${courseHref}; expected ${courseRoutes[0]}`);
   }
-  const pathCount = await page.locator('.path-step').count();
-  if (pathCount !== 6) fail(`Course learning path exposes ${pathCount} units; expected 6`);
 
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of courseRoutes) {
@@ -232,6 +230,8 @@ async function checkInteractions(page) {
   await page.evaluate(() => localStorage.removeItem('resume-layout'));
 
   for (const prefix of ['', '/en']) {
+    await page.goto(`${previewBase}${prefix}/projects#ai-km`, { waitUntil: 'load' });
+    if (!(await page.locator('#ai-km').evaluate((item) => item.open))) fail(`${prefix}: practice deep link did not open`);
     await page.goto(`${previewBase}${prefix}/profile`, { waitUntil: 'load' });
     await page.locator(`#projects a[href="${prefix}/chemexam"]`).click();
     await page.waitForURL(`${previewBase}${prefix}/chemexam`);
@@ -256,7 +256,7 @@ async function checkInteractions(page) {
   await page.keyboard.press('Escape');
   if ((await page.locator('#menuToggle').getAttribute('aria-expanded')) !== 'false') fail('Escape did not close menu');
 
-  await page.goto(`${previewBase}/evidence`, { waitUntil: 'load' });
+  await page.goto(`${previewBase}/materials`, { waitUntil: 'load' });
   await page.locator('a.cert-card').first().click();
   if ((await page.locator('#lightbox[open]').count()) !== 1) fail('Evidence lightbox did not open');
   await page.keyboard.press('Escape');
@@ -265,10 +265,10 @@ async function checkInteractions(page) {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } });
   });
-  await page.goto(`${previewBase}/silicon-ashes/feed/`, { waitUntil: 'load' });
+  await page.goto(`${previewBase}/#wechat`, { waitUntil: 'load' });
   const copy = page.locator('[data-copy-control]').first();
   if ((await copy.count()) !== 1) {
-    fail('Feed page is missing the shared copy control');
+    fail('Home contact is missing the shared copy control');
   } else {
     const copiedLabel = await copy.getAttribute('data-copied-label');
     await copy.click();
@@ -291,6 +291,34 @@ async function checkInteractions(page) {
     fail('Brand home lost its contact footer stage');
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
+}
+
+async function checkEditorialHome(page) {
+  for (const prefix of ['', '/en']) {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${previewBase}${prefix}/`, { waitUntil: 'load' });
+      const ids = await page.locator('.editorial-content > section').evaluateAll((sections) => sections.map((s) => s.id));
+      if (ids.join(',') !== 'about,experience,works,writing,learning,contact') {
+        fail(`${prefix}: editorial section order changed: ${ids.join(',')}`);
+      }
+      if ((await page.locator('#experience .timeline-entry').count()) < 3) fail(`${prefix}: timeline incomplete`);
+      const projects = page.locator('#works .project-entry');
+      if ((await projects.count()) !== 6) fail(`${prefix}: six featured projects required`);
+      for (const card of await projects.all()) {
+        if ((await card.locator('img').count()) !== 1 || (await card.locator('.project-tags li').count()) < 2) {
+          fail(`${prefix}: project illustration or method tags missing`);
+        }
+        if (!(await card.locator('.project-status').innerText()).trim()) fail(`${prefix}: missing project status`);
+      }
+      await page.locator('#works').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      if (width > 900) {
+        const top = await page.locator('.editorial-identity').evaluate((el) => el.getBoundingClientRect().top);
+        if (top < 0 || top > 100) fail(`${prefix}: desktop identity not sticky at ${top}px`);
+      }
+    }
+  }
 }
 
 async function checkPortfolio(page) {
@@ -424,6 +452,7 @@ await withPreview(async () => {
     await checkCourse(page);
     await checkMobileContactRow(page);
     await checkInteractions(page);
+    await checkEditorialHome(page);
     await checkPortfolio(page);
     await checkWebsiteQr(page);
     await checkResumeAlignment(page);

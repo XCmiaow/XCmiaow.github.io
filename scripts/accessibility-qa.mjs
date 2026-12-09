@@ -123,7 +123,7 @@ async function auditReducedMotion(browser) {
 async function auditEvidenceDialog(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const page = await context.newPage();
-  await page.goto(`${previewBase}/evidence`, { waitUntil: 'load' });
+  await page.goto(`${previewBase}/materials`, { waitUntil: 'load' });
   const firstCard = page.locator('a.cert-card').first();
   await firstCard.focus();
   await firstCard.click();
@@ -136,12 +136,12 @@ async function auditEvidenceDialog(browser) {
       imageAlt: image instanceof HTMLImageElement ? image.alt : '',
     };
   });
-  if (!state.open) fail('/evidence: certificate dialog did not open');
-  if (!state.focusInside) fail('/evidence: focus did not move into the certificate dialog');
-  if (!state.imageAlt) fail('/evidence: enlarged certificate image has no alternative text');
+  if (!state.open) fail('/materials: certificate dialog did not open');
+  if (!state.focusInside) fail('/materials: focus did not move into the certificate dialog');
+  if (!state.imageAlt) fail('/materials: enlarged certificate image has no alternative text');
   await page.keyboard.press('Escape');
   const focusReturned = await firstCard.evaluate((element) => document.activeElement === element);
-  if (!focusReturned) fail('/evidence: focus did not return to the certificate card after close');
+  if (!focusReturned) fail('/materials: focus did not return to the certificate card after close');
   await context.close();
 }
 

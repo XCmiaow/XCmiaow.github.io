@@ -1,5 +1,4 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getClaims, getMaterials } from '../../lib/resumeData';
 import type { SiteLang } from '../../data/resumeCatalog';
 
@@ -8,7 +7,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
-const base = isZh ? '' : '/en';
 const claim = getClaims(lang).find((item) => item.id === 'research-workflow');
 const material = getMaterials(lang).find((item) => item.id === 'ai-km-case');
 const steps = isZh
@@ -47,23 +45,17 @@ const copy = isZh
     };
 ---
 
-<BaseLayout title={copy.title} lang={lang}>
-  <section class="hero">
-    <div class="container">
-      <p class="eyebrow">AI · Zotero · Obsidian · Markdown · LaTeX</p><h1>{copy.h1}</h1><p class="lead">
-        {copy.lead}
-      </p><a class="btn" href={`${base}/profile/#projects`}>{copy.profile}</a>
-    </div>
-  </section>
-  <div class="container workflow-sections">
+<div class="practice-case">
+  <p class="lead">{copy.lead}</p>
+  <div class="workflow-sections">
     <section id="workflow">
-      <h2>{copy.workflow}</h2><div class="step-grid">
+      <h3>{copy.workflow}</h3><div class="step-grid">
         {
           steps.map(([title, summary], index) => (
             <article>
               <>
                 <span>0{index + 1}</span>
-                <h3>{title}</h3>
+                <h4>{title}</h4>
                 <p>{summary}</p>
               </>
             </article>
@@ -72,11 +64,11 @@ const copy = isZh
       </div>
     </section>
     <section id="claim-matrix">
-      <h2>{copy.matrix}</h2>{
+      <h3>{copy.matrix}</h3>{
         claim && (
           <article class="claim">
             <>
-              <h3>{claim.title}</h3>
+              <h4>{claim.title}</h4>
               <p>{claim.claim}</p>
               <p>
                 <strong>{copy.boundary}：</strong>
@@ -88,11 +80,11 @@ const copy = isZh
       }
     </section>
     <section id="material">
-      <h2>{copy.material}</h2>{
+      <h3>{copy.material}</h3>{
         material && (
           <article class="claim">
             <>
-              <h3>{material.title}</h3>
+              <h4>{material.title}</h4>
               <p>{material.summary}</p>
               <p>
                 {material.statusLabel} · {material.lastReviewed}
@@ -103,13 +95,17 @@ const copy = isZh
       }
     </section>
   </div>
-</BaseLayout>
+</div>
 
 <style>
+  .practice-case section {
+    padding: 0;
+  }
+
   .workflow-sections {
     display: grid;
-    gap: 3rem;
-    padding-block: 2.5rem 5rem;
+    gap: var(--space-5);
+    padding-block: var(--space-4);
   }
   .step-grid {
     display: grid;

@@ -15,7 +15,6 @@ export interface Props {
 const { title, description = '', lang, alternateZhUrl, alternateEnUrl } = Astro.props;
 const isZh = lang === 'zh';
 const basePath = isZh ? '' : '/en';
-const profileHomePath = isZh ? '/profile' : '/en/profile';
 const labels = i18n.nav[lang];
 const pathWithoutLocale = Astro.url.pathname.replace(/^\/en(?:\/|$)/, '/').replace(/\/+$/, '');
 const currentPage = pathWithoutLocale.replace(/^\/+/, '');
@@ -42,19 +41,11 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
         <span class="brand-name">FLUXIAN</span>
       </a>
       <nav class="nav-links" id="navLinks" aria-label={isZh ? '个人站导航' : 'Profile navigation'}>
-        <a
-          href={`${profileHomePath}/`}
-          class:list={[{ active: isPage('profile') }]}
-          aria-current={isPage('profile') ? 'page' : undefined}>{isZh ? '学术主页' : 'Profile'}</a
-        >
-        <a
-          href={routePath('projects', lang)}
-          class:list={[{ active: isPage('projects') }]}
-          aria-current={isPage('projects') ? 'page' : undefined}>{isZh ? '作品集' : 'Portfolio'}</a
-        >
-        <a href={routePath('writing', lang)}>{labels.blog}</a>
+        <a href={`${routePath('brand-home', lang)}#about`}>{isZh ? '关于' : 'About'}</a>
+        <a href={`${routePath('brand-home', lang)}#works`}>{isZh ? '作品' : 'Projects'}</a>
+        <a href={`${routePath('brand-home', lang)}#writing`}>{labels.blog}</a>
         <a class="mobile-link" href={routePath('resume-onepage', lang)}>{labels.onepage}</a>
-        <a class="mobile-link" href={`${profileHomePath}/#contact`}>{labels.contact}</a>
+        <a class="mobile-link" href={`${routePath('brand-home', lang)}#contact`}>{labels.contact}</a>
       </nav>
       <div class="nav-actions">
         <div class="lang-switch">
@@ -103,7 +94,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
         <a class:list={['btn', { active: isPage('resume-onepage') }]} href={`${basePath}/resume-onepage`}
           >{labels.onepage}</a
         >
-        <a class="btn primary" href={`${profileHomePath}/#contact`}>{labels.contact}</a>
+        <a class="btn primary" href={`${routePath('brand-home', lang)}#contact`}>{labels.contact}</a>
       </div>
     </div>
   </header>
@@ -126,8 +117,8 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     position: sticky;
     top: 0;
     z-index: 20;
-    background: rgba(255, 255, 255, 0.84);
-    border-bottom: 1px solid rgba(226, 231, 238, 0.85);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    border-bottom: 1px solid var(--line);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
   }
