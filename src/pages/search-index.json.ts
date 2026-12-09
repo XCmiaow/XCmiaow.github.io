@@ -46,14 +46,14 @@ export const GET: APIRoute = async () => {
       {
         lang,
         title: isZh ? '复习资料库' : 'Study archive',
-        href: routePath('resources', lang) + '#study-materials',
+        href: routePath('resources', lang),
         kind: labels.resource,
         description: isZh ? '复习笔记 期末考试 下载' : 'Study notes exam revision downloads',
       },
       ...studyMaterials.map((item) => ({
         lang,
         title: item.title,
-        href: routePath('resources', lang) + '#study-materials',
+        href: routePath('resources', lang),
         kind: labels.resource,
         description: [item.subject, item.format, item.size].join(' · '),
       })),

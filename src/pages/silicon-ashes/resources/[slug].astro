@@ -1,9 +1,0 @@
----
-import { resourceTemplates } from '../../../data/siliconAshesResources';
-
-export function getStaticPaths() {
-  return resourceTemplates.map((template) => ({ params: { slug: template.slug } }));
-}
-
-return Astro.redirect(`/resources/${Astro.params.slug}/`);
----
