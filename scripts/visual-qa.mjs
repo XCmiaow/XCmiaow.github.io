@@ -851,16 +851,18 @@ try {
       const layout = await page.evaluate(() => {
         const left = document.querySelector('.editorial-identity');
         const right = document.querySelector('.editorial-right');
-        const backdrop = right?.querySelector('.gravity-window');
+        const backdrop = document.querySelector('.editorial-home > .gravity-background .gravity-window');
+        const scene = backdrop?.querySelector('.black-hole-scene')?.getBoundingClientRect();
         return {
           left: left?.getBoundingClientRect().right,
           right: right?.getBoundingClientRect().left,
           sticky: left && getComputedStyle(left).position,
           backdrop: backdrop && getComputedStyle(backdrop).pointerEvents,
+          centered: !!scene && Math.abs(scene.left + scene.width / 2 - innerWidth / 2) < 3 && Math.abs(scene.top + scene.height / 2 - innerHeight / 2) < 3,
           overflow: document.documentElement.scrollWidth > innerWidth + 1,
         };
       });
-      if (layout.overflow || layout.backdrop !== 'none') fail(`${route}: invalid editorial backdrop or overflow`);
+      if (layout.overflow || layout.backdrop !== 'none' || !layout.centered) fail(`${route}: invalid editorial backdrop or overflow`);
       if (width >= 1000 && (layout.sticky !== 'sticky' || layout.left > layout.right)) {
         fail(`${route}: desktop identity and content columns are not separated`);
       }
