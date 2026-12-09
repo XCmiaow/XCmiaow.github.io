@@ -69,6 +69,9 @@ const copy = isZh
     </p>
   </header>
 
+  <p class="study-count" data-study-metrics aria-live="polite">
+    {isZh ? '近30天访问与下载统计：暂不可用' : '30-day activity statistics: unavailable'}
+  </p>
   <div class="study-search" data-study-controls hidden>
     <label class="search-field">
       <span>{copy.search}</span>
@@ -116,7 +119,11 @@ const copy = isZh
         ) : (
           <>
             <div class="file-table-head" aria-hidden="true">
-              <span>{copy.name}</span><span>{copy.size}</span><span>{copy.actions}</span>
+              <>
+                <span>{copy.name}</span>
+                <span>{copy.size}</span>
+                <span>{copy.actions}</span>
+              </>
             </div>
             <div class="file-list">
               {materials.map((item) => (
@@ -135,21 +142,35 @@ const copy = isZh
                   <div class="file-meta">
                     <span>{item.format}</span>
                     <span>{item.size}</span>
+                    <span data-file-metrics={item.id}>{isZh ? '预览 — · 下载 —' : 'Views — · Downloads —'}</span>
                   </div>
                   <div class="study-actions">
                     {['PDF', 'TXT', 'PNG', 'JPG', 'JPEG'].includes(item.format) && (
-                      <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`${copy.view}: ${item.title}`}>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${copy.view}: ${item.title}`}
+                        data-umami-event={`study-view:${item.id}`}
+                      >
                         {copy.view} ↗
                       </a>
                     )}
-                    <a href={item.href} download aria-label={`${copy.download}: ${item.title}`}>
+                    <a
+                      href={item.href}
+                      download
+                      aria-label={`${copy.download}: ${item.title}`}
+                      data-umami-event={`study-download:${item.id}`}
+                    >
                       {copy.download} ↓
                     </a>
                   </div>
                 </article>
               ))}
             </div>
-            <p class="study-empty" data-study-empty hidden>{copy.noMatches}</p>
+            <p class="study-empty" data-study-empty hidden>
+              {copy.noMatches}
+            </p>
           </>
         )
       }
@@ -215,7 +236,7 @@ const copy = isZh
   }
 
   .study-count {
-    margin: 0;
+    margin: 0 0 12px;
   }
 
   .study-search {

@@ -1,4 +1,4 @@
-const CACHE = 'resume-v24';
+const CACHE = 'resume-v25';
 const ROUTE_CONTRACT = '/route-contract.json';
 const CACHEABLE_PREFIXES = ['/assets/', '/styles/', '/silicon-ashes/courses/ai-research-efficiency/'];
 const BYPASS_PREFIXES = ['/admin/', '/write/'];

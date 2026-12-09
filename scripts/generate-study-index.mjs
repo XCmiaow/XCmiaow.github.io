@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, statSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { readdirSync, statSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 import { extname, join, resolve } from 'node:path';
@@ -7,10 +7,19 @@ import { extname, join, resolve } from 'node:path';
 const root = resolve(process.cwd(), 'public/study-materials');
 const supported = new Set(['.pdf', '.docx', '.pptx', '.xlsx', '.txt', '.md', '.zip', '.png', '.jpg', '.jpeg']);
 
-export function getStudyMaterials(directory = root) {
+export function getStudyMaterials(directory = root, order = { folders: [], files: [] }) {
   const result = [];
+  const folderRank = new Map(order.folders.map((path, i) => [path, i]));
+  const fileRank = new Map(order.files.map((path, i) => [path, i]));
+  const rank = (map, path) => map.get(path) ?? Number.MAX_SAFE_INTEGER;
   const walk = (directory, segments) => {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const entries = readdirSync(directory, { withFileTypes: true });
+    entries.sort((a, b) => {
+      if (a.isDirectory() !== b.isDirectory()) return a.isDirectory() ? 1 : -1;
+      const map = a.isDirectory() ? folderRank : fileRank;
+      return rank(map, [...segments, a.name].join('/')) - rank(map, [...segments, b.name].join('/')) || a.name.localeCompare(b.name, 'zh-CN');
+    });
+    for (const entry of entries) {
       if (entry.name.startsWith('.')) continue;
       const path = join(directory, entry.name);
       if (entry.isDirectory()) {
@@ -32,7 +41,7 @@ export function getStudyMaterials(directory = root) {
     }
   };
   walk(directory, []);
-  return result.sort((a, b) => a.subject.localeCompare(b.subject, 'zh-CN') || a.title.localeCompare(b.title, 'zh-CN'));
+  return result;
 }
 
 const fixture = mkdtempSync(join(tmpdir(), 'fluxian-study-'));
@@ -50,6 +59,8 @@ try {
 } finally {
   rmSync(fixture, { recursive: true, force: true });
 }
-const materials = getStudyMaterials();
+const order = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/study-order.json'), 'utf8'));
+assert.ok(Array.isArray(order.folders) && Array.isArray(order.files));
+const materials = getStudyMaterials(root, order);
 writeFileSync(resolve(process.cwd(), 'src/data/study-index.json'), JSON.stringify(materials, null, 2) + '\n');
 console.log('Study index generated:', materials.length, 'files; temporary filename/encoding fixture passed.');

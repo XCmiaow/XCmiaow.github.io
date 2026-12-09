@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '18 4 * * *'
 
 permissions:
   contents: read
@@ -45,6 +47,11 @@ jobs:
         run: |
           npm run format
           git diff -- src README.md package.json
+
+      - name: Refresh public study statistics
+        env:
+          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+        run: node scripts/update-study-stats.mjs
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
