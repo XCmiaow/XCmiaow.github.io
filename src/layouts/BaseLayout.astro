@@ -38,9 +38,8 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   <a href="#main" class="skip-link">{isZh ? '跳到主要内容' : 'Skip to content'}</a>
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href={`${profileHomePath}/`} aria-label={isZh ? '回到首页' : 'Home'}>
-        <span class="brand-mark">XF</span>
-        <span>{isZh ? '方绪杰' : 'Xujie Fang'}</span>
+      <a class="brand" href={routePath('brand-home', lang)} aria-label={isZh ? '回到首页' : 'Home'}>
+        <span class="brand-name">FLUXIAN</span>
       </a>
       <nav class="nav-links" id="navLinks" aria-label={isZh ? '个人站导航' : 'Profile navigation'}>
         <a
@@ -52,16 +51,6 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
           href={routePath('projects', lang)}
           class:list={[{ active: isPage('projects') }]}
           aria-current={isPage('projects') ? 'page' : undefined}>{isZh ? '作品集' : 'Portfolio'}</a
-        >
-        <a
-          href={`${basePath}/evidence`}
-          class:list={[{ active: isPage('evidence') }]}
-          aria-current={isPage('evidence') ? 'page' : undefined}>{labels.evidence}</a
-        >
-        <a
-          href={`${basePath}/materials`}
-          class:list={[{ active: isPage('materials') }]}
-          aria-current={isPage('materials') ? 'page' : undefined}>{labels.materials}</a
         >
         <a href={routePath('writing', lang)}>{labels.blog}</a>
         <a class="mobile-link" href={routePath('resume-onepage', lang)}>{labels.onepage}</a>
@@ -160,6 +149,11 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     font-weight: 700;
     color: var(--primary);
     white-space: nowrap;
+  }
+  .brand-name {
+    font-family: var(--font-mono);
+    font-weight: 650;
+    letter-spacing: 0.1em;
   }
   .brand-mark {
     display: grid;
@@ -368,6 +362,36 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     .icon-btn {
       width: 38px;
       height: 38px;
+    }
+  }
+  .nav-actions .icon-btn {
+    border: 0;
+    background: transparent;
+  }
+
+  @media (max-width: 480px) {
+    .nav {
+      min-height: 60px;
+      gap: 4px;
+    }
+
+    .brand {
+      gap: 0;
+    }
+
+    .brand-name {
+      font-size: 0.875rem;
+      letter-spacing: 0.06em;
+    }
+
+    .nav-actions {
+      gap: 2px;
+    }
+
+    .nav-actions .icon-btn,
+    .nav-actions .lang-switch a {
+      min-width: 44px;
+      min-height: 44px;
     }
   }
 </style>
