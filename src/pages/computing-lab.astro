@@ -1,5 +1,23 @@
 ---
-import PortfolioPage from '../components/resume/PortfolioPage.astro';
+import CompatibilityEntry from '../components/silicon-embers/CompatibilityEntry.astro';
+import SiliconEmbersLayout from '../layouts/SiliconEmbersLayout.astro';
+import { alternatePath, routePath } from '../lib/siteRoutes';
+
+const lang = 'zh' as const;
+const canonicalPath = routePath('profile', lang);
 ---
 
-<PortfolioPage lang="zh" page="computing-lab" />
+<SiliconEmbersLayout
+  lang={lang}
+  title="计算化学工具与技能"
+  description="工具、方法及研究能力已合并至学术主页的技能结构与研究项目。"
+  canonicalPath={canonicalPath}
+  alternatePath={alternatePath('profile', lang)}
+>
+  <CompatibilityEntry
+    title="计算化学工具与技能"
+    message="工具、方法及研究能力已合并至学术主页的技能结构与研究项目。"
+    href={canonicalPath}
+    action="查看学术主页"
+  />
+</SiliconEmbersLayout>

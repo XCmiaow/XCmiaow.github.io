@@ -14,41 +14,14 @@ const isZh = lang === 'zh';
 const project = projects.find((item) => item.id === page);
 const detail = project?.[lang];
 const isIndex = page === 'projects';
-const isLab = page === 'computing-lab';
-const title = isIndex
-  ? isZh
-    ? '科研与工程作品集'
-    : 'Research & Engineering Portfolio'
-  : isLab
-    ? isZh
-      ? '个人计算化学实验室'
-      : 'Computational Chemistry Lab'
-    : page === 'cv'
-      ? isZh
-        ? '科研简历'
-        : 'Curriculum Vitae'
-      : (detail?.title ?? '');
+const title = isIndex ? (isZh ? '科研与工程作品集' : 'Research & Engineering Portfolio') : (detail?.title ?? '');
 const sections = detail
   ? [
-      [isZh ? '研究问题与需求' : 'Problem', detail.problem],
       [isZh ? '技术路线' : 'Approach', detail.method],
       [isZh ? '个人贡献' : 'Contribution', detail.role],
-      [isZh ? '实际进展' : 'Results', detail.result],
-      [isZh ? '验证与限制' : 'Validation', detail.validation],
-      [isZh ? '公开范围' : 'Availability', detail.boundary],
+      [isZh ? '成果' : 'Results', detail.result],
     ]
   : [];
-const lab = isZh
-  ? [
-      ['量子化学', 'Gaussian · xTB', '几何优化、振动分析及分子性质计算。'],
-      ['化学信息学', 'RDKit · ChemDraw', '分子结构处理、构象与描述符工作流。'],
-      ['科研计算与自动化', 'Python · Mathematica', '计算任务组织、结果分析与交叉核对。'],
-    ]
-  : [
-      ['Quantum chemistry', 'Gaussian · xTB', 'Geometry optimization, vibration analysis and molecular properties.'],
-      ['Cheminformatics', 'RDKit · ChemDraw', 'Structure processing, conformers and descriptor workflows.'],
-      ['Scientific automation', 'Python · Mathematica', 'Task orchestration, data analysis and cross-checks.'],
-    ];
 const description = detail?.summary ?? title;
 ---
 
@@ -59,17 +32,7 @@ const description = detail?.summary ?? title;
       {page !== 'projects' && <a href={routePath('projects', lang)}>{isZh ? '作品集' : 'Portfolio'}</a>}
     </nav>
     <h1>{title}</h1>
-    {detail && <p class="status">{detail.status}</p>}
     {detail && <p class="intro">{detail.summary}</p>}
-    {
-      isIndex && (
-        <p class="intro">
-          {isZh
-            ? '计算化学、科研自动化与 AI 工程实践。'
-            : 'Computational chemistry, scientific automation and AI engineering.'}
-        </p>
-      )
-    }
   </header>
 
   <div class="container portfolio-body">
@@ -78,10 +41,7 @@ const description = detail?.summary ?? title;
         <>
           <PortfolioProjects lang={lang} />
           <div class="related-links">
-            <a class="btn" href={routePath('computing-lab', lang)}>
-              {isZh ? '计算化学实验室' : 'Computing lab'}
-            </a>
-            <a class="btn" href={routePath('cv', lang)}>
+            <a class="btn" href={routePath('resume-academic', lang)}>
               {isZh ? '科研简历' : 'Curriculum vitae'}
             </a>
           </div>
@@ -100,47 +60,7 @@ const description = detail?.summary ?? title;
             {isZh ? '全部项目' : 'All projects'}
           </a>
         </>
-      ) : isLab ? (
-        <>
-          <p class="intro">
-            {isZh
-              ? '以下为已有研究与实践涉及的工具，不代表本机实时安装状态或最新版本。'
-              : 'Tools used in research and practice; this is not a live inventory or version audit.'}
-          </p>
-          <div class="case-index">
-            {lab.map(([heading, tools, body]) => (
-              <section>
-                <h2>{heading}</h2>
-                <div>
-                  <strong>{tools}</strong>
-                  <p>{body}</p>
-                </div>
-              </section>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div class="case-index">
-          <section>
-            <h2>{isZh ? '科研与升学' : 'Academic CV'}</h2>
-            <a class="btn" href={routePath('resume-academic', lang)}>
-              {isZh ? '打开打印版' : 'Open print version'}
-            </a>
-          </section>
-          <section>
-            <h2>{isZh ? '通用简历' : 'General resume'}</h2>
-            <a class="btn" href={routePath('resume-onepage', lang)}>
-              {isZh ? '打开一页简历' : 'Open one-page resume'}
-            </a>
-          </section>
-          <section>
-            <h2>{isZh ? '证明材料' : 'Credentials'}</h2>
-            <a class="btn" href={routePath('materials', lang)}>
-              {isZh ? '材料中心' : 'Materials hub'}
-            </a>
-          </section>
-        </div>
-      )
+      ) : null
     }
   </div>
 </BaseLayout>
@@ -175,12 +95,6 @@ const description = detail?.summary ?? title;
     font-size: var(--display-page-size);
     line-height: var(--page-title-leading);
     overflow-wrap: anywhere;
-  }
-
-  .status {
-    margin: var(--space-4) 0 0;
-    color: var(--secondary);
-    font-size: var(--text-small);
   }
 
   .intro {
@@ -234,8 +148,8 @@ const description = detail?.summary ?? title;
   @media (max-width: 720px) {
     .case-index section {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-3);
-      padding-block: var(--space-5);
+      gap: var(--space-2);
+      padding-block: var(--space-4);
     }
   }
 </style>

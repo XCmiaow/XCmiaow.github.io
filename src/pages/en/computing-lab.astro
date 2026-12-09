@@ -1,5 +1,23 @@
 ---
-import PortfolioPage from '../../components/resume/PortfolioPage.astro';
+import CompatibilityEntry from '../../components/silicon-embers/CompatibilityEntry.astro';
+import SiliconEmbersLayout from '../../layouts/SiliconEmbersLayout.astro';
+import { alternatePath, routePath } from '../../lib/siteRoutes';
+
+const lang = 'en' as const;
+const canonicalPath = routePath('profile', lang);
 ---
 
-<PortfolioPage lang="en" page="computing-lab" />
+<SiliconEmbersLayout
+  lang={lang}
+  title="Computational tools and skills"
+  description="Computational methods and tools are consolidated into the profile and research portfolio."
+  canonicalPath={canonicalPath}
+  alternatePath={alternatePath('profile', lang)}
+>
+  <CompatibilityEntry
+    title="Computational tools and skills"
+    message="Computational methods and tools are consolidated into the profile and research portfolio."
+    href={canonicalPath}
+    action="View profile"
+  />
+</SiliconEmbersLayout>

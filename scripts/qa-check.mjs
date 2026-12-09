@@ -186,7 +186,7 @@ async function checkCourse(page) {
 }
 
 async function checkMobileContactRow(page) {
-  for (const width of [360, 390]) {
+  for (const width of [320, 360, 390, 430, 768]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${previewBase}/`, { waitUntil: 'load' });
     const layout = await page.locator('.sa-footer.contact nav .footer-link').evaluateAll((links) => {
@@ -276,16 +276,17 @@ async function checkInteractions(page) {
   }
 
   await page.goto(`${previewBase}/`, { waitUntil: 'load' });
-  if ((await page.locator('.ember-hero .black-hole-scene').count()) !== 1)
+  if ((await page.locator('.editorial-home .black-hole-scene').count()) !== 1)
     fail('Brand home lost its black-hole visual');
   if ((await page.locator('canvas[data-ember-canvas]').count()) !== 1) fail('Brand home lost its ember canvas');
-  const homeChildren = page.locator('#main > *');
+  const homeChildren = page.locator('#main > :not(script)');
   if (
     (await homeChildren.count()) !== 1 ||
-    !(await homeChildren.first().evaluate((element) => element.matches('.ember-hero')))
+    !(await homeChildren.first().evaluate((element) => element.matches('.editorial-home')))
   ) {
-    fail('Brand home must contain only the gravity hero before the contact footer');
+    fail('Brand home must contain one editorial index');
   }
+  if ((await page.locator('.editorial-content .project-entry').count()) !== 6) fail('Home project index is incomplete');
   if ((await page.locator('.sa-footer.contact').count()) !== 1) {
     fail('Brand home lost its contact footer stage');
   }
@@ -311,7 +312,7 @@ async function checkPortfolio(page) {
     }
     await page.locator('#projects .work-card').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
-    if ((await page.locator('.case-index section').count()) !== 6) {
+    if ((await page.locator('.case-index section').count()) !== 3) {
       fail(`${prefix}/research/bioisosteres: case structure is incomplete`);
     }
   }

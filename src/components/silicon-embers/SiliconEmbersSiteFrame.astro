@@ -24,13 +24,15 @@ const { lang, footerLinks, alternateHref } = Astro.props;
 const copy = siliconEmbersHomeCopy[lang];
 const normalizePath = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 const isHome = normalizePath(Astro.url.pathname) === normalizePath(routePath('brand-home', lang));
+const isObservatory = normalizePath(Astro.url.pathname) === normalizePath(routePath('observatory', lang));
 const navCopy: SiliconEmbersNavCopy = {
   ...copy,
+  brand: 'FLUXIAN',
   homeHref: routePath('brand-home', lang),
   nav: [
     { ...copy.nav[0], href: routePath('writing', lang) },
     { ...copy.nav[1], href: routePath('resources', lang) },
-    { ...copy.nav[2], href: routePath('about', lang) },
+    { label: lang === 'zh' ? '作品' : 'Projects', href: routePath('projects', lang) },
   ],
   switchHref: alternateHref ?? alternatePath('brand-home', lang),
 };
@@ -50,7 +52,7 @@ const links = footerLinks ?? [
 ];
 ---
 
-<div class="sa-shell" data-lang={lang} data-page={isHome ? 'home' : 'interior'}>
+<div class="sa-shell" data-lang={lang} data-page={isHome ? 'editorial' : isObservatory ? 'home' : 'interior'}>
   <a class="skip-link" href="#main">{copy.skipLabel}</a>
   <BrandLoader overlay size={152} />
   <BrandNav copy={navCopy} />

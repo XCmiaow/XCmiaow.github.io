@@ -1467,3 +1467,54 @@ body.resume-site {
   }
 }
 
+/* Compact phone and tablet reading surfaces; preserve real touch targets. */
+@media screen and (max-width: 900px) {
+  :root {
+    --site-gutter: clamp(16px, 4vw, 28px);
+    --layout-gap: 24px;
+    --section-space: 32px;
+    --display-page-size: clamp(1.75rem, 5.6vw, 2.5rem);
+  }
+
+  .resume-site :is(main, section, article, .panel, .container) {
+    min-width: 0;
+  }
+
+  .resume-site :is(img, video, canvas) {
+    max-width: 100%;
+  }
+
+  .resume-site :is(pre, .mermaid, .katex-display) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .resume-site :is(.btn, .filter-btn, .icon-btn) {
+    min-height: 44px;
+  }
+
+  .resume-site :is(.profile-card-copy, .project-facts, .stack-list, .claim) {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .resume-site .hero {
+    padding-block: 28px 24px;
+  }
+
+  .resume-site .hero-actions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px !important;
+  }
+
+  .resume-site .hero-actions .btn {
+    justify-content: center;
+  }
+
+  .resume-site .nav .icon-btn {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+

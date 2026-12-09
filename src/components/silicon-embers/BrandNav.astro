@@ -21,7 +21,13 @@ const isActive = (href: string) => {
 <header class="sa-nav" aria-label={copy.htmlLabel}>
   <a class="sa-brand" href={copy.homeHref} aria-label={copy.brand} aria-current={isHome ? 'page' : undefined}>
     <span class="brand-mark">
-      <img src="/silicon-ashes/logo.jpg" alt="" width="38" height="38" decoding="async" />
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+        <path
+          d="M7 4C7 12 15 12 12 20S7 25 7 28M16 4C16 12 24 12 21 20S16 25 16 28M25 4C25 12 33 12 30 20S25 25 25 28"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"></path>
+      </svg>
     </span>
     <span class="brand-name">{copy.brand}</span>
   </a>
@@ -78,9 +84,7 @@ const isActive = (href: string) => {
     height: 38px;
     place-items: center;
     overflow: hidden;
-    border: 1px solid rgba(230, 173, 101, 0.38);
-    border-radius: 50%;
-    background: #090806;
+    color: var(--ember-strong);
   }
 
   .brand-mark img {
@@ -95,10 +99,10 @@ const isActive = (href: string) => {
 
   .brand-name {
     color: var(--paper);
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 1rem;
-    font-weight: 760;
-    letter-spacing: 0.02em;
+    font-weight: 650;
+    letter-spacing: 0.1em;
   }
 
   nav {
@@ -188,7 +192,7 @@ const isActive = (href: string) => {
     width: 1.05rem;
     height: 1.05rem;
     place-items: center;
-    border: 1px solid currentColor;
+    border: 0;
     border-radius: 50%;
     transition: transform 260ms ease;
   }
@@ -214,10 +218,10 @@ const isActive = (href: string) => {
     }
 
     nav {
+      display: grid;
       width: 100%;
-      justify-content: flex-start;
-      overflow-x: auto;
-      scrollbar-width: none;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
     }
 
     nav::-webkit-scrollbar {
@@ -227,7 +231,8 @@ const isActive = (href: string) => {
     nav a,
     .theme-toggle {
       flex: 0 0 auto;
-      padding-inline: 0.55rem;
+      min-width: 0;
+      padding-inline: 2px;
       font-size: 0.8125rem;
     }
 
