@@ -44,7 +44,7 @@ const isZh = lang === 'zh';
       return link;
     });
     guide.hidden = false;
-    if (matchMedia('(max-width: 860px)').matches) guide.querySelector('details')?.removeAttribute('open');
+    if (matchMedia('(max-width: 1199px)').matches) guide.querySelector('details')?.removeAttribute('open');
     let queued = false;
     const update = () => {
       queued = false;
@@ -70,7 +70,7 @@ const isZh = lang === 'zh';
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', schedule);
     guide.querySelector('[data-reading-top]')?.addEventListener('click', () => {
-      content.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      content.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
     schedule();
   }
