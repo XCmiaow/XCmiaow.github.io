@@ -111,7 +111,7 @@ async function checkBrandHomeBounds(page) {
     [1024, 430.08],
     [1440, 560],
   ]);
-  const homeRoutes = ['/', '/en/'];
+  const homeRoutes = ['/observatory/', '/en/observatory/'];
   const intersects = (a, b) =>
     a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2;
 
@@ -225,7 +225,7 @@ async function checkAccretionOcclusion(browser) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       for (const theme of ['dark', 'light']) {
-        await page.goto(`${base}/`, { waitUntil: 'load' });
+        await page.goto(`${base}/observatory/`, { waitUntil: 'load' });
         await waitForSettledPage(page);
         await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
         await page.addStyleTag({
@@ -351,7 +351,7 @@ async function checkEmberAnimationHotPath(browser) {
     });
     await probePage.route('https://cloud.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
     await probePage.route('https://gateway.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
-    await probePage.goto(`${base}/`, { waitUntil: 'load' });
+    await probePage.goto(`${base}/observatory/`, { waitUntil: 'load' });
     await waitForSettledPage(probePage);
     await probePage.waitForFunction(
       () => document.querySelector('[data-ember-canvas]')?.getAttribute('data-ember-ready') === 'true',
@@ -469,7 +469,7 @@ async function checkEmberParticlePresence(browser) {
       { width: 390, height: 844 },
     ]) {
       await particlePage.setViewportSize(viewport);
-      await particlePage.goto(`${base}/`, { waitUntil: 'load' });
+      await particlePage.goto(`${base}/observatory/`, { waitUntil: 'load' });
       await waitForSettledPage(particlePage);
       await particlePage.waitForFunction(
         () => document.querySelector('[data-ember-canvas]')?.getAttribute('data-ember-ready') === 'true',
@@ -560,7 +560,7 @@ async function checkEmberFrameBudget(browser) {
     try {
       await samplePage.route('https://cloud.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
       await samplePage.route('https://gateway.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
-      await samplePage.goto(`${base}/`, { waitUntil: 'load' });
+      await samplePage.goto(`${base}/observatory/`, { waitUntil: 'load' });
       await waitForSettledPage(samplePage);
       await samplePage.bringToFront();
       await samplePage.locator('[data-ember-ready]').waitFor();
@@ -842,6 +842,32 @@ try {
   await checkEmberParticlePresence(browser);
   await checkEmberFrameBudget(browser);
   await checkBrandHomeBounds(page);
+  for (const route of ['/', '/en/']) {
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${base}${route}`, { waitUntil: 'load' });
+      await waitForSettledPage(page);
+      const layout = await page.evaluate(() => {
+        const left = document.querySelector('.editorial-identity');
+        const right = document.querySelector('.editorial-content');
+        const gravity = document.querySelector('.gravity-background');
+        const scene = document.querySelector('.black-hole-scene')?.getBoundingClientRect();
+        const a = left?.getBoundingClientRect();
+        const b = right?.getBoundingClientRect();
+        return {
+          separated: !!a && !!b && (innerWidth > 900 ? a.right <= b.left : a.bottom <= b.top),
+          overflow: document.documentElement.scrollWidth > innerWidth + 1,
+          centered: !!scene && Math.abs(scene.left + scene.width / 2 - innerWidth / 2) < 3 &&
+            Math.abs(scene.top + scene.height / 2 - innerHeight / 2) < 3,
+          passThrough: gravity && getComputedStyle(gravity).pointerEvents === 'none',
+        };
+      });
+      if (!layout.separated || layout.overflow || !layout.centered || !layout.passThrough) {
+        fail(`${route} ${width}px invalid responsive editorial layout: ${JSON.stringify(layout)}`);
+      }
+      await page.screenshot({ path: path.join(screenshotDir, `fluxian-${route === '/' ? 'zh' : 'en'}-${width}.png`) });
+    }
+  }
   await checkFooterVariants(page);
   await checkBrandLightThemeAndAlignment(page);
 
