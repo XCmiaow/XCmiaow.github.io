@@ -417,8 +417,11 @@ for (const collection of ['data.achievements.map', 'data.skills.map', 'data.rese
 }
 if (!profileSource.includes('/projects#practice-heading')) failures.push('ProfilePage must link to consolidated practice archive');
 const baseLayoutSource = read('src/layouts/BaseLayout.astro');
-if (!/faviconPath="\/assets\/avatar\.jpg"/.test(baseLayoutSource)) {
-  failures.push('BaseLayout must provide the existing avatar favicon');
+if (
+  !/faviconPath="\/silicon-ashes\/logo\.jpg"/.test(baseLayoutSource) ||
+  !/ogImagePath="\/silicon-ashes\/logo\.jpg"/.test(baseLayoutSource)
+) {
+  failures.push('BaseLayout must use the shared brand mark for favicon and social preview, not a portrait');
 }
 
 if (failures.length) {

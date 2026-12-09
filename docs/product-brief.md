@@ -13,3 +13,15 @@ Featured: benzene-replacement scaffold research, EngiFlow and ChemExam, in that 
 
 ## Interior
 High-density, accessible, editorial presentation. No duplicate routes or forced entrance animation. Keep original data, routes and factual boundaries. Release gate must pass.
+
+## Brand voice and knowledge sub-brand (third interview)
+- A short, thoughtful bilingual manifesto belongs in the home introduction; wording is subject to the owner's review. Avoid slogans that make unsupported claims or lengthen the hero unnecessarily.
+- 硅基余烬 / Silicon Embers is an independent editorial and educational sub-brand under FLUXIAN. Reuse existing writing and resource routes; do not build a separate duplicate navigation or site. Give the publication an editorial identity while sharing the parent brand's accessibility, typography and theme system.
+- Main navigation and important content must remain discoverable. Optional exploration may live in the gravity observatory and subtle interactive details, never behind required hidden gestures.
+- Sound is opt-in only, muted by default, reversible and independent of theme. Brief, low-level physical feedback only, with no autoplay or sound required to understand an action. Store the visitor's preference locally; no third-party audio service.
+
+## Content and tools (third interview)
+- Project detail pages prioritize static original diagrams, approved screenshots, technical documents and clearly identified research status, contribution and verification. No embedded complex interactive molecular viewer or live software simulator is required for this release. No invented evidence or unpublished results.
+- Prioritize a unified search and command palette with keyboard and visible touch entry, bilingual indexing and direct results for pages, projects, articles and learning resources. One search subsystem, no duplicated search UI. Prefer a build-time index, no server account or external API.
+- Reading progress is local, device-specific and limited to long-form articles and courses. Restore only on explicit resume or clear visitor intent; preserve anchors and back navigation. No login, cross-device tracking or analytics required.
+- Sequence: stable release and visual review; search/command palette; reading progress; optional audio and exploration polish. Evaluate each increment against mobile touch use, keyboard access, no-JavaScript fallback, reduced motion and performance. Do not implement speculative platform features.
