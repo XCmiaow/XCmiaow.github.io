@@ -1,6 +1,11 @@
 ---
 import Ferrofluid from './Ferrofluid.astro';
 
+interface Props {
+  backdrop?: boolean;
+}
+
+const { backdrop = false } = Astro.props;
 const discHalves = [
   { depth: 'depth-rear', disc: 'disc-back', sweep: 1 },
   { depth: 'depth-front', disc: 'disc-front', sweep: 0 },
@@ -18,21 +23,21 @@ const discHalves = [
     <Ferrofluid
       colors={['#c46b3f', '#7f3f2b', '#3d2119', '#14110e']}
       backgroundColor="transparent"
-      speed={0.003}
+      speed={backdrop ? 0.12 : 0.003}
       scale={1.7}
-      turbulence={1.22}
-      fluidity={0.1}
+      turbulence={backdrop ? 1.48 : 1.22}
+      fluidity={backdrop ? 0.22 : 0.1}
       rimWidth={0.34}
       sharpness={2.05}
       shimmer={1.22}
       glow={2.28}
       flowDirection="down"
       opacity={0.74}
-      mouseInteraction={true}
+      mouseInteraction={!backdrop}
       mouseStrength={0.42}
       mouseRadius={0.35}
       mouseDampening={0.24}
-      dpr={1}
+      dpr={backdrop ? 0.8 : 1}
       mixBlendMode="normal"
       className="magnetic-fluid"
     />
