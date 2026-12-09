@@ -17,8 +17,8 @@ const shellContentComponents = [
 const staticBrandPages = [
   'src/pages/index.astro',
   'src/pages/en/index.astro',
-  'src/pages/silicon-ashes/resources.astro',
-  'src/pages/en/silicon-ashes/resources.astro',
+  'src/pages/resources.astro',
+  'src/pages/en/resources.astro',
   'src/pages/silicon-ashes/writing.astro',
   'src/pages/en/silicon-ashes/writing.astro',
 ];
