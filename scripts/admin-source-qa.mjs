@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+const dir='public/admin/resources/';
+const html=fs.readFileSync(dir+'index.html','utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(ids.length,new Set(ids).size,'Duplicate admin element IDs');
+for(const file of fs.readdirSync(dir).filter(n=>n.endsWith('.js'))){
+  const result=spawnSync(process.execPath,['--check',dir+file],{stdio:'inherit'});
+  assert.equal(result.status,0,'Syntax error in '+file);
+  const source=fs.readFileSync(dir+file,'utf8');
+  for(const match of source.matchAll(/\$\('([a-z][a-z0-9-]*)'\)/g))assert.ok(ids.includes(match[1]),file+' references missing element '+match[1]);
+}
+assert.ok(!/unpkg\.com|decap-cms/i.test(fs.readFileSync('public/admin/index.html','utf8')),'Legacy external admin remains');
+console.log('Admin script syntax and DOM contracts passed.');

@@ -24,6 +24,6 @@ function transact(mode, action) {
   queue = task;
   return task;
 }
-export const readDraft = () => transact('readonly', store => store.get('current'));
-export const writeDraft = value => transact('readwrite', store => store.put(value, 'current'));
-export const clearDraft = () => transact('readwrite', store => store.delete('current'));
+export const readDraft = (key = 'current') => transact('readonly', store => store.get(key));
+export const writeDraft = (value, key = 'current') => transact('readwrite', store => store.put(value, key));
+export const clearDraft = (key = 'current') => transact('readwrite', store => store.delete(key));

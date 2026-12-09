@@ -200,3 +200,17 @@ body.study-manager {
 }
 
 .study-manager .file-row .tools button { font-size: var(--text-small); }
+
+.study-manager .studio-dialog{width:min(820px,calc(100% - 32px));max-width:820px}
+#content-studio .heading{margin-bottom:12px}
+#studio-items{margin:12px 0}
+#studio-fields{display:grid;gap:12px;margin:12px 0}
+#studio-fields label{display:grid;align-items:start;gap:6px}
+#studio-fields textarea{width:100%;min-height:108px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--bg);color:var(--ink);font:inherit;line-height:1.7}
+#studio-fields label:has(textarea):last-of-type textarea{min-height:180px}
+#studio-fields .tools select{flex:1}
+#content-studio button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+#studio-status,#history-status{color:var(--secondary);overflow-wrap:anywhere}
+.history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:12px 0}
+.history-row>div{min-width:0;overflow-wrap:anywhere}.history-row small{display:block}
+@media(max-width:720px){.study-manager .studio-dialog{width:100%;max-width:100%}.history-row{flex-wrap:wrap}}
