@@ -38,8 +38,7 @@
   --text-small: 0.875rem;
   --text-body: 1rem;
   --text-item: clamp(1rem, 1.35vw, 1.2rem);
-  --font-editorial:
-    'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, Georgia, serif;
+  --font-editorial: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, SimSun, Georgia, serif;
   --font-sans: var(--font-editorial);
   --font-display: var(--font-sans);
   --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
