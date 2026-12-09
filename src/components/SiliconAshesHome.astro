@@ -18,7 +18,7 @@ const profile = getProfile(lang);
 const base = isZh ? '' : '/en';
 const posts = (await getCollection('blog', ({ data }) => data.lang === lang && !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 4);
+  .slice(0, 3);
 const sections = [
   { id: 'about', label: isZh ? '关于' : 'About' },
   { id: 'works', label: isZh ? '项目' : 'Projects' },
@@ -28,6 +28,9 @@ const sections = [
 ---
 
 <div class="editorial-home" data-editorial-home>
+  <div class="gravity-background" aria-hidden="true">
+    <div class="gravity-window"><EmberField backdrop /></div>
+  </div>
   <aside class="editorial-identity">
     <h1>{copy.hero.title}</h1>
     <p class="identity-name">{profile.person.name}</p>
@@ -42,14 +45,15 @@ const sections = [
     </div>
   </aside>
   <div class="editorial-right">
-    <div class="gravity-background" aria-hidden="true">
-      <div class="gravity-window"><EmberField /></div>
-    </div>
     <div class="editorial-content">
       <section id="about">
         <h2>{sections[0].label}</h2>
         <p class="intro">{profile.education.school} · {profile.education.major}</p>
-        <p>{profile.research.summary}</p>
+        <p>
+          {isZh
+            ? '研究分子几何、构象与化学信息学；开发科研自动化和教学软件。'
+            : 'Molecular geometry, conformational analysis, cheminformatics, and software for research and teaching.'}
+        </p>
         <a class="inline-link" href={routePath('about', lang)}>{isZh ? '关于硅基余烬' : 'About silicon-embers'} ↗</a>
       </section>
       <section id="works">
@@ -57,7 +61,6 @@ const sections = [
         <div class="editorial-list">
           {projects.map((project) => (
             <a class="editorial-entry project-entry" href={`${base}${project.path}`}>
-              <span class="entry-meta">{project[lang].status}</span>
               <div>
                 <h3>{project[lang].title} <span class="entry-arrow" aria-hidden="true">↗</span></h3>
                 <p>{project[lang].summary}</p>
@@ -99,10 +102,7 @@ const sections = [
           </a>
         </div>
       </section>
-      <p class="editorial-credit">
-        <a href={routePath('observatory', lang)}>{isZh ? '品牌视觉实验' : 'Visual experiment'}</a>
-        · <a href="https://brittanychiang.com/" target="_blank" rel="noopener noreferrer">Brittany Chiang</a>
-      </p>
+      <a class="inline-link" href={routePath('observatory', lang)}>{isZh ? '视觉实验' : 'Visual experiment'} ↗</a>
     </div>
   </div>
 </div>
@@ -113,6 +113,7 @@ const sections = [
     display: grid;
     grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
     align-items: start;
+    isolation: isolate;
     gap: clamp(40px, 7vw, 96px);
     width: min(100%, 1120px);
     margin-inline: auto;
@@ -122,6 +123,7 @@ const sections = [
   .editorial-identity {
     position: sticky;
     top: 48px;
+    z-index: 1;
     min-width: 0;
   }
 
@@ -211,33 +213,35 @@ const sections = [
 
   .editorial-right {
     position: relative;
-    isolation: isolate;
+    z-index: 1;
     min-width: 0;
   }
 
   .gravity-background {
-    position: sticky;
-    top: 0;
-    height: 0;
+    position: fixed;
+    inset: 0;
     z-index: 0;
     pointer-events: none;
   }
 
   .gravity-window {
     position: absolute;
-    inset: 0 0 auto;
-    height: min(76vh, 580px);
+    inset: 0;
     overflow: clip;
     pointer-events: none;
-    opacity: 0.10;
+    opacity: 0.12;
+    mask-image: radial-gradient(ellipse at center, #000 0 38%, transparent 88%);
   }
 
   :global(html[data-theme='dark']) .gravity-window {
-    opacity: 0.22;
+    opacity: 0.34;
   }
 
   .gravity-window :global(.ember-stage) {
-    --hole-size: min(90%, 480px);
+    --hole-size: min(66vw, 68vh, 760px);
+    --hole-x: 50%;
+    --hole-y: 50%;
+    mask-image: none;
   }
 
   .editorial-content {
@@ -245,7 +249,7 @@ const sections = [
     z-index: 1;
     display: grid;
     min-width: 0;
-    gap: var(--space-8);
+    gap: var(--space-7);
   }
 
   .editorial-content section {
@@ -281,7 +285,7 @@ const sections = [
     display: grid;
     grid-template-columns: minmax(0, 112px) minmax(0, 1fr);
     gap: var(--space-4);
-    padding: var(--space-5) var(--space-2);
+    padding: var(--space-4) var(--space-2);
     border-bottom: 1px solid var(--line);
     transition: background-color 180ms ease;
   }
@@ -320,13 +324,9 @@ const sections = [
     transform: translate(2px, -2px);
   }
 
+  .project-entry,
   .resource-entry {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .editorial-content .editorial-credit {
-    margin: 0;
-    font-size: var(--text-small);
   }
 
   @media (max-height: 650px) {
@@ -358,11 +358,15 @@ const sections = [
     }
 
     .gravity-window {
-      opacity: 0.05;
+      opacity: 0.07;
+    }
+
+    .gravity-window :global(.ember-stage) {
+      --hole-size: min(88vw, 62vh, 560px);
     }
 
     :global(html[data-theme='dark']) .gravity-window {
-      opacity: 0.09;
+      opacity: 0.18;
     }
   }
 
