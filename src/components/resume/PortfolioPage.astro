@@ -30,12 +30,9 @@ const title = isIndex
       : (detail?.title ?? '');
 const sections = detail
   ? [
-      [isZh ? '研究问题与需求' : 'Problem', detail.problem],
       [isZh ? '技术路线' : 'Approach', detail.method],
       [isZh ? '个人贡献' : 'Contribution', detail.role],
-      [isZh ? '实际进展' : 'Results', detail.result],
-      [isZh ? '验证与限制' : 'Validation', detail.validation],
-      [isZh ? '公开范围' : 'Availability', detail.boundary],
+      [isZh ? '成果' : 'Results', detail.result],
     ]
   : [];
 const lab = isZh
@@ -59,17 +56,7 @@ const description = detail?.summary ?? title;
       {page !== 'projects' && <a href={routePath('projects', lang)}>{isZh ? '作品集' : 'Portfolio'}</a>}
     </nav>
     <h1>{title}</h1>
-    {detail && <p class="status">{detail.status}</p>}
     {detail && <p class="intro">{detail.summary}</p>}
-    {
-      isIndex && (
-        <p class="intro">
-          {isZh
-            ? '计算化学、科研自动化与 AI 工程实践。'
-            : 'Computational chemistry, scientific automation and AI engineering.'}
-        </p>
-      )
-    }
   </header>
 
   <div class="container portfolio-body">
@@ -78,10 +65,7 @@ const description = detail?.summary ?? title;
         <>
           <PortfolioProjects lang={lang} />
           <div class="related-links">
-            <a class="btn" href={routePath('computing-lab', lang)}>
-              {isZh ? '计算化学实验室' : 'Computing lab'}
-            </a>
-            <a class="btn" href={routePath('cv', lang)}>
+            <a class="btn" href={routePath('resume-academic', lang)}>
               {isZh ? '科研简历' : 'Curriculum vitae'}
             </a>
           </div>
@@ -177,12 +161,6 @@ const description = detail?.summary ?? title;
     overflow-wrap: anywhere;
   }
 
-  .status {
-    margin: var(--space-4) 0 0;
-    color: var(--secondary);
-    font-size: var(--text-small);
-  }
-
   .intro {
     max-width: var(--reading-width);
     margin: var(--space-4) 0 0;
@@ -234,8 +212,8 @@ const description = detail?.summary ?? title;
   @media (max-width: 720px) {
     .case-index section {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-3);
-      padding-block: var(--space-5);
+      gap: var(--space-2);
+      padding-block: var(--space-4);
     }
   }
 </style>
