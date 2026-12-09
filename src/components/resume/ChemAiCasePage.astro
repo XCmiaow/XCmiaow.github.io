@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { chemAiModuleCount, chemAiModuleIds, type SiteLang } from '../../data/resumeCatalog';
+import { chemAiModuleIds, type SiteLang } from '../../data/resumeCatalog';
 import { getClaims } from '../../lib/resumeData';
 
 interface Props {
@@ -30,19 +30,17 @@ const labels: Record<(typeof chemAiModuleIds)[number], [string, string]> = {
 const copy = isZh
   ? {
       title: 'ChemAI Lab | 方绪杰',
-      lead: '面向化学研究训练的机器学习与量子化学平台（架构与学习规划）。',
+      lead: '化学机器学习与量子化学研究训练框架。',
       architecture: '模块架构',
-      count: '个稳定模块标识',
-      boundary: '可信度边界',
+      boundary: '研究基础',
       roadmap: '学习路线',
       profile: '回到项目区',
     }
   : {
       title: 'ChemAI Lab | Xujie Fang',
-      lead: 'A machine learning and quantum chemistry training platform (architecture and learning plan).',
+      lead: 'A framework for machine learning and quantum chemistry research training.',
       architecture: 'Module Architecture',
-      count: 'stable module IDs',
-      boundary: 'Credibility Boundary',
+      boundary: 'Research foundations',
       roadmap: 'Learning Roadmap',
       profile: 'Back to projects',
     };
@@ -76,7 +74,7 @@ const roadmap = isZh
   </section>
   <div class="container case-sections">
     <section id="architecture">
-      <div class="section-line"><h2>{copy.architecture}</h2><span>{chemAiModuleCount} {copy.count}</span></div><div
+      <div class="section-line"><h2>{copy.architecture}</h2></div><div
         class="module-grid"
       >
         {
@@ -113,7 +111,6 @@ const roadmap = isZh
             <>
               <h3>{claim.title}</h3>
               <p>{claim.claim}</p>
-              <p>{claim.boundary}</p>
             </>
           </div>
         )
