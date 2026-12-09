@@ -111,7 +111,7 @@ async function checkBrandHomeBounds(page) {
     [1024, 430.08],
     [1440, 560],
   ]);
-  const homeRoutes = ['/', '/en/'];
+  const homeRoutes = ['/observatory/', '/en/observatory/'];
   const intersects = (a, b) =>
     a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2;
 
@@ -225,7 +225,7 @@ async function checkAccretionOcclusion(browser) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       for (const theme of ['dark', 'light']) {
-        await page.goto(`${base}/`, { waitUntil: 'load' });
+        await page.goto(`${base}/observatory/`, { waitUntil: 'load' });
         await waitForSettledPage(page);
         await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
         await page.addStyleTag({
@@ -351,7 +351,7 @@ async function checkEmberAnimationHotPath(browser) {
     });
     await probePage.route('https://cloud.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
     await probePage.route('https://gateway.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
-    await probePage.goto(`${base}/`, { waitUntil: 'load' });
+    await probePage.goto(`${base}/observatory/`, { waitUntil: 'load' });
     await waitForSettledPage(probePage);
     await probePage.waitForFunction(
       () => document.querySelector('[data-ember-canvas]')?.getAttribute('data-ember-ready') === 'true',
@@ -469,7 +469,7 @@ async function checkEmberParticlePresence(browser) {
       { width: 390, height: 844 },
     ]) {
       await particlePage.setViewportSize(viewport);
-      await particlePage.goto(`${base}/`, { waitUntil: 'load' });
+      await particlePage.goto(`${base}/observatory/`, { waitUntil: 'load' });
       await waitForSettledPage(particlePage);
       await particlePage.waitForFunction(
         () => document.querySelector('[data-ember-canvas]')?.getAttribute('data-ember-ready') === 'true',
@@ -560,7 +560,7 @@ async function checkEmberFrameBudget(browser) {
     try {
       await samplePage.route('https://cloud.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
       await samplePage.route('https://gateway.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
-      await samplePage.goto(`${base}/`, { waitUntil: 'load' });
+      await samplePage.goto(`${base}/observatory/`, { waitUntil: 'load' });
       await waitForSettledPage(samplePage);
       await samplePage.bringToFront();
       await samplePage.locator('[data-ember-ready]').waitFor();
@@ -844,6 +844,29 @@ try {
   await checkEmberParticlePresence(browser);
   await checkEmberFrameBudget(browser);
   await checkBrandHomeBounds(page);
+  for (const route of ['/', '/en/']) {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${base}${route}`, { waitUntil: 'load' });
+      const layout = await page.evaluate(() => {
+        const left = document.querySelector('.editorial-identity');
+        const right = document.querySelector('.editorial-right');
+        const backdrop = right?.querySelector('.gravity-window');
+        return {
+          left: left?.getBoundingClientRect().right,
+          right: right?.getBoundingClientRect().left,
+          sticky: left && getComputedStyle(left).position,
+          backdrop: backdrop && getComputedStyle(backdrop).pointerEvents,
+          overflow: document.documentElement.scrollWidth > innerWidth + 1,
+        };
+      });
+      if (layout.overflow || layout.backdrop !== 'none') fail(`${route}: invalid editorial backdrop or overflow`);
+      if (width >= 1000 && (layout.sticky !== 'sticky' || layout.left > layout.right)) {
+        fail(`${route}: desktop identity and content columns are not separated`);
+      }
+      await page.screenshot({ path: path.join(screenshotDir, `editorial-${route === '/' ? 'zh' : 'en'}-${width}.png`), fullPage: false });
+    }
+  }
   await checkFooterVariants(page);
   await checkBrandLightThemeAndAlignment(page);
 
