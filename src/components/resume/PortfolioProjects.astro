@@ -24,9 +24,9 @@ const groups = [
       <section class="portfolio-group" aria-label={group.title}>
         <GroupHeading class="group-name">{group.title}</GroupHeading>
         <div class="project-grid">
-          {
-            group.items.map((project) => <ProjectEntry {project} {lang} {nested} />)
-          }
+          {group.items.map((project) => (
+            <ProjectEntry {project} {lang} {nested} />
+          ))}
         </div>
       </section>
     ))
