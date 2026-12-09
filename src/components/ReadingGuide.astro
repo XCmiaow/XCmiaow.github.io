@@ -10,7 +10,8 @@ const isZh = lang === 'zh';
 
 <aside class="reading-guide" data-reading-guide data-target={target} hidden>
   <div class="reading-progress">
-    <label>{isZh ? '阅读进度' : 'Reading progress'} <output>0%</output>
+    <label>
+      {isZh ? '阅读进度' : 'Reading progress'} <output>0%</output>
       <progress max="100" value="0"></progress>
     </label>
   </div>
@@ -70,7 +71,10 @@ const isZh = lang === 'zh';
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', schedule);
     guide.querySelector('[data-reading-top]')?.addEventListener('click', () => {
-      content.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      content.scrollIntoView({
+        block: 'start',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
     });
     schedule();
   }
