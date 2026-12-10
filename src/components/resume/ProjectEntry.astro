@@ -1,5 +1,4 @@
 ---
-import TrackStatus from '../TrackStatus.astro';
 import projects from '../../data/portfolio.json';
 import type { SiteLang } from '../../lib/siteRoutes';
 
@@ -24,11 +23,6 @@ const tags: Record<string, string[]> = {
   'wood-architecture': ['Spatial design', '3D modeling', 'Drawings'],
   momo: ['Blender', 'Rendering', 'Animation'],
 };
-const statusState = /发布|release available/i.test(detail.status)
-  ? 'released'
-  : /准备中|进行中|开发|in preparation|in progress|development/i.test(detail.status)
-    ? 'active'
-    : undefined;
 const href = `${isZh ? '' : '/en'}${project.path}`;
 ---
 
@@ -52,7 +46,6 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
     <Heading class="work-title">{detail.title} <span class="project-arrow" aria-hidden="true">↗</span></Heading>
     <p>{detail.summary}</p>
     {featured && <p class="featured-contribution">{detail.role}</p>}
-    <p class="project-status"><TrackStatus label={detail.status} state={statusState} /></p>
     <ul class="project-tags" aria-label={isZh ? '技术与方法' : 'Tools and methods'}>
       {(tags[project.id] ?? []).map((tag) => <li>{tag}</li>)}
     </ul>
@@ -74,7 +67,8 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
 
   .project-row:hover,
   .project-row:focus-visible {
-    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    backdrop-filter: blur(8px);
   }
 
   .project-visual {
