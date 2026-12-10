@@ -1,6 +1,9 @@
 ---
 import DocumentLayout from './DocumentLayout.astro';
-import HeaderTools from '../components/HeaderTools.astro';
+import BrandNav from '../components/silicon-embers/BrandNav.astro';
+import { siliconEmbersHomeCopy } from '../data/siliconEmbersHome';
+import { brandNavigation } from '../lib/brandNavigation';
+import { routePath } from '../lib/siteRoutes';
 import SiliconEmbersFooter from '../components/silicon-embers/SiliconEmbersFooter.astro';
 
 export interface Props {
@@ -28,6 +31,13 @@ const publicVariantLabels = {
 const variantItems = Object.entries(publicVariantLabels) as Array<[keyof typeof publicVariantLabels, string]>;
 const canonicalPath = variantRoutes[variant][lang];
 const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
+const navCopy = {
+  ...siliconEmbersHomeCopy[lang],
+  brand: 'FLUXIAN',
+  homeHref: routePath('brand-home', lang),
+  nav: brandNavigation(lang),
+  switchHref: alternatePath,
+};
 ---
 
 <DocumentLayout
@@ -40,12 +50,8 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
   {alternatePath}
   bodyClass="a4-page"
 >
-  <div class="toolbar no-print">
-    <div class="ls">
-      <a href={variantRoutes[variant].zh} data-lang="zh" class:list={[{ active: isZh }]}>中文</a>
-      <span class="ls-sep">|</span>
-      <a href={variantRoutes[variant].en} data-lang="en" class:list={[{ active: !isZh }]}>EN</a>
-    </div>
+  <BrandNav copy={navCopy} />
+  <div class="toolbar no-print" role="group" aria-label={isZh ? '简历工具' : 'Resume tools'}>
     <div class="variant-switch" aria-label={isZh ? '简历版本' : 'Resume versions'}>
       {
         variantItems.map(([key, label]) => (
@@ -55,9 +61,7 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
         ))
       }
     </div>
-    <a href={isZh ? '/' : '/en/'} class="btn">{isZh ? '主站' : 'Home'}</a>
     <a href={isZh ? '/profile/' : '/en/profile/'} class="btn">{isZh ? '个人档案' : 'Profile'}</a>
-    <HeaderTools {lang} />
     <button class="btn primary" type="button" data-print-resume>{isZh ? '打印 / 保存 PDF' : 'Print / Save PDF'}</button>
   </div>
 
@@ -82,21 +86,21 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
     }
     body.a4-page {
       font-family: var(--font-sans);
-      background: #eeeae1;
-      color: #1a1a1a;
+      background: var(--brand-background);
+      color: var(--ink);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px;
+      padding: 0 0 24px;
     }
     .toolbar {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      margin: 20px auto;
+      max-width: var(--frame-width);
+      flex-wrap: wrap;
+      justify-content: center;
       background: rgba(255, 255, 255, 0.9);
       padding: 10px 20px;
       border: 1px solid #ded8cb;
@@ -193,6 +197,7 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       width: 210mm;
       min-height: 297mm;
       background: #fff;
+      color: #1a1a1a;
       padding: 17mm 18mm 16mm;
       box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
     }
@@ -335,14 +340,14 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       body.a4-page {
         display: block;
         align-items: stretch;
-        padding: 12px;
-        background: #eeeae1;
+        padding: 0 0 12px;
+        background: var(--brand-background);
       }
       .toolbar {
         position: static;
         flex-wrap: wrap;
         justify-content: center;
-        width: 100%;
+        width: var(--frame-width);
         padding: 10px 12px;
       }
       .variant-switch {
@@ -354,7 +359,8 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
       }
       .sheet {
         display: block;
-        width: 100%;
+        width: var(--frame-width);
+        margin-inline: auto;
         max-width: 100%;
         min-width: 0;
         min-height: auto;
@@ -429,7 +435,8 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
         background: #fff;
         padding: 0;
       }
-      .toolbar {
+      .toolbar,
+      .sa-nav {
         display: none !important;
       }
       .sheet {
