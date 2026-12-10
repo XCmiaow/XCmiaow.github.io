@@ -42,22 +42,28 @@ const { profile } = Astro.props;
     observer.observe(root, {
       subtree: true,
       attributes: true,
-      attributeFilter: ['open', 'hidden', 'aria-modal'],
+      attributeFilter: ['open', 'hidden', 'aria-modal', 'data-gravity', 'data-reading-focus'],
       childList: true,
     });
-    observer.observe(root, { attributes: true, attributeFilter: ['data-gravity', 'data-reading-focus'] });
     window.addEventListener('fluxian:preferences', sync);
     window.addEventListener('pagehide', (event) => {
       if (!event.persisted) observer.disconnect();
     });
     window.addEventListener('pageshow', sync);
+    let previousOpacity = 0;
+    let transition: Animation | undefined;
     document.addEventListener('astro:before-swap', () => {
-      root.setAttribute('data-gravity-transition', '');
+      previousOpacity = Number(getComputedStyle(background).opacity);
     });
     document.addEventListener('astro:after-swap', () => {
-      root.setAttribute('data-gravity-transition', '');
       sync();
-      window.setTimeout(() => root.removeAttribute('data-gravity-transition'), 850);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion !== 'full') return;
+      const targetOpacity = Number(getComputedStyle(background).opacity);
+      transition?.cancel();
+      transition = background.animate([{ opacity: previousOpacity }, { opacity: targetOpacity }], {
+        duration: 720,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      });
     });
     document.addEventListener('astro:page-load', sync);
     sync();
