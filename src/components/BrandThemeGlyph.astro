@@ -1,0 +1,26 @@
+<span class="aperture" aria-hidden="true"><span></span></span>
+
+<style>
+  .aperture {
+    position: relative;
+    display: grid;
+    width: 1.05rem;
+    height: 1.05rem;
+    place-items: center;
+    border-radius: 50%;
+    transition: transform 260ms ease;
+  }
+
+  .aperture span {
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 50%;
+    background: linear-gradient(90deg, currentColor 0 50%, transparent 50%);
+  }
+
+  :global([data-theme-toggle]:hover) .aperture,
+  :global([data-theme-toggle]:focus-visible) .aperture,
+  :global([data-theme-toggle][aria-pressed='true']) .aperture {
+    transform: rotate(180deg);
+  }
+</style>
