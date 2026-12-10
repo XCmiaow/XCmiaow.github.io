@@ -122,6 +122,17 @@ async function checkMetadataAndShell(page, route) {
     fail(`${route.path}: legacy brand remains in public footer`);
   }
   if (navCount !== 1) fail(`${route.path}: expected one shared navigation, found ${navCount}`);
+  if (navCount === 1) {
+    const header = page.locator(navSelector);
+    if ((await header.locator('nav a').filter({ hasText: /^(主站|Home)$/ }).count()) !== 1)
+      fail(`${route.path}: expected a labeled home navigation entry`);
+    const controls = await header.locator('.fx-header-tools').evaluate((el) => {
+      const theme = el.querySelector('[data-theme-toggle]');
+      const search = el.querySelector('[data-command-open]');
+      return !!theme && !!search && !!(theme.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    if (!controls) fail(`${route.path}: search must follow the theme switch`);
+  }
   if (footerCount !== 1) fail(`${route.path}: expected one shared footer, found ${footerCount}`);
 }
 
@@ -169,6 +180,9 @@ async function checkRoute(page, route) {
     if (!typography.latin || !typography.italic || !typography.chinese || !typography.body.includes('Source Serif 4 Variable')) {
       fail(`${route.path}: self-hosted serif fonts did not load: ${JSON.stringify(typography)}`);
     }
+  }
+  if (route.id === 'brand-home' && (await page.locator('.motto blockquote').innerText()) !== 'We must know. We shall know.') {
+    fail(`${route.path}: the motto must be on one line`);
   }
   if (route.id === 'brand-home' && !(await page.locator('.motto figcaption').innerText()).includes('David Hilbert')) {
     fail(`${route.path}: motto lacks author attribution`);
@@ -439,7 +453,7 @@ async function checkMobileContactRow(page) {
 
 async function checkInteractions(page) {
   await page.goto(`${previewBase}/`, { waitUntil: 'load' });
-  await page.locator('.sa-nav a[href="/en/"]').click();
+  await page.locator('.sa-nav .language-link[href="/en/"]').click();
   await page.waitForURL(`${previewBase}/en/`);
 
   await page.goto(`${previewBase}/profile`, { waitUntil: 'load' });
