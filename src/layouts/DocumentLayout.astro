@@ -1,5 +1,6 @@
 ---
 import PwaRuntime from '../components/PwaRuntime.astro';
+import ContactDialogs from '../components/silicon-embers/ContactDialogs.astro';
 import SecurityMeta from '../components/SecurityMeta.astro';
 import ThemeRuntime from '../components/ThemeRuntime.astro';
 import DisplaySettings from '../components/DisplaySettings.astro';
@@ -120,6 +121,11 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
   >
     {gravityProfile && <GravityBackground profile={gravityProfile} />}
     <slot />
+    {
+      gravityProfile && (
+        <ContactDialogs lang={lang === 'en' ? 'en' : 'zh'} study={/^\/(en\/)?resources\/?$/.test(Astro.url.pathname)} />
+      )
+    }
     <CommandPalette {lang} />
     <ReadingProgress {lang} />
     <ThemeRuntime />
