@@ -30,7 +30,7 @@ export function getStaticPaths() {
         {
           ['--bg', '--ink', '--accent', '--muted', '--brand-glass', '--brand-glass-strong'].map((token) => (
             <div>
-              <span class="swatch" style={`background: var(${token})`}></span>
+              <span class="swatch" style={`background: var(${token})`} />
               <code>{token}</code>
             </div>
           ))
