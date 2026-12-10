@@ -1907,7 +1907,7 @@ html[data-reading-size='large'] :is(.article-page .prose, .course-prose) {
 }
 
 .resume-site .fx-masthead::after {
-  inset-inline-start: max(var(--site-gutter), calc((100% - var(--editorial-width)) / 2));
+  inset-inline-start: 0;
 }
 
 .fx-masthead :is(.nav-links, nav) a {
