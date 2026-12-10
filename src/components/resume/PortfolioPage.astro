@@ -3,6 +3,8 @@ import CrystalHeading from '../CrystalHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PortfolioProjects from './PortfolioProjects.astro';
 import FeaturedCaseStudy from './FeaturedCaseStudy.astro';
+import ProjectDetailLayout from './ProjectDetailLayout.astro';
+import ScientificMedia from '../ScientificMedia.astro';
 import ModelingCasePage from './ModelingCasePage.astro';
 import AiKmPage from './AiKmPage.astro';
 import ChemAiCasePage from './ChemAiCasePage.astro';
@@ -18,6 +20,7 @@ const { lang, page } = Astro.props;
 const isZh = lang === 'zh';
 const project = projects.find((item) => item.id === page);
 const detail = project?.[lang];
+const variant = project?.group === 'research' ? 'research' : project?.group === 'software' ? 'engineering' : 'creation';
 const isIndex = page === 'projects';
 const featuredId = page === 'bioisosteres' || page === 'engiflow' ? page : undefined;
 const title = isIndex ? (isZh ? '科研与工程作品集' : 'Research & Engineering Portfolio') : (detail?.title ?? '');
@@ -27,6 +30,8 @@ const sections: [string, string][] = detail
       [isZh ? '个人贡献' : 'Contribution', detail.role],
       [isZh ? '成果与进展' : 'Results and progress', detail.result],
       [isZh ? '验证' : 'Validation', detail.validation],
+      [isZh ? '问题与目标' : 'Problem and objectives', detail.problem],
+      [isZh ? '范围与局限' : 'Scope and limitations', detail.boundary],
     ]
   : [];
 const description = detail?.summary ?? title;
@@ -40,7 +45,6 @@ const description = detail?.summary ?? title;
     </nav>
     <h1>{title}</h1>
     {detail && <p class="intro">{detail.summary}</p>}
-    {detail && <p class="case-status">{detail.status}</p>}
   </header>
 
   <div class="container portfolio-body">
@@ -54,16 +58,27 @@ const description = detail?.summary ?? title;
             </a>
           </div>
         </>
-      ) : detail ? (
-        <>
-          <nav class="case-nav" aria-label={isZh ? '案例目录' : 'Case contents'}>
+      ) : detail && project ? (
+        <ProjectDetailLayout {variant}>
+          <nav slot="contents" class="case-nav" aria-label={isZh ? '案例目录' : 'Case contents'}>
             {featuredId && <a href="#case-question">{isZh ? '核心问题' : 'Core question'}</a>}
             {featuredId && <a href="#case-method-title">{isZh ? '工作流' : 'Workflow'}</a>}
             {sections.map(([heading], index) => (
               <a href={`#case-section-${index + 1}`}>{heading}</a>
             ))}
           </nav>
-          {featuredId && <FeaturedCaseStudy id={featuredId} {lang} />}
+          {featuredId ? (
+              <FeaturedCaseStudy id={featuredId} {lang} />
+            ) : (
+              <ScientificMedia
+                src={`/assets/project-diagrams/${project.id}.svg`}
+                alt={detail.title}
+                caption={isZh ? '项目技术示意图（非原始成果图）' : 'Project illustration (not original outcome data)'}
+                wide
+                width={160}
+                height={100}
+              />
+            )}
           <div class="case-index">
             {sections.map(([heading, body], index) => (
               <section id={`case-section-${index + 1}`}>
@@ -75,7 +90,7 @@ const description = detail?.summary ?? title;
           <a class="btn" href={routePath('projects', lang)}>
             {isZh ? '全部项目' : 'All projects'}
           </a>
-        </>
+        </ProjectDetailLayout>
       ) : null
     }
   </div>
@@ -175,13 +190,6 @@ const description = detail?.summary ?? title;
     margin: var(--space-4) 0 0;
     color: var(--muted);
     font-size: var(--lead-size);
-  }
-
-  .case-status {
-    margin: var(--space-3) 0 0;
-    color: var(--secondary);
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
   }
 
   .portfolio-body {
