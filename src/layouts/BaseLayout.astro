@@ -76,17 +76,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
           aria-pressed="false"
           aria-label={isZh ? '切换明暗模式' : 'Toggle color mode'}
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-            ><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"
-            ></path></svg
-          >
+          <BrandThemeGlyph />
         </button>
         <button
           class="icon-btn menu-btn"
