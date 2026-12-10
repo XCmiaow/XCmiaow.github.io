@@ -123,7 +123,7 @@ async function checkBrandHomeBounds(page) {
             passThrough: background && getComputedStyle(background).pointerEvents === 'none',
           };
         });
-        const expectedOpacity = width <= 900 ? (theme === 'dark' ? 0.53 : 0.25) : (theme === 'dark' ? 0.75 : 0.36);
+        const expectedOpacity = width <= 900 ? (theme === 'dark' ? 0.62 : 0.31) : (theme === 'dark' ? 0.84 : 0.43);
         if (geometry.count !== 1 || !geometry.centered || !geometry.passThrough || geometry.overflow || Math.abs(geometry.shadowRatio - 0.377) > 0.002 || Math.abs(geometry.opacity - expectedOpacity) > 0.01) {
           fail(`${route} ${width}px ${theme} invalid homepage gravity field: ${JSON.stringify(geometry)}`);
         }

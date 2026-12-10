@@ -2,6 +2,7 @@
 import PwaRuntime from '../components/PwaRuntime.astro';
 import SecurityMeta from '../components/SecurityMeta.astro';
 import ThemeRuntime from '../components/ThemeRuntime.astro';
+import DisplaySettings from '../components/DisplaySettings.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
 import { absoluteUrl } from '../data/siteConfig';
@@ -44,8 +45,14 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
       (function () {
         var root = document.documentElement;
         try {
-          if (localStorage.getItem('resume-theme') === 'light') root.removeAttribute('data-theme');
-          else root.setAttribute('data-theme', 'dark');
+          var theme = localStorage.getItem('resume-theme');
+          if (theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
+            root.removeAttribute('data-theme');
+          } else root.setAttribute('data-theme', 'dark');
+          root.dataset.motion = localStorage.getItem('fluxian-motion') || 'full';
+          root.dataset.readingSize = localStorage.getItem('fluxian-reading-size') || 'standard';
+          root.dataset.gravity = localStorage.getItem('fluxian-gravity-disabled') === 'true' ? 'off' : 'on';
+          root.dataset.readingFocus = localStorage.getItem('fluxian-reading-focus') || 'false';
         } catch {
           root.setAttribute('data-theme', 'dark');
         }
@@ -101,5 +108,6 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
     <CommandPalette {lang} />
     <ReadingProgress {lang} />
     <ThemeRuntime />
+    <DisplaySettings {lang} />
   </body>
 </html>

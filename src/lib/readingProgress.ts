@@ -12,9 +12,36 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement) {
     const value = Number(localStorage.getItem(key));
     saved = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
   } catch {}
-  if (prose.scrollHeight <= innerHeight) return;
   prose.before(panel);
   panel.hidden = false;
+  const save = panel.querySelector<HTMLButtonElement>('[data-reading-save]');
+  if (save && prose.closest('.article-page')) {
+    const savedKey = 'fluxian-saved:' + location.pathname.replace(/\/$/, '');
+    let bookmarked = false;
+    try {
+      bookmarked = localStorage.getItem(savedKey) === 'true';
+    } catch {}
+    const syncSave = () => {
+      save.setAttribute('aria-pressed', String(bookmarked));
+      save.textContent = bookmarked ? (save.dataset.savedLabel ?? '') : (save.dataset.saveLabel ?? '');
+    };
+    save.hidden = false;
+    syncSave();
+    save.addEventListener('click', () => {
+      bookmarked = !bookmarked;
+      try {
+        localStorage.setItem(savedKey, String(bookmarked));
+      } catch {}
+      syncSave();
+    });
+  }
+  if (prose.scrollHeight <= innerHeight) {
+    progress.hidden = true;
+    const percent = panel.querySelector<HTMLElement>('[data-reading-percent]');
+    if (percent) percent.hidden = true;
+    if (!save || save.hidden) panel.hidden = true;
+    return;
+  }
   const indicator = panel.querySelector<HTMLElement>('[data-reading-percent]');
   const outline = panel.querySelector<HTMLDetailsElement>('[data-reading-outline]');
   const headings = Array.from(prose.querySelectorAll<HTMLElement>('h2[id], h3[id]'));

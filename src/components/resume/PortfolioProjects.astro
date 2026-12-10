@@ -18,10 +18,32 @@ const groups = [
 ].map((group) => ({ ...group, items: projects.filter((project) => project.group === group.id) }));
 ---
 
-<div class="portfolio-groups">
+<div class="portfolio-groups" data-portfolio-filter>
+  {
+    !nested && (
+      <div class="portfolio-controls" hidden data-portfolio-controls>
+        <label>
+          {isZh ? '项目分类' : 'Category'}
+          <select data-project-group>
+            <option value="all">{isZh ? '全部' : 'All'}</option>
+            {groups.map((group) => (
+              <option value={group.id}>{group.title}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {isZh ? '搜索项目与技术' : 'Search projects and methods'}
+          <input type="search" data-project-query />
+        </label>
+        <p data-project-empty hidden role="status">
+          {isZh ? '未找到匹配项目。' : 'No matching projects.'}
+        </p>
+      </div>
+    )
+  }
   {
     groups.map((group) => (
-      <section class="portfolio-group" aria-label={group.title}>
+      <section class="portfolio-group" aria-label={group.title} data-project-group-id={group.id}>
         <GroupHeading class="group-name">{group.title}</GroupHeading>
         <div class="project-grid">
           {group.items.map((project) => (
@@ -33,7 +55,71 @@ const groups = [
   }
 </div>
 
+<script>
+  document.querySelectorAll<HTMLElement>('[data-portfolio-filter]').forEach((root) => {
+    const controls = root.querySelector<HTMLElement>('[data-portfolio-controls]');
+    const category = root.querySelector<HTMLSelectElement>('[data-project-group]');
+    const query = root.querySelector<HTMLInputElement>('[data-project-query]');
+    const empty = root.querySelector<HTMLElement>('[data-project-empty]');
+    if (!controls || !category || !query || !empty) return;
+    const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-project-group-id]'));
+    const update = () => {
+      const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let count = 0;
+      for (const group of groups) {
+        const allowed = category.value === 'all' || group.dataset.projectGroupId === category.value;
+        let visible = 0;
+        group.querySelectorAll<HTMLElement>('[data-project]').forEach((card) => {
+          const text = (card.textContent ?? '').toLowerCase();
+          card.hidden = !allowed || !terms.every((term) => text.includes(term));
+          if (!card.hidden) visible += 1;
+        });
+        group.hidden = visible === 0;
+        count += visible;
+      }
+      empty.hidden = count !== 0;
+    };
+    controls.hidden = false;
+    category.addEventListener('change', update);
+    query.addEventListener('input', update);
+    update();
+  });
+</script>
+
 <style>
+  .portfolio-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+  }
+
+  .portfolio-controls label {
+    display: grid;
+    flex: 1 1 180px;
+    min-width: 0;
+    gap: 4px;
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .portfolio-controls :is(select, input) {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .portfolio-controls[hidden],
+  .portfolio-group[hidden],
+  .portfolio-groups :global([data-project][hidden]) {
+    display: none;
+  }
+
   .portfolio-groups {
     display: grid;
     gap: var(--space-7);

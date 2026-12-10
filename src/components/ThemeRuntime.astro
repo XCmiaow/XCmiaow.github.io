@@ -8,8 +8,10 @@
       return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     }
 
+    var systemTheme = window.matchMedia('(prefers-color-scheme: light)');
+    var preference = 'dark';
     function resolveTheme(value) {
-      return value === 'light' ? 'light' : 'dark';
+      return value === 'light' || (value === 'system' && systemTheme.matches) ? 'light' : 'dark';
     }
 
     function syncButtons(theme) {
@@ -20,13 +22,15 @@
       });
     }
 
-    function applyTheme(theme, persist) {
+    function applyTheme(value, persist) {
+      preference = value === 'light' || value === 'system' ? value : 'dark';
+      var theme = resolveTheme(preference);
       if (theme === 'dark') root.setAttribute('data-theme', 'dark');
       else root.removeAttribute('data-theme');
 
       if (persist) {
         try {
-          localStorage.setItem(storageKey, theme);
+          localStorage.setItem(storageKey, preference);
         } catch {}
       }
 
@@ -35,7 +39,7 @@
 
     try {
       var saved = localStorage.getItem(storageKey);
-      applyTheme(resolveTheme(saved), false);
+      applyTheme(saved, false);
     } catch {
       syncButtons(currentTheme());
     }
@@ -46,8 +50,14 @@
       });
     });
 
+    window.addEventListener('fluxian:theme', function (event) {
+      applyTheme(event.detail, true);
+    });
+    systemTheme.addEventListener('change', function () {
+      if (preference === 'system') applyTheme(preference, false);
+    });
     window.addEventListener('storage', function (event) {
-      if (event.key === storageKey) applyTheme(resolveTheme(event.newValue), false);
+      if (event.key === storageKey) applyTheme(event.newValue, false);
     });
   })();
 </script>

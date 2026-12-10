@@ -512,8 +512,23 @@ async function checkEditorialHome(page) {
         if ((await card.locator('img').count()) !== 1 || (await card.locator('.project-tags li').count()) < 2) {
           fail(`${prefix}: project illustration or method tags missing`);
         }
-        if (!(await card.locator('.project-status').innerText()).trim()) fail(`${prefix}: missing project status`);
+        if (await card.locator('.project-status').count()) fail(`${prefix}: unexpected project status`);
       }
+      const gravityToggle = page.locator('[data-gravity-toggle]');
+      const gravity = page.locator('.gravity-background');
+      if ((await gravityToggle.count()) !== 1) fail(`${prefix}: missing gravity preference`);
+      await page.locator('[data-display-open]').click();
+      await gravityToggle.uncheck();
+      if (await gravity.isVisible()) fail(`${prefix}: gravity switch did not hide background`);
+      await page.locator('[data-display-motion]').selectOption('off');
+      if ((await page.locator('html').getAttribute('data-motion')) !== 'off') fail(`${prefix}: motion preference missing`);
+      await page.reload({ waitUntil: 'load' });
+      if (await gravity.isVisible()) fail(`${prefix}: gravity preference was not persisted`);
+      if ((await page.locator('html').getAttribute('data-motion')) !== 'off') fail(`${prefix}: motion preference was not persisted`);
+      await page.locator('[data-display-open]').click();
+      await page.locator('[data-display-reset]').click();
+      await page.keyboard.press('Escape');
+      if (!(await gravity.isVisible())) fail(`${prefix}: gravity switch did not restore background`);
       await page.locator('#works').scrollIntoViewIfNeeded();
       await page.waitForTimeout(250);
       if (width > 900) {
@@ -533,6 +548,15 @@ async function checkPortfolio(page) {
       if ((await cards.count()) !== 6) fail(`${prefix}/projects: expected six core projects`);
       const links = await cards.evaluateAll((items) => items.map((item) => item.getAttribute('href')));
       if (new Set(links).size !== 6) fail(`${prefix}/projects: duplicate project links`);
+      const category = page.locator('[data-project-group]');
+      const query = page.locator('[data-project-query]');
+      await category.selectOption('research');
+      if ((await cards.filter({ visible: true }).count()) !== 2) fail(`${prefix}: research filter failed`);
+      await query.fill('Gaussian');
+      if ((await cards.filter({ visible: true }).count()) !== 1) fail(`${prefix}: method filter failed`);
+      await query.fill('');
+      await category.selectOption('all');
+      if ((await cards.filter({ visible: true }).count()) !== 6) fail(`${prefix}: reset filter failed`);
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) {
         fail(`${prefix}/projects: horizontal overflow at ${width}px`);
       }

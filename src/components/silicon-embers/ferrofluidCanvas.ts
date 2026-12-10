@@ -317,6 +317,9 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
   let destroyed = false;
   let isIntersecting = true;
   let lastTime = 0;
+  let animationTime = 0;
+  const motionMode = () => document.documentElement.dataset.motion;
+  const motionDisabled = () => reducedMotion.matches || motionMode() === 'off';
   let hasPointer = false;
   let mouseTarget: Vec2 = [0, 0];
 
@@ -407,12 +410,15 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
     if (!hasPointer) setMouseCenter();
   };
 
-  const shouldAnimate = () => !config.paused && !reducedMotion.matches && !document.hidden && isIntersecting;
+  const shouldAnimate = () => !config.paused && !motionDisabled() && !document.hidden && isIntersecting;
 
   const renderFrame = (time: number) => {
     if (!renderer || !mesh) return;
 
-    uniforms.iTime.value = reducedMotion.matches ? 0 : time * 0.001;
+    if (!motionDisabled()) {
+      animationTime += Math.min(50, Math.max(0, time - (lastTime || time))) * (motionMode() === 'simple' ? 0.5 : 1);
+    }
+    uniforms.iTime.value = animationTime * 0.001;
 
     if (config.mouseDampening > 0) {
       const delta = lastTime > 0 ? (time - lastTime) / 1000 : 1 / 60;
@@ -476,6 +482,7 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('resize', syncLoop);
     document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('fluxian:preferences', syncLoop);
     reducedMotion.removeEventListener('change', syncLoop);
     resizeObserver.disconnect();
     intersectionObserver?.disconnect();
@@ -493,6 +500,7 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
   if (config.mouseInteraction) window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('resize', syncLoop, { passive: true });
   document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('fluxian:preferences', syncLoop);
   reducedMotion.addEventListener('change', syncLoop);
   document.addEventListener('astro:before-swap', cleanup, { once: true });
   window.addEventListener('pagehide', cleanup, { once: true });
