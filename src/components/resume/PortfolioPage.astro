@@ -6,6 +6,7 @@ import FeaturedCaseStudy from './FeaturedCaseStudy.astro';
 import ProjectDetailLayout from './ProjectDetailLayout.astro';
 import ScientificMedia from '../ScientificMedia.astro';
 import RelatedProjects from './RelatedProjects.astro';
+import KnowledgeTopicLinks from '../KnowledgeTopicLinks.astro';
 import ModelingCasePage from './ModelingCasePage.astro';
 import AiKmPage from './AiKmPage.astro';
 import ChemAiCasePage from './ChemAiCasePage.astro';
@@ -46,6 +47,7 @@ const description = detail?.summary ?? title;
     </nav>
     <h1>{title}</h1>
     {detail && <p class="intro">{detail.summary}</p>}
+    <KnowledgeTopicLinks {lang} projectId={project?.id} />
   </header>
 
   <div class="container portfolio-body">
