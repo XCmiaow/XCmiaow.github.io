@@ -836,6 +836,17 @@ try {
             const icon = el.querySelector('svg');
             return label && icon && label.getBoundingClientRect().top >= icon.getBoundingClientRect().bottom && label.getBoundingClientRect().height > 0;
           }),
+          motto: (() => {
+            const quote = document.querySelector('.motto blockquote');
+            const signature = document.querySelector('.motto figcaption');
+            const range = document.createRange();
+            range.selectNodeContents(quote);
+            const lines = range.getClientRects();
+            const quoteRect = quote.getBoundingClientRect();
+            const signatureRect = signature.getBoundingClientRect();
+            return lines.length === 1 && lines[0].width <= quoteRect.width + 1 &&
+              signatureRect.top >= quoteRect.bottom && getComputedStyle(signature).textAlign === 'right';
+          })(),
           contactOrder: contacts.map((el) => el.getAttribute('aria-label')).join(','),
           oneRow: new Set(rects.map((r) => Math.round(r.top))).size === 1,
           touchTargets: rects.every((r) => r.width >= 44 && r.height >= 44),
@@ -843,7 +854,7 @@ try {
           noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
         };
       });
-      if (mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 4 || !mobile.noOverflow || !mobile.labelsBelow || mobile.contactOrder !== (route === '/' ? '个人信息,企业微信,邮箱,GitHub,微信公众号' : 'Personal info,WeCom,Email,GitHub,WeChat official account') || !mobile.equalContacts || !mobile.equalTabs || !mobile.alignedFrame || !mobile.contactEdges) {
+      if (!mobile.motto || mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 4 || !mobile.noOverflow || !mobile.labelsBelow || mobile.contactOrder !== (route === '/' ? '个人信息,企业微信,邮箱,GitHub,微信公众号' : 'Personal info,WeCom,Email,GitHub,WeChat official account') || !mobile.equalContacts || !mobile.equalTabs || !mobile.alignedFrame || !mobile.contactEdges) {
         fail(`${route} mobile app layout at ${width}px: ${JSON.stringify(mobile)}`);
       }
       await page.locator('.sidebar-contact a[href="#wecom"]').click();
