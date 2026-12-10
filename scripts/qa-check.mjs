@@ -548,6 +548,15 @@ async function checkPortfolio(page) {
       if ((await cards.count()) !== 6) fail(`${prefix}/projects: expected six core projects`);
       const links = await cards.evaluateAll((items) => items.map((item) => item.getAttribute('href')));
       if (new Set(links).size !== 6) fail(`${prefix}/projects: duplicate project links`);
+      const category = page.locator('[data-project-group]');
+      const query = page.locator('[data-project-query]');
+      await category.selectOption('research');
+      if ((await cards.filter({ visible: true }).count()) !== 2) fail(`${prefix}: research filter failed`);
+      await query.fill('Gaussian');
+      if ((await cards.filter({ visible: true }).count()) !== 1) fail(`${prefix}: method filter failed`);
+      await query.fill('');
+      await category.selectOption('all');
+      if ((await cards.filter({ visible: true }).count()) !== 6) fail(`${prefix}: reset filter failed`);
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) {
         fail(`${prefix}/projects: horizontal overflow at ${width}px`);
       }
