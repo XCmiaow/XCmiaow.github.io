@@ -392,7 +392,8 @@ const mountFuzzyText = (canvas: FuzzyCanvasElement) => {
 
   const setup = () => {
     runCleanup();
-    if (reducedMotion.matches || document.documentElement.dataset.motion !== 'full' && document.documentElement.dataset.motion) return;
+    const mode = document.documentElement.dataset.motion;
+    if (reducedMotion.matches || mode === 'simple' || mode === 'off') return;
     cleanupRuntime = setupCanvas(canvas, config);
   };
 
