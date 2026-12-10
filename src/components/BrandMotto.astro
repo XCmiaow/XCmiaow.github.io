@@ -1,0 +1,43 @@
+---
+interface Props {
+  lang: 'zh' | 'en';
+}
+const { lang } = Astro.props;
+---
+
+<figure class="motto">
+  <blockquote lang="en">We must know.<br />We shall know.</blockquote>
+  <figcaption>— {lang === 'zh' ? '大卫·希尔伯特' : 'David Hilbert'}</figcaption>
+</figure>
+
+<style>
+  .motto {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-style: italic;
+  }
+
+  figcaption {
+    margin-top: 4px;
+    font-size: 0.82em;
+    font-style: normal;
+  }
+
+  @media (max-width: 480px) {
+    .motto {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  }
+</style>
