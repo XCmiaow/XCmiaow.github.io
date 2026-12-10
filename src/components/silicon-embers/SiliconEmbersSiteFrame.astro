@@ -39,15 +39,15 @@ const navCopy: SiliconEmbersNavCopy = {
 const emailLabel = lang === 'zh' ? '邮箱' : 'Email';
 const wecomLabel = lang === 'zh' ? '企业微信' : 'WeCom';
 const resumeLabel = lang === 'zh' ? '个人信息' : 'Personal info';
-const feedLabel = lang === 'zh' ? '公众号' : 'WeChat';
+const feedLabel = lang === 'zh' ? '微信公众号' : 'WeChat official account';
 const resumeHref = routePath('profile', lang);
 const feedHref = `${routePath('brand-home', lang)}#wechat`;
 const wecomHref = `${routePath('brand-home', lang)}#wecom`;
 const links = footerLinks ?? [
-  { label: emailLabel, href: `mailto:${common.person.email}`, icon: 'mail' },
-  { label: wecomLabel, href: wecomHref, icon: 'wecom' },
-  { label: 'GitHub', href: `https://${common.person.github}`, external: true, icon: 'github' },
   { label: resumeLabel, href: resumeHref, icon: 'resume' },
+  { label: wecomLabel, href: wecomHref, icon: 'wecom' },
+  { label: emailLabel, href: `mailto:${common.person.email}`, icon: 'mail' },
+  { label: 'GitHub', href: `https://${common.person.github}`, external: true, icon: 'github' },
   { label: feedLabel, href: feedHref, icon: 'wechat' },
 ];
 ---

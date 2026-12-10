@@ -393,6 +393,7 @@ async function checkMobileContactRow(page) {
         minHeight: Math.min(...boxes.map((box) => box.height)),
         overflow: boxes.some((box) => box.left < -1 || box.right > innerWidth + 1),
         visibleLabels,
+        order: links.map((link) => link.getAttribute('aria-label')).join(','),
         missingNames: links.filter((link) => !link.getAttribute('aria-label')?.trim()).length,
       };
     });
@@ -403,7 +404,8 @@ async function checkMobileContactRow(page) {
     }
     if (layout.minHeight < 44) fail(`Mobile contact targets are shorter than 44px at ${width}px`);
     if (layout.overflow) fail(`Mobile contact row overflows at ${width}px`);
-    if (layout.visibleLabels !== 0) fail(`Mobile contact row still shows ${layout.visibleLabels} labels at ${width}px`);
+    if (layout.visibleLabels !== 5) fail(`Mobile contact row must show five labels at ${width}px`);
+    if (layout.order !== '个人信息,企业微信,邮箱,GitHub,微信公众号') fail(`Incorrect mobile contact order at ${width}px`);
     if (layout.missingNames !== 0) fail(`Mobile contact row has ${layout.missingNames} unnamed links at ${width}px`);
   }
 }

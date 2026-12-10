@@ -195,13 +195,7 @@ const { note, links, variant = 'default' } = Astro.props;
     }
   }
 
-  @media (max-width: 960px) {
-    .contact .footer-link span {
-      display: none;
-    }
-  }
-
-  @media (max-width: 480px) {
+  @media (max-width: 720px) {
     .default nav {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -211,11 +205,15 @@ const { note, links, variant = 'default' } = Astro.props;
     .default .footer-link {
       justify-content: center;
       min-width: 0;
-      padding: 0;
-    }
-
-    .default .footer-link span {
-      display: none;
+      min-height: 64px;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 1px;
+      text-align: center;
+      font-size: 0.6875rem;
+      line-height: 1.25;
+      font-weight: 400;
+      overflow-wrap: anywhere;
     }
   }
 
@@ -241,8 +239,12 @@ const { note, links, variant = 'default' } = Astro.props;
       border-right: 0;
     }
 
-    .contact .footer-link span {
-      display: none;
+    .contact .footer-link {
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.6875rem;
+      font-weight: 400;
+      text-align: center;
     }
   }
 </style>

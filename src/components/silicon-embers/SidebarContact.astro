@@ -11,11 +11,26 @@ interface Props {
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
 const items = [
-  { icon: 'mail', label: isZh ? '邮箱' : 'Email', href: `mailto:${common.person.email}` },
-  { icon: 'wecom', label: isZh ? '企业微信' : 'WeCom', href: '#wecom' },
-  { icon: 'github', label: 'GitHub', href: `https://${common.person.github}` },
-  { icon: 'resume', label: isZh ? '个人信息' : 'Personal info', href: routePath('profile', lang) },
-  { icon: 'wechat', label: isZh ? '公众号' : 'WeChat', href: '#wechat' },
+  {
+    icon: 'resume',
+    label: isZh ? '个人信息' : 'Personal info',
+    short: isZh ? '个人信息' : 'Profile',
+    href: routePath('profile', lang),
+  },
+  { icon: 'wecom', label: isZh ? '企业微信' : 'WeCom', short: isZh ? '企业微信' : 'WeCom', href: '#wecom' },
+  {
+    icon: 'mail',
+    label: isZh ? '邮箱' : 'Email',
+    short: isZh ? '邮箱' : 'Email',
+    href: `mailto:${common.person.email}`,
+  },
+  { icon: 'github', label: 'GitHub', short: 'GitHub', href: `https://${common.person.github}` },
+  {
+    icon: 'wechat',
+    label: isZh ? '微信公众号' : 'WeChat official account',
+    short: isZh ? '公众号' : 'WeChat',
+    href: '#wechat',
+  },
 ] as const;
 ---
 
@@ -31,6 +46,7 @@ const items = [
           aria-haspopup={item.icon === 'wecom' || item.icon === 'wechat' ? 'dialog' : undefined}
         >
           <ContactIcon icon={item.icon} />
+          <span class="contact-label" aria-hidden="true">{item.short}</span>
         </a>
       ))
     }
@@ -112,6 +128,10 @@ const items = [
       background-color 180ms ease;
   }
 
+  .contact-label {
+    display: none;
+  }
+
   .contact-button:hover,
   .contact-button:focus-visible {
     color: var(--ember-strong);
@@ -186,8 +206,21 @@ const items = [
 
     .contact-button {
       width: 100%;
+      height: 64px;
+      flex-direction: column;
+      gap: 6px;
       border-radius: 8px;
+      padding: 6px 1px;
       background: transparent;
+    }
+
+    .contact-label {
+      display: block;
+      font-size: 0.6875rem;
+      line-height: 1.25;
+      font-weight: 400;
+      text-align: center;
+      white-space: nowrap;
     }
   }
 

@@ -884,13 +884,19 @@ try {
           alignedFrame: [nav, footer].every((r) => Math.abs(r.left - frame.left) <= 1 && Math.abs(r.right - frame.right) <= 1),
           contactEdges: Math.abs(rects[0].left - frame.left) <= 1 && Math.abs(rects.at(-1).right - frame.right) <= 1,
           contactCount: contacts.length,
+          labelsBelow: contacts.every((el) => {
+            const label = el.querySelector('.contact-label');
+            const icon = el.querySelector('svg');
+            return label && icon && label.getBoundingClientRect().top >= icon.getBoundingClientRect().bottom && label.getBoundingClientRect().height > 0;
+          }),
+          contactOrder: contacts.map((el) => el.getAttribute('aria-label')).join(','),
           oneRow: new Set(rects.map((r) => Math.round(r.top))).size === 1,
           touchTargets: rects.every((r) => r.width >= 44 && r.height >= 44),
           tabs: sectionLinks.length,
           noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
         };
       });
-      if (mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 4 || !mobile.noOverflow || !mobile.equalContacts || !mobile.equalTabs || !mobile.alignedFrame || !mobile.contactEdges) {
+      if (mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 4 || !mobile.noOverflow || !mobile.labelsBelow || mobile.contactOrder !== (route === '/' ? '个人信息,企业微信,邮箱,GitHub,微信公众号' : 'Personal info,WeCom,Email,GitHub,WeChat official account') || !mobile.equalContacts || !mobile.equalTabs || !mobile.alignedFrame || !mobile.contactEdges) {
         fail(`${route} mobile app layout at ${width}px: ${JSON.stringify(mobile)}`);
       }
       await page.locator('.sidebar-contact a[href="#wecom"]').click();
