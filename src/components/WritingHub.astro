@@ -64,6 +64,11 @@ const copy = isZh
 
   <section class="series-section" aria-labelledby="series-title">
     <h2 id="series-title" class="section-title">{copy.sectionTitle}</h2>
+    <label class="saved-filter" hidden data-saved-filter>
+      <input type="checkbox" data-saved-only />
+      {isZh ? '仅显示已收藏文章' : 'Saved articles only'}
+    </label>
+    <p data-saved-empty hidden role="status">{isZh ? '暂无收藏文章。' : 'No saved articles.'}</p>
 
     {
       Array.from(seriesMap.entries()).map(([seriesName, posts]) => (
@@ -100,7 +105,52 @@ const copy = isZh
   </section>
 </div>
 
+<script>
+  const filter = document.querySelector<HTMLElement>('[data-saved-filter]');
+  const only = document.querySelector<HTMLInputElement>('[data-saved-only]');
+  const empty = document.querySelector<HTMLElement>('[data-saved-empty]');
+  if (filter && only && empty) {
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('.series-group'));
+    const update = () => {
+      let visible = 0;
+      for (const group of groups) {
+        let count = 0;
+        group.querySelectorAll<HTMLAnchorElement>('.article-card').forEach((card) => {
+          const key = 'fluxian-saved:' + new URL(card.href).pathname.replace(/\/$/, '');
+          let saved = false;
+          try {
+            saved = localStorage.getItem(key) === 'true';
+          } catch {}
+          card.hidden = only.checked && !saved;
+          if (!card.hidden) count += 1;
+        });
+        group.hidden = count === 0;
+        visible += count;
+      }
+      empty.hidden = !only.checked || visible !== 0;
+    };
+    filter.hidden = false;
+    only.addEventListener('change', update);
+    window.addEventListener('pageshow', update);
+    update();
+  }
+</script>
+
 <style>
+  .saved-filter {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-small);
+  }
+
+  .saved-filter[hidden],
+  .series-group[hidden],
+  .article-card[hidden] {
+    display: none;
+  }
+
   .publication-imprint {
     margin: 0 0 12px;
     color: var(--ember-strong);
