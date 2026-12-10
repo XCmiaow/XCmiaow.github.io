@@ -52,6 +52,12 @@ html[data-gravity-suspended='true'] .gravity-background *::after {
   .gravity-background {
     display: none !important;
   }
+
+  :root body[data-site-gravity]:not(.a4-page),
+  :root[data-theme] body[data-site-gravity]:not(.a4-page) {
+    background: #fff;
+    color: #111;
+  }
 }
 
 :root:not([data-theme='dark']) .gravity-background .ember-stage::before {
