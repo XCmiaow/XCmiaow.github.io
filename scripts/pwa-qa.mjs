@@ -237,6 +237,7 @@ async function runBrowserChecks() {
       fail('Explicit study save or automatic-cache exclusion failed: ' + JSON.stringify(saved));
 
     await page.goto('/resources/#offline-study', { waitUntil: 'load' });
+    await page.reload({ waitUntil: 'load' });
     await page.locator('[data-offline-study][open]').waitFor({ state: 'visible' });
     const fixtureLink = page.locator('[data-offline-list] a').filter({ hasText: '__pwa_qa_fixture.txt' });
     await fixtureLink.waitFor({ state: 'visible' });
