@@ -75,30 +75,34 @@ const items = [
 </div>
 
 <script>
-  const openContact = () => {
-    const id = location.hash.slice(1);
-    if (id !== 'wechat' && id !== 'wecom') return;
-    const dialog = document.getElementById(id);
-    if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
-  };
+  import { mountOnPage } from '../../lib/pageLifecycle';
 
-  document.querySelectorAll<HTMLAnchorElement>('.sidebar-contact a[aria-haspopup="dialog"]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      const dialog = document.getElementById(link.hash.slice(1));
+  mountOnPage((signal) => {
+    const openContact = () => {
+      const id = location.hash.slice(1);
+      if (id !== 'wechat' && id !== 'wecom') return;
+      const dialog = document.getElementById(id);
       if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+    };
+
+    document.querySelectorAll<HTMLAnchorElement>('.sidebar-contact a[aria-haspopup="dialog"]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const dialog = document.getElementById(link.hash.slice(1));
+        if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+      });
     });
+    document.querySelectorAll<HTMLDialogElement>('.contact-dialog').forEach((dialog) => {
+      dialog.addEventListener('close', () => {
+        if (location.hash === `#${dialog.id}`) history.replaceState(null, '', location.pathname + location.search);
+      });
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    });
+    openContact();
+    addEventListener('hashchange', openContact, { signal });
   });
-  document.querySelectorAll<HTMLDialogElement>('.contact-dialog').forEach((dialog) => {
-    dialog.addEventListener('close', () => {
-      if (location.hash === `#${dialog.id}`) history.replaceState(null, '', location.pathname + location.search);
-    });
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-  });
-  openContact();
-  addEventListener('hashchange', openContact);
 </script>
 
 <style>
