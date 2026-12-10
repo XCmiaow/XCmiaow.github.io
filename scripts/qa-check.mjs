@@ -377,7 +377,7 @@ async function checkCourse(page) {
 }
 
 async function checkMobileContactRow(page) {
-  for (const width of [320, 360, 390, 430, 768]) {
+  for (const width of [320, 360, 390, 430, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${previewBase}/`, { waitUntil: 'load' });
     const layout = await page.locator('.editorial-identity .sidebar-contact nav .contact-button').evaluateAll((links) => {

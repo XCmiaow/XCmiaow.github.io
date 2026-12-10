@@ -135,7 +135,12 @@ const { note, links, variant = 'default' } = Astro.props;
   }
 
   .default .footer-link {
-    padding: 0 0.15rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 64px;
+    padding: 4px 8px;
+    text-align: center;
   }
 
   .contact .footer-link {
