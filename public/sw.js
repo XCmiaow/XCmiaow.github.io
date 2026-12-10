@@ -182,7 +182,13 @@ self.addEventListener('fetch', (event) => {
 // Explicit saves are separate from transient caching and survive site updates.
 self.addEventListener('message', (event) => {
   const port = event.ports[0];
-  if (!port || !['FLUXIAN_SAVE_STUDY', 'FLUXIAN_REMOVE_STUDY'].includes(event.data?.type)) return;
+  if (!port) return;
+  if (event.data?.type === 'FLUXIAN_OFFLINE_STATUS') {
+    port.postMessage({ ok: true });
+    port.close();
+    return;
+  }
+  if (!['FLUXIAN_SAVE_STUDY', 'FLUXIAN_REMOVE_STUDY'].includes(event.data?.type)) return;
   event.waitUntil((async () => {
     try {
       const url = new URL(event.data.href, location.origin);
