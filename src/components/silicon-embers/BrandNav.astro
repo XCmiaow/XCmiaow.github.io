@@ -5,9 +5,12 @@ import type { SiliconEmbersNavCopy } from '../../data/siliconEmbersHome';
 
 interface Props {
   copy: SiliconEmbersNavCopy;
+  secondaryLinks?: readonly { label: string; href: string }[];
 }
 
-const { copy } = Astro.props;
+const { copy, secondaryLinks = [] } = Astro.props;
+const hasSecondary = secondaryLinks.length > 0;
+const isZh = copy.switchLabel === 'EN';
 
 const normalizePath = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 const currentPath = normalizePath(Astro.url.pathname);
@@ -20,11 +23,11 @@ const isActive = (href: string) => {
 };
 ---
 
-<header class="sa-nav fx-masthead" data-home={isHome} aria-label={copy.htmlLabel}>
+<header class:list={['sa-nav', 'fx-masthead', hasSecondary && 'site-header']} data-home={isHome} aria-label={copy.htmlLabel}>
   <a class="sa-brand" href={copy.homeHref} aria-label={copy.brand} aria-current={isHome ? 'page' : undefined}>
     <BrandLockup name={copy.brand} />
   </a>
-  <nav aria-label={copy.navLabel}>
+  <nav class="primary-nav" aria-label={copy.navLabel}>
     {
       copy.nav.map((item) => (
         <a class="primary-link" href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
@@ -40,9 +43,33 @@ const isActive = (href: string) => {
       ))
     }
   </nav>
-  <HeaderTools lang={copy.switchLabel === 'EN' ? 'zh' : 'en'}>
+  <HeaderTools lang={isZh ? 'zh' : 'en'} legacyId={hasSecondary}>
     <a class="language-link" href={copy.switchHref}>{copy.switchLabel}</a>
+    {
+      hasSecondary && (
+        <button
+          slot="after"
+          class="secondary-toggle"
+          id="menuToggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="navLinks"
+          aria-label={isZh ? '打开导航菜单' : 'Open navigation menu'}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      )
+    }
   </HeaderTools>
+  {
+    hasSecondary && (
+      <nav class="secondary-nav nav-links" id="navLinks" aria-label={isZh ? '简历与联系' : 'Resume and contact'}>
+        {secondaryLinks.map((item) => <a href={item.href}>{item.label}</a>)}
+      </nav>
+    )
+  }
 </header>
 
 <style>
@@ -116,7 +143,7 @@ const isActive = (href: string) => {
   nav a[aria-current='page'],
   .language-link:hover,
   .language-link:focus-visible {
-    color: var(--paper);
+    color: var(--ink);
     outline: none;
   }
 
@@ -143,6 +170,48 @@ const isActive = (href: string) => {
     letter-spacing: 0.06em;
   }
 
+  .secondary-toggle {
+    display: none;
+    width: 44px;
+    min-height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .secondary-nav {
+    gap: 4px;
+  }
+
+  @media (max-width: 1200px) {
+    .secondary-toggle {
+      display: inline-grid;
+    }
+
+    .secondary-nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      z-index: 1;
+      min-width: 176px;
+      flex-direction: column;
+      align-items: stretch;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-control);
+      padding: 4px;
+      background: var(--bg);
+      box-shadow: var(--shadow);
+    }
+
+    .secondary-nav.open {
+      display: flex;
+    }
+  }
+
   @media (max-width: 900px) {
     .sa-nav {
       display: grid;
@@ -151,7 +220,7 @@ const isActive = (href: string) => {
       padding-block: 4px;
     }
 
-    .sa-nav nav {
+    .sa-nav .primary-nav {
       grid-column: 1 / -1;
       grid-row: 2;
       display: grid;
@@ -190,6 +259,14 @@ const isActive = (href: string) => {
     .language-link {
       min-width: 44px;
       padding: 0;
+    }
+  }
+  @media (max-width: 360px) {
+    .sa-nav:has(.secondary-toggle) .sa-brand {
+      gap: 3px;
+      --brand-name-size: 0.72rem;
+      --brand-name-tracking: 0.04em;
+      --brand-mark-size: 24px;
     }
   }
 </style>
