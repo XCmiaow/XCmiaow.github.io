@@ -1,5 +1,7 @@
 ---
 import DocumentLayout from './DocumentLayout.astro';
+import HeaderTools from '../components/HeaderTools.astro';
+import SiliconEmbersFooter from '../components/silicon-embers/SiliconEmbersFooter.astro';
 
 export interface Props {
   title: string;
@@ -53,13 +55,18 @@ const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
         ))
       }
     </div>
-    <a href={isZh ? '/profile/' : '/en/profile/'} class="btn">← {isZh ? '返回主页' : 'Back home'}</a>
+    <a href={isZh ? '/' : '/en/'} class="btn">{isZh ? '主站' : 'Home'}</a>
+    <a href={isZh ? '/profile/' : '/en/profile/'} class="btn">{isZh ? '个人档案' : 'Profile'}</a>
+    <HeaderTools {lang} />
     <button class="btn primary" type="button" data-print-resume>{isZh ? '打印 / 保存 PDF' : 'Print / Save PDF'}</button>
   </div>
 
   <main class:list={['sheet', `sheet-${variant}`]}>
     <slot />
   </main>
+  <div class="no-print" style="width: 100%">
+    <SiliconEmbersFooter title={isZh ? '站点链接' : 'Site links'} note="© 2026 FLUXIAN" links={[]} />
+  </div>
 
   <script>
     document.querySelector('[data-print-resume]')?.addEventListener('click', () => window.print());
