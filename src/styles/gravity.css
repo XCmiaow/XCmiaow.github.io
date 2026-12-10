@@ -4,10 +4,12 @@ body[data-site-gravity] {
   isolation: isolate;
 }
 
-:root body[data-site-gravity]:not(.a4-page),
-:root[data-theme] body[data-site-gravity]:not(.a4-page) {
-  background: var(--brand-background);
-  color: var(--ink);
+@media screen {
+  :root body[data-site-gravity],
+  :root[data-theme] body[data-site-gravity] {
+    background: var(--brand-background);
+    color: var(--ink);
+  }
 }
 
 :root body[data-site-gravity] .sa-shell {
