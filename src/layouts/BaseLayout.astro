@@ -1,5 +1,6 @@
 ---
-import FluxianMark from '../components/FluxianMark.astro';
+import BrandLockup from '../components/BrandLockup.astro';
+import SiliconEmbersFooter from '../components/silicon-embers/SiliconEmbersFooter.astro';
 import ClientBehaviors from '../components/ClientBehaviors.astro';
 import SearchTrigger from '../components/SearchTrigger.astro';
 import DocumentLayout from './DocumentLayout.astro';
@@ -37,11 +38,10 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   bodyClass="resume-site"
 >
   <a href="#main" class="skip-link">{isZh ? '跳到主要内容' : 'Skip to content'}</a>
-  <header class="site-header">
+  <header class="site-header fx-masthead">
     <div class="container nav">
       <a class="brand" href={routePath('brand-home', lang)} aria-label={isZh ? '回到首页' : 'Home'}>
-        <span class="brand-mark"><FluxianMark size={30} /></span>
-        <span class="brand-name">FLUXIAN</span>
+        <BrandLockup />
       </a>
       <nav class="nav-links" id="navLinks" aria-label={isZh ? '个人站导航' : 'Profile navigation'}>
         <a href={`${routePath('brand-home', lang)}#about`}>{isZh ? '关于' : 'About'}</a>
@@ -106,14 +106,11 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   <main id="main" tabindex="-1"><slot /></main>
 
   <ClientBehaviors />
-  <footer role="contentinfo">
-    <div class="container profile-footer">
-      <span>&copy; 2026 {isZh ? '方绪杰' : 'Xujie Fang'}</span>
-      <a href={routePath('brand-home', lang)}
-        >{isZh ? '浔川 · 主站' : 'FLUXIAN · Home'} <span aria-hidden="true">↗</span></a
-      >
-    </div>
-  </footer>
+  <SiliconEmbersFooter
+    title={isZh ? '站点链接' : 'Site links'}
+    note="© 2026 FLUXIAN"
+    links={[{ label: isZh ? '浔川 · 主站' : 'FLUXIAN · Home', href: routePath('brand-home', lang) }]}
+  />
 </DocumentLayout>
 
 <style>
@@ -121,7 +118,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     position: sticky;
     top: 0;
     z-index: 20;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    background: var(--brand-header-bg);
     border-bottom: 1px solid var(--line);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -141,22 +138,10 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     display: flex;
     align-items: center;
     gap: 12px;
+    --brand-mark-size: 38px;
     font-weight: 700;
     color: var(--primary);
     white-space: nowrap;
-  }
-  .brand-name {
-    font-family: var(--font-mono);
-    font-weight: 400;
-    letter-spacing: 0.15em;
-  }
-  .brand-mark {
-    display: grid;
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    place-items: center;
-    color: var(--primary);
   }
   .nav-links {
     display: flex;
@@ -245,24 +230,6 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   .lang-switch .sep {
     color: var(--line);
   }
-  .profile-footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
-    border-top: 1px solid var(--line);
-    padding-top: var(--space-5);
-    text-align: left;
-  }
-  .profile-footer a {
-    display: inline-flex;
-    min-height: 28px;
-    align-items: center;
-    gap: 8px;
-  }
-  .profile-footer a:hover {
-    color: var(--primary);
-  }
   @media (max-width: 1100px) {
     .nav {
       position: relative;
@@ -339,10 +306,6 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     .brand {
       gap: 8px;
     }
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-    }
     .nav-actions {
       gap: 6px;
     }
@@ -366,23 +329,11 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
       gap: 4px;
     }
 
-    .brand-name {
-      font-size: 0.875rem;
-      letter-spacing: 0.06em;
-    }
 
     .nav-actions {
       gap: 0;
     }
 
-    .profile-footer {
-      align-items: center;
-      gap: 8px;
-    }
-
-    .profile-footer a {
-      min-height: 44px;
-    }
 
     .lang-switch .active,
     .lang-switch .sep {
