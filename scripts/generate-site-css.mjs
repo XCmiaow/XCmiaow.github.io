@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const styleSources = ['src/styles/global.css', 'src/styles/mobile.css'];
+export const styleSources = ['src/styles/global.css', 'src/styles/mobile.css', 'src/styles/fluxian-design.css'];
 
 export function collectSiteCss(root = process.cwd()) {
   let css = [

@@ -1,17 +1,17 @@
 :root {
-  --bg: #f4efe5;
-  --paper: #faf6ee;
+  --bg: #f4f1ea;
+  --paper: #fcfaf6;
   --ink: #161a1d;
-  --muted: #62605a;
+  --muted: #686963;
   --primary: #161a1d;
-  --secondary: #8e4f35;
-  --accent: #8e4f35;
-  --accent-soft: rgba(142, 79, 53, 0.1);
-  --line: rgba(38, 52, 61, 0.18);
+  --secondary: #8b663a;
+  --accent: #8b663a;
+  --accent-soft: rgba(139, 102, 58, 0.08);
+  --line: #d2cec5;
   --green: #2d6c5c;
   --border: var(--line);
   --surface: var(--paper);
-  --surface-strong: #eee5d5;
+  --surface-strong: #ede9e1;
   --primary-ink: #fff8ec;
   --shadow: 0 8px 24px rgba(26, 29, 36, 0.055);
   --shadow-strong: 0 16px 36px rgba(26, 29, 36, 0.085);
@@ -40,11 +40,11 @@
   --font-mono: 'IBM Plex Mono', 'Fluxian Glow', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --site-gutter: clamp(24px, 4vw, 56px);
   --frame-width: min(100% - var(--site-gutter) * 2, 1320px);
-  --display-page-size: clamp(2.25rem, 4.2vw, 3.75rem);
+  --display-page-size: clamp(1.875rem, 4.2vw, 3.5rem);
   --page-head-top: clamp(2.5rem, 5vw, 4.5rem);
   --page-head-bottom: clamp(1.75rem, 3.5vw, 3rem);
   --page-title-leading: 1.18;
-  --section-title-size: clamp(1.4rem, 2.2vw, 2rem);
+  --section-title-size: clamp(1.5rem, 2.2vw, 2rem);
   --lead-size: clamp(1rem, 1.5vw, 1.2rem);
   --max: var(--editorial-width);
   transition:
@@ -57,16 +57,16 @@
 :root[data-theme='dark'],
 :root.dark {
   --bg: #080a0b;
-  --paper: #161a1d;
-  --ink: #e6d8bc;
-  --muted: #b3aa98;
-  --primary: #e6d8bc;
-  --secondary: #c89b52;
-  --accent: #f0b35a;
-  --accent-soft: rgba(240, 179, 90, 0.12);
+  --paper: #141719;
+  --ink: #e6e1d7;
+  --muted: #a4a5a0;
+  --primary: #e6e1d7;
+  --secondary: #b79562;
+  --accent: #b79562;
+  --accent-soft: rgba(183, 149, 98, 0.1);
   --green: #789b91;
-  --line: rgba(200, 155, 82, 0.2);
-  --surface-strong: #202427;
+  --line: #34383a;
+  --surface-strong: #25292c;
   --primary-ink: #080a0b;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   --shadow-strong: 0 16px 36px rgba(0, 0, 0, 0.25);

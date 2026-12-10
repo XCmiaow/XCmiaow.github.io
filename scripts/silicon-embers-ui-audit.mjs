@@ -246,7 +246,7 @@ if (!/\.sa-shell \.sa-control\s*\{/.test(sharedControlCss) || !/\.sa-control:foc
 if (/circle at 72% 48%/.test(sharedControlCss)) {
   failures.push('light theme black-hole wash must follow the centered gravity variables');
 }
-const editorialPalette = ['#080a0b', '#161a1d', '#c89b52', '#f0b35a', '#8e4f35', '#e6d8bc', '#26343d'];
+const editorialPalette = ['#080a0b', '#161a1d', '#c89b52', '#f0b35a', '#8e4f35', '#e6e1d7', '#26343d'];
 const lowerBrandCss = sharedControlCss.toLowerCase();
 for (const color of editorialPalette) {
   if (!lowerBrandCss.includes(color)) failures.push(`Brand palette is missing ${color}`);

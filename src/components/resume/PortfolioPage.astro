@@ -1,4 +1,5 @@
 ---
+import CrystalHeading from '../CrystalHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PortfolioProjects from './PortfolioProjects.astro';
 import FeaturedCaseStudy from './FeaturedCaseStudy.astro';
@@ -66,7 +67,7 @@ const description = detail?.summary ?? title;
           <div class="case-index">
             {sections.map(([heading, body], index) => (
               <section id={`case-section-${index + 1}`}>
-                <h2>{heading}</h2>
+                <CrystalHeading title={heading} />
                 <p>{body}</p>
               </section>
             ))}

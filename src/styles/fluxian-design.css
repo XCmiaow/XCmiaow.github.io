@@ -1,0 +1,288 @@
+/* FLUXIAN Design System v1.0 — opt-in brand primitives. */
+:root {
+  --fx-crystal: 10px;
+  --fx-rule: 1px;
+  --fx-corner: 16px;
+  --fx-motion: 180ms;
+  --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fx-ink: var(--ink);
+}
+
+.sa-shell {
+  --fx-ink: var(--paper);
+}
+
+.fx-divider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  height: 22px;
+  color: var(--fx-ink);
+  margin-block: 0 24px;
+}
+
+.fx-divider::before,
+.fx-divider::after {
+  content: '';
+  height: 5px;
+  border-block: var(--fx-rule) solid currentColor;
+  opacity: 0.55;
+}
+
+.fx-divider > span {
+  width: 10px;
+  height: 10px;
+  border: var(--fx-rule) solid currentColor;
+  transform: rotate(45deg);
+}
+
+.fx-anchor {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding-inline-start: 28px;
+  color: var(--fx-ink);
+}
+
+.fx-anchor::before {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 4px;
+  width: var(--fx-crystal);
+  height: var(--fx-crystal);
+  border: var(--fx-rule) solid currentColor;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.fx-anchor::after {
+  position: absolute;
+  top: 32px;
+  inset-inline-start: 8.5px;
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(currentColor, transparent);
+  opacity: 0.52;
+  content: '';
+  pointer-events: none;
+}
+
+.fx-anchor h2 {
+  margin: 0;
+  font-size: var(--section-title-size);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.fx-anchor .fx-index {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font: 400 0.72rem/1.5 var(--font-mono);
+  letter-spacing: 0.1em;
+}
+
+.fx-action {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 4px;
+  color: var(--fx-ink);
+  background: transparent;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(var(--line), var(--line));
+  background-repeat: no-repeat;
+  background-position: left bottom, left bottom;
+  background-size: 24% 1px, 100% 1px;
+  border: 0;
+  border-radius: 0;
+  text-decoration: none;
+  transition: background-size var(--fx-motion) var(--fx-ease);
+}
+
+.fx-action::before {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.fx-action:hover,
+.fx-action:focus-visible {
+  background-size: 100% 1px, 100% 1px;
+  text-decoration: none;
+}
+
+.fx-action:active::before {
+  background: currentColor;
+}
+
+.fx-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.fx-corners,
+.fx-corners-diagonal {
+  position: relative;
+  isolation: isolate;
+}
+
+.fx-corners::before,
+.fx-corners::after,
+.fx-corners-diagonal::before,
+.fx-corners-diagonal::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.fx-corners::before {
+  inset: 0 auto auto 0;
+  width: var(--fx-corner);
+  height: var(--fx-corner);
+  border-top: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+  border-top-left-radius: 5px;
+  box-shadow: none;
+}
+
+.fx-corners::after {
+  inset: auto 0 0 auto;
+  width: var(--fx-corner);
+  height: var(--fx-corner);
+  border-bottom: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  border-bottom-right-radius: 5px;
+}
+
+.fx-corners {
+  background-image:
+    linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line));
+  background-position: right top, right top, left bottom, left bottom;
+  background-repeat: no-repeat;
+  background-size: 1px 16px, 16px 1px, 1px 16px, 16px 1px;
+}
+
+.fx-corners-diagonal::before {
+  inset: 0 auto auto 0;
+  width: 24px;
+  height: 24px;
+  border-top: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+}
+
+.fx-corners-diagonal::after {
+  inset: auto 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-bottom: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+}
+
+.fx-timeline {
+  position: relative;
+  padding-inline-start: 20px;
+}
+
+.fx-timeline::before {
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  inset-inline-start: 5px;
+  width: 1px;
+  background: var(--line);
+  content: '';
+}
+
+.fx-timeline > article {
+  position: relative;
+}
+
+.fx-timeline > article::before {
+  position: absolute;
+  top: 21px;
+  inset-inline-start: -19px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--muted);
+  background: var(--bg);
+  content: '';
+  transform: rotate(45deg);
+}
+
+.sa-shell .fx-timeline > article::before {
+  background: var(--coal);
+}
+
+.fx-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fx-status svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: currentColor;
+}
+
+.fx-status-track {
+  opacity: 0.18;
+}
+
+.fx-status[data-state='active'] .fx-status-track:nth-of-type(-n + 3),
+.fx-status[data-state='released'] .fx-status-track {
+  opacity: 1;
+}
+
+.fx-precision-icon {
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+.fx-progress {
+  position: relative;
+  height: 6px;
+  border-block: 1px solid var(--line);
+}
+
+.fx-progress > span {
+  display: block;
+  width: var(--fx-progress, 0%);
+  height: 100%;
+  border-block: 1px solid currentColor;
+  transition: width var(--fx-motion) var(--fx-ease);
+}
+
+@media (max-width: 600px) {
+  .fx-anchor {
+    padding-inline-start: 24px;
+  }
+
+  .fx-anchor::after {
+    height: 36px;
+  }
+
+  .fx-divider {
+    margin-bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-action,
+  .fx-progress > span {
+    transition: none;
+  }
+}

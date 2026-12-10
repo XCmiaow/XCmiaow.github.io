@@ -37,7 +37,14 @@ const currentValue = current === true ? 'page' : current || undefined;
 ---
 
 <a
-  class:list={['sa-control', variantClass, size !== 'default' && `size-${size}`, block && 'block', className]}
+  class:list={[
+    'sa-control',
+    variantClass,
+    variant === 'primary' && 'fx-action',
+    size !== 'default' && `size-${size}`,
+    block && 'block',
+    className,
+  ]}
   href={href}
   target={targetValue}
   rel={relValue}

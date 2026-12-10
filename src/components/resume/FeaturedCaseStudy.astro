@@ -12,7 +12,7 @@ const zh = lang === 'zh';
 ---
 
 <div class="featured-study">
-  <section id="case-question" class="case-question" aria-label={zh ? '核心问题' : 'Core question'}>
+  <section id="case-question" class="case-question fx-corners-diagonal" aria-label={zh ? '核心问题' : 'Core question'}>
     <div>
       <p class="case-kicker">{copy.label}</p>
       <h2>{zh ? '核心问题' : 'Core question'}</h2>
@@ -54,8 +54,7 @@ const zh = lang === 'zh';
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr);
     align-items: start;
     gap: var(--layout-gap);
-    border-block: 1px solid var(--line);
-    padding: var(--space-6) 0;
+    padding: var(--space-6) var(--space-4);
   }
 
   .case-kicker,

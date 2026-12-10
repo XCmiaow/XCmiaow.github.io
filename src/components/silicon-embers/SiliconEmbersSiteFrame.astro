@@ -54,7 +54,7 @@ const links = footerLinks ?? [
 
 <div class="sa-shell" data-lang={lang} data-page={isHome ? 'editorial' : isObservatory ? 'home' : 'interior'}>
   <a class="skip-link" href="#main">{copy.skipLabel}</a>
-  <BrandLoader overlay size={152} />
+  {isHome && <BrandLoader overlay size={152} />}
   <BrandNav copy={navCopy} />
   <main id="main" class="sa-frame-main">
     <slot />

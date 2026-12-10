@@ -1,0 +1,13 @@
+---
+interface Props {
+  title: string;
+  index?: string;
+}
+
+const { title, index } = Astro.props;
+---
+
+<div class="fx-anchor">
+  {index && <p class="fx-index">{index}</p>}
+  <h2>{title}</h2>
+</div>
