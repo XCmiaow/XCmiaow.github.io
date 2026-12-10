@@ -110,7 +110,6 @@ async function checkMetadataAndShell(page, route) {
     if ((await page.locator('.gravity-background[data-gravity-profile="resume"]').count()) !== 1) {
       fail(`${route.path}: expected a shared background for the screen preview`);
     }
-    return;
   }
   const brandShell = route.domain !== 'resume';
   const navSelector = '.sa-nav';
@@ -124,6 +123,13 @@ async function checkMetadataAndShell(page, route) {
   if (navCount !== 1) fail(`${route.path}: expected one shared navigation, found ${navCount}`);
   if (navCount === 1) {
     const header = page.locator(navSelector);
+    const primaryLabels = await header.locator('.primary-nav .primary-link').allTextContents();
+    const expected = route.lang === 'zh' ? ['主站', '资源', '作品', '关于'] : ['Home', 'Resources', 'Projects', 'About'];
+    const labels = await header.locator('.primary-nav .primary-link').allInnerTexts();
+    if (primaryLabels.length !== 4 || labels.some((label, index) => label.trim() !== expected[index]))
+      fail(`${route.path}: primary navigation differs from home: ${labels.join(', ')}`);
+    if (await header.locator('.secondary-toggle, .secondary-nav, #menuToggle, #navLinks').count())
+      fail(`${route.path}: legacy secondary navigation remains`);
     if ((await header.locator('nav a').filter({ hasText: /^\s*(主站|Home)\s*$/ }).count()) !== 1)
       fail(`${route.path}: expected a labeled home navigation entry`);
     const controls = await header.locator('.fx-header-tools').evaluate((el) => {
@@ -563,6 +569,52 @@ async function checkMobileContactRow(page) {
   }
 }
 
+async function checkUnifiedMasthead(page) {
+  const snapshot = async () => page.locator('.sa-nav').evaluate((header) => {
+    const selectors = ['.sa-brand', '.primary-nav', '.fx-header-tools', '.brand-mark', '.brand-name', '.language-link', '[data-theme-toggle]', '[data-command-open]'];
+    const rect = header.getBoundingClientRect();
+    return {
+      width: rect.width,
+      height: rect.height,
+      display: getComputedStyle(header).display,
+      background: getComputedStyle(header).backgroundColor,
+      blur: getComputedStyle(header).backdropFilter,
+      controls: selectors.map((selector) => {
+        const el = header.querySelector(selector);
+        if (!el) return null;
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return { selector, left: box.left - rect.left, top: box.top - rect.top, width: box.width, height: box.height, font: style.fontFamily, size: style.fontSize };
+      }),
+    };
+  });
+  for (const prefix of ['', '/en']) {
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(previewBase + prefix + '/', { waitUntil: 'load' });
+      await page.locator('.sa-nav [data-command-open]').waitFor({ state: 'visible' });
+      await page.evaluate(() => document.fonts.ready);
+      const home = await snapshot();
+      for (const route of ['/profile', '/projects', '/resources/', '/resume-academic']) {
+        await page.goto(previewBase + prefix + route, { waitUntil: 'load' });
+        await page.locator('.sa-nav [data-command-open]').waitFor({ state: 'visible' });
+        await page.evaluate(() => document.fonts.ready);
+        const current = await snapshot();
+        if (current.display !== home.display || current.background !== home.background || current.blur !== home.blur ||
+            Math.abs(current.width - home.width) > 2 || Math.abs(current.height - home.height) > 2)
+          fail(prefix + route + ': masthead frame differs from home at ' + width + 'px');
+        for (let i = 0; i < home.controls.length; i++) {
+          const a = home.controls[i], b = current.controls[i];
+          if (!a || !b || a.font !== b.font || a.size !== b.size ||
+              ['left', 'top', 'width', 'height'].some((key) => Math.abs(a[key] - b[key]) > 2))
+            fail(prefix + route + ': masthead control differs from home at ' + width + 'px: ' + (a?.selector ?? i));
+        }
+      }
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
 async function checkInteractions(page) {
   await page.goto(`${previewBase}/`, { waitUntil: 'load' });
   await page.locator('.sa-nav .language-link[href="/en/"]').click();
@@ -599,10 +651,13 @@ async function checkInteractions(page) {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${previewBase}/en/profile`, { waitUntil: 'load' });
-  await page.locator('#menuToggle').click();
-  if ((await page.locator('#menuToggle').getAttribute('aria-expanded')) !== 'true') fail('Mobile menu did not open');
+  const nav = page.locator('.sa-nav');
+  if (!(await nav.locator('.primary-nav').isVisible())) fail('Shared mobile navigation is not visible');
+  if ((await nav.locator('.primary-link').count()) !== 4) fail('Shared mobile navigation has the wrong number of links');
+  if (await nav.locator('#menuToggle, #navLinks').count()) fail('Legacy mobile menu remains');
+  await nav.locator('[data-command-open]').click();
+  await page.locator('#fluxian-command[open]').waitFor();
   await page.keyboard.press('Escape');
-  if ((await page.locator('#menuToggle').getAttribute('aria-expanded')) !== 'false') fail('Escape did not close menu');
 
   await page.goto(`${previewBase}/materials`, { waitUntil: 'load' });
   await page.locator('a.cert-card').first().click();
@@ -750,7 +805,7 @@ async function checkPersistentNavigation(page) {
     window.__gravityCanvas = document.querySelector('[data-ember-canvas]');
     window.__gravityFluid = document.querySelector('.magnetic-fluid canvas');
   });
-  await page.locator('.editorial-content a[href="/profile"]').first().click();
+  await page.locator('#about a.text-link').click();
   await page.waitForURL(/\/profile\/?$/);
   await page.locator('.profile-layout').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.querySelector('[data-command-open]')?.hidden === false);
@@ -953,6 +1008,7 @@ await withPreview(async () => {
     await checkStudyManager(browser);
     await checkInPlaceContacts(page);
     await checkMobileContactRow(page);
+    await checkUnifiedMasthead(page);
     await checkInteractions(page);
     await checkEditorialHome(page);
     await checkPortfolio(page);
