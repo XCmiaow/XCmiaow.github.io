@@ -7,6 +7,5 @@ export function brandNavigation(lang: SiteLang, home = false) {
     { label: zh ? '主站' : 'Home', href: root },
     { label: zh ? '资源' : 'Resources', href: routePath('resources', lang) },
     { label: zh ? '作品' : 'Projects', href: home ? '#works' : routePath('projects', lang) },
-    { label: zh ? '关于' : 'About', href: `${root}#about` },
   ];
 }
