@@ -1,0 +1,88 @@
+---
+interface Props {
+  variant: 'research' | 'engineering' | 'creation';
+}
+
+const { variant } = Astro.props;
+---
+
+<div class="project-detail-layout" data-project-template={variant}>
+  <slot name="contents" />
+  <div class="project-detail-content">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .project-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(140px, 0.23fr);
+    align-items: start;
+    gap: var(--layout-gap);
+  }
+
+  .project-detail-content {
+    display: grid;
+    grid-column: 1;
+    grid-row: 1;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .project-detail-layout > :global(.case-nav) {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 84px;
+    display: grid;
+    gap: 4px;
+    border-block: 0;
+    border-inline-start: 1px solid var(--line);
+    padding: 0 var(--space-3);
+  }
+
+  .project-detail-layout > :global(.case-nav a) {
+    min-height: 32px;
+  }
+
+  [data-project-template='research'] :global(.case-index section) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  [data-project-template='research'] :global(.case-index p) {
+    max-width: var(--reading-width);
+    line-height: 1.85;
+  }
+
+  [data-project-template='creation'] :global(.case-index section) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  [data-project-template='creation'] :global(.fx-wide-media) {
+    margin-block: var(--space-3);
+  }
+
+  @media (max-width: 900px) {
+    .project-detail-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+
+    .project-detail-layout > :global(.case-nav) {
+      position: static;
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      flex-wrap: wrap;
+      border-inline-start: 0;
+      border-block: 1px solid var(--line);
+      padding: var(--space-2) 0;
+    }
+
+    .project-detail-content {
+      grid-row: 2;
+    }
+  }
+</style>
