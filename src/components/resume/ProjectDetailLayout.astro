@@ -29,6 +29,10 @@ const { variant } = Astro.props;
     min-width: 0;
   }
 
+  .project-detail-content > :global(.btn) {
+    justify-self: start;
+  }
+
   .project-detail-layout > :global(.case-nav) {
     grid-column: 2;
     grid-row: 1;
@@ -42,14 +46,10 @@ const { variant } = Astro.props;
   }
 
   .project-detail-layout > :global(.case-nav a) {
-    min-height: 32px;
+    min-height: var(--control-height);
   }
 
-  [data-project-template='research'] :global(.case-index section) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-  }
-
+  [data-project-template='research'] :global(.case-index section),
   [data-project-template='research'] :global(.case-index p) {
     max-width: var(--reading-width);
     line-height: 1.85;
