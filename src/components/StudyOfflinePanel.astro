@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const zh = lang === 'zh';
 ---
 
-<details class="offline-study" data-offline-study data-lang={lang} hidden>
+<details id="offline-study" class="offline-study" data-offline-study data-lang={lang} hidden>
   <summary>{zh ? '离线资源' : 'Offline resources'}</summary>
   <p>
     {
