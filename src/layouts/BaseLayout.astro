@@ -50,9 +50,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
           brandNavigation(lang).map((item) => (
             <a
               href={item.href}
-              aria-current={
-                item.href.replace(/\/$/, '') === Astro.url.pathname.replace(/\/$/, '') ? 'page' : undefined
-              }
+              aria-current={item.href.replace(/\/$/, '') === Astro.url.pathname.replace(/\/$/, '') ? 'page' : undefined}
             >
               {item.label}
             </a>
