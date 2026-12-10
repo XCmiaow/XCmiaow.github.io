@@ -147,12 +147,16 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
       p.x += vx * dt;
       p.y += vy * dt;
       p.age += dt;
-      if (p.y > height + 12 || p.y < -80 || p.age > p.life) spawn(p, false);
+      if (p.y > height + 12 || p.y < -80) spawn(p, false);
+      else if (dark && p.age > p.life) {
+        spawn(p, true);
+        p.age = 0;
+      }
       if (p.x < -12) p.x = width + 12;
       else if (p.x > width + 12) p.x = -12;
-      // Far particles are occluded by the horizon; only a sparse near layer can cross it.
+      // The shared canvas also clips the event horizon to preserve its clean silhouette.
       if (distance < field.innerRadius && p.band !== 'near') continue;
-      const edgeFade = Math.min(1, p.age * 2, Math.max(0, (p.life - p.age) * 1.5));
+      const edgeFade = Math.min(1, p.age * 2);
       const light = 0.88 + 0.12 * Math.sin(elapsed * 0.7 + p.phase);
       const size = p.size * (p.band === 'near' ? 7 : 4.8);
       const bandIndex = p.band === 'far' ? 0 : p.band === 'mid' ? 1 : 2;
@@ -169,7 +173,8 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
         const heat = p.age / p.life < 0.35 ? 2 : p.age / p.life < 0.75 ? 1 : 0;
         const ember = sprite.ember[heat];
         if (!ember) continue;
-        context.globalAlpha = alpha * blend * (0.95 - 0.45 * (p.age / p.life));
+        const progress = clamp(p.age / p.life, 0, 1);
+        context.globalAlpha = alpha * blend * (0.95 - 0.45 * progress) * Math.min(1, (1 - progress) * 5);
         if (p.band === 'mid' && i % 7 === 0) {
           context.strokeStyle = 'rgba(231, 137, 66, 0.38)';
           context.lineWidth = 0.65;
