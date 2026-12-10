@@ -869,7 +869,20 @@ try {
         const contacts = [...document.querySelectorAll('.sidebar-contact .contact-button')];
         const rects = contacts.map((el) => el.getBoundingClientRect());
         const sectionLinks = [...document.querySelectorAll('.section-links a')];
+        const tabRects = sectionLinks.map((el) => el.getBoundingClientRect());
+        const frame = document.querySelector('.sa-frame-main').getBoundingClientRect();
+        const nav = document.querySelector('.sa-nav').getBoundingClientRect();
+        const footer = document.querySelector('.sa-footer').getBoundingClientRect();
+        const equalWidths = (items) => Math.max(...items.map((r) => r.width)) - Math.min(...items.map((r) => r.width)) <= 1;
+        const equalGaps = (items) => {
+          const gaps = items.slice(1).map((r, i) => r.left - items[i].right);
+          return Math.max(...gaps) - Math.min(...gaps) <= 1;
+        };
         return {
+          equalContacts: equalWidths(rects) && equalGaps(rects),
+          equalTabs: equalWidths(tabRects) && equalGaps(tabRects),
+          alignedFrame: [nav, footer].every((r) => Math.abs(r.left - frame.left) <= 1 && Math.abs(r.right - frame.right) <= 1),
+          contactEdges: Math.abs(rects[0].left - frame.left) <= 1 && Math.abs(rects.at(-1).right - frame.right) <= 1,
           contactCount: contacts.length,
           oneRow: new Set(rects.map((r) => Math.round(r.top))).size === 1,
           touchTargets: rects.every((r) => r.width >= 44 && r.height >= 44),
@@ -877,7 +890,7 @@ try {
           noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
         };
       });
-      if (mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 4 || !mobile.noOverflow) {
+      if (mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 4 || !mobile.noOverflow || !mobile.equalContacts || !mobile.equalTabs || !mobile.alignedFrame || !mobile.contactEdges) {
         fail(`${route} mobile app layout at ${width}px: ${JSON.stringify(mobile)}`);
       }
       await page.locator('.sidebar-contact a[href="#wecom"]').click();

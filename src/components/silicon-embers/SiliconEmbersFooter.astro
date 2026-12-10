@@ -201,6 +201,24 @@ const { note, links, variant = 'default' } = Astro.props;
     }
   }
 
+  @media (max-width: 480px) {
+    .default nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .default .footer-link {
+      justify-content: center;
+      min-width: 0;
+      padding: 0;
+    }
+
+    .default .footer-link span {
+      display: none;
+    }
+  }
+
   @media (max-width: 720px) {
     .sa-footer.contact {
       min-height: 0;

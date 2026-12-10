@@ -1420,14 +1420,14 @@ body.resume-site {
 /* ── 360px: Small phones ── */
 @media (max-width: 360px) {
   .container {
-    width: calc(100% - 24px) !important;
+    width: calc(100% - var(--site-gutter) * 2);
   }
   .nav {
     min-height: 60px !important;
   }
   .brand-mark {
-    width: 34px !important;
-    height: 34px !important;
+    width: 30px;
+    height: 30px;
   }
   .brand > span:not(.brand-mark) {
     max-width: 92px;
@@ -1593,11 +1593,19 @@ body.resume-site {
   top: 32px;
   inset-inline-start: 8.5px;
   width: 1px;
-  height: 48px;
+  height: 40px;
   background: linear-gradient(currentColor, transparent);
   opacity: 0.52;
   content: '';
   pointer-events: none;
+}
+
+.fx-anchor:has(.fx-index)::before {
+  top: 33px;
+}
+
+.fx-anchor:has(.fx-index)::after {
+  top: 51px;
 }
 
 .fx-anchor h2 {
@@ -1818,7 +1826,11 @@ body.resume-site {
   }
 
   .fx-anchor::after {
-    height: 36px;
+    height: 32px;
+  }
+
+  .fx-anchor h2 {
+    font-size: clamp(1.5rem, 6vw, 1.75rem);
   }
 
   .fx-divider {

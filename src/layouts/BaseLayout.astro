@@ -363,7 +363,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     }
 
     .brand {
-      gap: 0;
+      gap: 4px;
     }
 
     .brand-name {
@@ -372,7 +372,16 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     }
 
     .nav-actions {
-      gap: 2px;
+      gap: 0;
+    }
+
+    .profile-footer {
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-footer a {
+      min-height: 44px;
     }
 
     .lang-switch .active,

@@ -61,11 +61,19 @@
   top: 32px;
   inset-inline-start: 8.5px;
   width: 1px;
-  height: 48px;
+  height: 40px;
   background: linear-gradient(currentColor, transparent);
   opacity: 0.52;
   content: '';
   pointer-events: none;
+}
+
+.fx-anchor:has(.fx-index)::before {
+  top: 33px;
+}
+
+.fx-anchor:has(.fx-index)::after {
+  top: 51px;
 }
 
 .fx-anchor h2 {
@@ -286,7 +294,11 @@
   }
 
   .fx-anchor::after {
-    height: 36px;
+    height: 32px;
+  }
+
+  .fx-anchor h2 {
+    font-size: clamp(1.5rem, 6vw, 1.75rem);
   }
 
   .fx-divider {
