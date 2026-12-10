@@ -375,6 +375,32 @@ async function checkStudyManager(browser) {
   }
 }
 
+async function checkLearningSpace(page) {
+  await page.goto(previewBase + '/research/bioisosteres', { waitUntil: 'load' });
+  await page.locator('[data-display-open]').first().click();
+  await page.locator('[data-local-library] summary').click();
+  const favorite = page.locator('[data-library-current]');
+  await favorite.waitFor({ state: 'visible' });
+  if ((await favorite.getAttribute('aria-pressed')) !== 'true') await favorite.click();
+  if ((await favorite.getAttribute('aria-pressed')) !== 'true') fail('Project favorite did not persist');
+  await page.locator('[data-display-reset]').click();
+  if ((await favorite.getAttribute('aria-pressed')) !== 'true') fail('Display reset erased favorites');
+  await page.keyboard.press('Escape');
+  await page.goto(previewBase + '/resources/', { waitUntil: 'load' });
+  await page.locator('[data-display-open]').first().click();
+  await page.locator('[data-local-library] summary').click();
+  const saved = page.locator('[data-library-favorites] a[href="/research/bioisosteres"]');
+  if ((await saved.count()) !== 1) fail('Project favorite missing on another page');
+  await page.locator('[data-library-clear]').click();
+  if (await page.locator('[data-library-history] a').count()) fail('Recent visits did not clear');
+  if ((await saved.count()) !== 1) fail('Clearing history removed favorites');
+  await saved.locator('..').locator('button').click();
+  if (await saved.count()) fail('Favorite removal failed');
+  await page.locator('[data-pwa-install] summary').click();
+  if (!(await page.locator('[data-pwa-install-status]').isVisible())) fail('Install guidance unavailable');
+  await page.keyboard.press('Escape');
+}
+
 async function checkStudyLibrary(page) {
   for (const prefix of ['', '/en']) {
     await page.goto(previewBase + prefix + '/', { waitUntil: 'load' });
@@ -868,6 +894,7 @@ await withPreview(async () => {
     await checkXml(page);
     await checkCourse(page);
     await checkStudyLibrary(page);
+    await checkLearningSpace(page);
     await checkStudyManager(browser);
     await checkMobileContactRow(page);
     await checkInteractions(page);
