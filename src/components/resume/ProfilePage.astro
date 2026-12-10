@@ -195,30 +195,34 @@ const copy = isZh
 </BaseLayout>
 
 <script>
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.profile-hero .section-nav a'));
-  const targets = links.map((link) => document.getElementById(link.hash.slice(1)));
-  let queued = false;
-  const update = () => {
-    queued = false;
-    let active = 0;
-    targets.forEach((section, index) => {
-      if (section && section.getBoundingClientRect().top < innerHeight * 0.35) active = index;
-    });
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) active = links.length - 1;
-    links.forEach((link, index) => {
-      if (index === active) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  };
-  const schedule = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(update);
-  };
-  addEventListener('scroll', schedule, { passive: true });
-  addEventListener('resize', schedule);
-  addEventListener('hashchange', schedule);
-  schedule();
+  import { mountOnPage } from '../../lib/pageLifecycle';
+
+  mountOnPage((signal) => {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.profile-hero .section-nav a'));
+    const targets = links.map((link) => document.getElementById(link.hash.slice(1)));
+    let queued = false;
+    const update = () => {
+      queued = false;
+      let active = 0;
+      targets.forEach((section, index) => {
+        if (section && section.getBoundingClientRect().top < innerHeight * 0.35) active = index;
+      });
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) active = links.length - 1;
+      links.forEach((link, index) => {
+        if (index === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    addEventListener('scroll', schedule, { passive: true, signal });
+    addEventListener('resize', schedule, { signal });
+    addEventListener('hashchange', schedule, { signal });
+    schedule();
+  });
 </script>
 
 <style>
