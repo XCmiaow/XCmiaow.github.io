@@ -124,7 +124,7 @@ async function checkMetadataAndShell(page, route) {
   if (navCount !== 1) fail(`${route.path}: expected one shared navigation, found ${navCount}`);
   if (navCount === 1) {
     const header = page.locator(navSelector);
-    if ((await header.locator('nav a').filter({ hasText: /^(主站|Home)$/ }).count()) !== 1)
+    if ((await header.locator('nav a').filter({ hasText: /^\s*(主站|Home)\s*$/ }).count()) !== 1)
       fail(`${route.path}: expected a labeled home navigation entry`);
     const controls = await header.locator('.fx-header-tools').evaluate((el) => {
       const theme = el.querySelector('[data-theme-toggle]');
