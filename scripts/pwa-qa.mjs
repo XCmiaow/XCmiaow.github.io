@@ -80,6 +80,9 @@ function runStaticChecks() {
     }
   }
   const sw = readText('public/sw.js');
+  const version = Date.parse(readJson('dist/build-meta.json').buildTime);
+  const builtWorker = readText('dist/sw.js');
+  if (!builtWorker.includes(`const CACHE = 'resume-v${version}';`) || !builtWorker.includes(`const RUNTIME = 'fluxian-runtime-v${version}';`)) fail('Built worker cache names do not match release metadata');
   if (!/const\s+CACHE\s*=\s*['"]resume-v\d+['"]/.test(sw)) fail('service worker cache name must be versioned');
   if (!/self\.addEventListener\(['"]install['"]/.test(sw)) fail('service worker must handle install');
   if (!/self\.addEventListener\(['"]activate['"]/.test(sw)) fail('service worker must handle activate');
@@ -142,6 +145,8 @@ async function runBrowserChecks() {
   fs.mkdirSync(path.dirname(fixturePath), { recursive: true });
   if (fs.existsSync(fixturePath)) throw new Error('PWA fixture path already exists');
   fs.writeFileSync(fixturePath, 'fluxian-offline-fixture');
+  const workerPath = path.join(root, 'dist/sw.js');
+  const originalWorker = fs.readFileSync(workerPath, 'utf8');
   const child = startPreview();
   try {
     await waitForPreview(child);
@@ -248,6 +253,53 @@ async function runBrowserChecks() {
     if (!(await page.locator('[data-offline-usage]').textContent())?.includes('容量'))
       fail('Offline file size summary missing');
 
+    // Publish a synthetic newer worker to this local preview only, preserving real dist files.
+    const other = await context.newPage();
+    await other.goto('/profile', { waitUntil: 'load' });
+    await other.waitForFunction(() => !!navigator.serviceWorker.controller);
+    const version = Date.parse(readJson('dist/build-meta.json').buildTime);
+    const nextVersion = version + 1;
+    const newWorker = originalWorker.replace(
+      "const CACHE = 'resume-v" + version + "';",
+      "const CACHE = 'resume-v" + nextVersion + "';",
+    ).replace(
+      "const RUNTIME = 'fluxian-runtime-v" + version + "';",
+      "const RUNTIME = 'fluxian-runtime-v" + nextVersion + "';",
+    );
+    try {
+      fs.writeFileSync(workerPath, newWorker);
+      await page.locator('[data-display-open]').first().click();
+      await page.locator('[data-pwa-update] summary').click();
+      await page.locator('[data-update-check]').click();
+      const applyUpdate = page.locator('[data-update-apply]');
+      await applyUpdate.waitFor({ state: 'visible', timeout: 25000 });
+      const before = await page.evaluate(() => navigator.serviceWorker.controller?.state);
+      if (before !== 'activated') fail('Old worker stopped before user approved update');
+      await applyUpdate.click();
+      await page.waitForFunction(() => document.querySelector('[data-update-status]')?.textContent.includes('其他窗口'));
+      if (!(await applyUpdate.isVisible())) fail('Blocked update should remain available');
+      await other.close();
+      await page.evaluate(() => localStorage.setItem('fluxian-library-favorites-v1', JSON.stringify([
+        { href: '/research/bioisosteres', title: 'QA update fixture', time: 1 },
+      ])));
+      const reloaded = page.waitForEvent('load', { timeout: 20000 });
+      await applyUpdate.click();
+      await reloaded;
+      await page.waitForFunction(async ({ oldName, newName }) => {
+        const names = await caches.keys();
+        return names.includes(newName) && !names.includes(oldName);
+      }, { oldName: 'resume-v' + version, newName: 'resume-v' + nextVersion });
+      await page.waitForLoadState('load');
+      const retained = await page.evaluate(async (href) => {
+        const cache = await caches.open('fluxian-saved-study-v1');
+        return !!(await cache.match(href)) && localStorage.getItem('fluxian-library-favorites-v1')?.includes('QA update fixture');
+      }, fixtureUrl);
+      if (!retained) fail('Release activation removed saved study data or local favorites');
+      await page.goto('/resources/#offline-study', { waitUntil: 'load' });
+    } finally {
+      if (!other.isClosed()) await other.close();
+    }
+
     offlineProbe = true;
     await context.setOffline(true);
     const bytes = await page.evaluate(async (href) => {
@@ -289,6 +341,7 @@ async function runBrowserChecks() {
     checks.push({ registration, cacheState, offlineRoute: '/profile', offlineH1: offlineH1?.trim() });
     await browser.close();
   } finally {
+    fs.writeFileSync(workerPath, originalWorker);
     stopPreview(child);
     fs.rmSync(fixturePath, { force: true });
   }
