@@ -222,5 +222,38 @@
     "canonical": true,
     "sitemap": true,
     "pwa": true
+  },
+  {
+    "id": "topics",
+    "domain": "brand",
+    "kind": "static",
+    "zh": {
+      "path": "/topics/",
+      "h1": "知识主题"
+    },
+    "en": {
+      "path": "/en/topics/",
+      "h1": "Knowledge topics"
+    },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
+  },
+  {
+    "id": "topic-detail",
+    "domain": "brand",
+    "kind": "pattern",
+    "source": "topics",
+    "zh": {
+      "path": "/topics/:slug/",
+      "h1": "知识主题"
+    },
+    "en": {
+      "path": "/en/topics/:slug/",
+      "h1": "Knowledge topics"
+    },
+    "canonical": true,
+    "sitemap": true,
+    "pwa": false
   }
 ]

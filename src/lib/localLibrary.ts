@@ -1,11 +1,16 @@
 import { siteRoutes } from './siteRoutes';
+import topics from '../data/knowledge-topics.json';
 
 const FAVORITES = 'fluxian-library-favorites-v1';
 const HISTORY = 'fluxian-library-history-v1';
 
 export type Entry = { href: string; title: string; time: number };
 
-const paths = new Set(siteRoutes.filter((route) => route.canonical).flatMap((route) => [route.zh.path, route.en.path]));
+const paths = new Set(
+  siteRoutes
+    .filter((route) => route.canonical && route.kind === 'static')
+    .flatMap((route) => [route.zh.path, route.en.path]),
+);
 
 export function publicHref(value: string): string | undefined {
   if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return;
@@ -15,6 +20,8 @@ export function publicHref(value: string): string | undefined {
     const path = url.pathname;
     const base = path.replace(/\/$/, '') || '/';
     if ([...paths].some((item) => (item.replace(/\/$/, '') || '/') === base)) return path;
+    const topic = /^\/(?:en\/)?topics\/([a-z0-9-]+)\/?$/.exec(path);
+    if (topic && topics.some((item) => item.id === topic[1])) return path;
     if (/^\/(?:en\/)?silicon-ashes\/(?:writing|courses)(?:\/[a-z0-9_-]+)*\/?$/i.test(path)) return path;
     if (/^\/study-materials\/.+\.(pdf|docx|pptx|xlsx|txt|md|zip|png|jpe?g)$/i.test(path)) return path;
   } catch {}

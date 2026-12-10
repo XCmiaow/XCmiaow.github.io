@@ -1,6 +1,7 @@
 ---
 import { getStudyMaterials } from '../lib/studyMaterials';
 import StudyOfflinePanel from './StudyOfflinePanel.astro';
+import KnowledgeTopicLinks from './KnowledgeTopicLinks.astro';
 
 interface Props {
   lang: 'zh' | 'en';
@@ -87,6 +88,7 @@ const copy = isZh
   </div>
 
   <p class="share-status" data-study-share-status role="status"></p>
+  <KnowledgeTopicLinks {lang} {subjects} />
   <StudyOfflinePanel {lang} />
   <div class="study-layout">
     <aside class="study-filters" data-study-controls hidden aria-label={copy.subject}>

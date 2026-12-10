@@ -1,0 +1,74 @@
+[
+  {
+    "id": "computational-chemistry",
+    "zh": "计算化学",
+    "en": "Computational chemistry",
+    "aliases": ["量子化学", "分子建模", "quantum chemistry", "molecular modeling"],
+    "projects": ["bioisosteres", "cellulose-cof", "engiflow"],
+    "modules": [],
+    "subjects": []
+  },
+  {
+    "id": "molecular-geometry",
+    "zh": "分子几何",
+    "en": "Molecular geometry",
+    "aliases": ["构象", "出口向量", "conformer", "exit vector", "RDKit"],
+    "projects": ["bioisosteres"],
+    "modules": [],
+    "subjects": []
+  },
+  {
+    "id": "ai-agents",
+    "zh": "AI 智能体",
+    "en": "AI agents",
+    "aliases": ["Agent", "自动化", "automation", "智能体"],
+    "projects": ["engiflow", "wood-architecture"],
+    "modules": ["agents", "workflow-lab"],
+    "subjects": []
+  },
+  {
+    "id": "research-workflows",
+    "zh": "科研工作流",
+    "en": "Research workflows",
+    "aliases": ["科研效率", "research efficiency", "scientific workflow"],
+    "projects": ["engiflow"],
+    "modules": ["task-design", "tool-systems", "workflow-lab"],
+    "subjects": []
+  },
+  {
+    "id": "education-tools",
+    "zh": "教学工具",
+    "en": "Educational tools",
+    "aliases": ["组卷", "题库", "exam builder", "LaTeX"],
+    "projects": ["chemexam"],
+    "modules": [],
+    "subjects": []
+  },
+  {
+    "id": "spatial-design",
+    "zh": "空间设计与建模",
+    "en": "Spatial design and modeling",
+    "aliases": ["建筑", "三维建模", "Blender", "architecture", "3D modeling"],
+    "projects": ["wood-architecture", "momo"],
+    "modules": [],
+    "subjects": []
+  },
+  {
+    "id": "chemical-engineering",
+    "zh": "化工学习",
+    "en": "Chemical engineering studies",
+    "aliases": ["化工原理", "化工技术经济", "chemical engineering", "期末复习"],
+    "projects": ["chemexam"],
+    "modules": [],
+    "subjects": ["化工原理", "化工技术经济"]
+  },
+  {
+    "id": "ai-foundations",
+    "zh": "AI 基础",
+    "en": "AI foundations",
+    "aliases": ["LLM", "大语言模型", "人工智能", "artificial intelligence"],
+    "projects": [],
+    "modules": ["foundations-1", "foundations-2"],
+    "subjects": []
+  }
+]

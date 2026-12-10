@@ -3,6 +3,7 @@ import type { CourseEntry } from '../lib/course';
 import { sortCourseEntries } from '../lib/course';
 import { coursePaths } from '../data/courseCatalog';
 import SiliconEmbersLayout from './SiliconEmbersLayout.astro';
+import KnowledgeTopicLinks from '../components/KnowledgeTopicLinks.astro';
 import '../styles/course.css';
 
 interface Props {
@@ -51,6 +52,7 @@ const next = currentIndex >= 0 && currentIndex < sorted.length - 1 ? sorted[curr
         <p class="course-hero__index">{eyebrow}</p>
         <h1>{title}</h1>
         <p class="course-hero__summary">{summary}</p>
+        <KnowledgeTopicLinks lang="zh" module={sorted[currentIndex]?.data.module} />
       </div>
       <dl class="course-meta">
         <div><dt>时长</dt><dd>{durationMinutes} 分钟</dd></div>

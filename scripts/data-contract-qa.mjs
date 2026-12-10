@@ -368,4 +368,27 @@ for (const id of sectionIds) {
   assert.ok(profileComponent.includes(`id="${id}"`), `ProfilePage is missing shared section id: ${id}`);
 }
 
+const topics = await readJson('src/data/knowledge-topics.json');
+const portfolio = await readJson('src/data/portfolio.json');
+const publicIds = new Set(portfolio.map((item) => item.id));
+const modules = ['foundations-1', 'foundations-2', 'task-design', 'tool-systems', 'agents', 'workflow-lab'];
+assertUniqueIds(topics, 'Knowledge topics');
+for (const topic of topics) {
+  assert.match(topic.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assertNonEmpty(topic.zh, topic.id + ' zh');
+  assertNonEmpty(topic.en, topic.id + ' en');
+  for (const field of ['projects', 'modules', 'subjects', 'aliases']) {
+    assert.ok(Array.isArray(topic[field]), topic.id + ' missing ' + field);
+    assert.equal(new Set(topic[field]).size, topic[field].length, topic.id + ' duplicate ' + field);
+    topic[field].forEach((value) => assertNonEmpty(value, topic.id + ' ' + field));
+  }
+  assert.ok(topic.projects.length || topic.modules.length || topic.subjects.length, topic.id + ' empty topic');
+  for (const id of topic.projects) assert.ok(publicIds.has(id), topic.id + ' unknown project ' + id);
+  for (const module of topic.modules) assert.ok(modules.includes(module), topic.id + ' unknown module ' + module);
+  for (const prefix of ['', '/en']) {
+    await access(path.join(root, 'dist', prefix, 'topics', topic.id, 'index.html'));
+  }
+}
+for (const project of portfolio) assert.ok(topics.some((topic) => topic.projects.includes(project.id)), project.id + ' missing topic');
+
 console.log('Data contract QA passed.');

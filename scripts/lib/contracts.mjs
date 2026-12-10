@@ -43,6 +43,8 @@ export const accessibilityRoutes = [
   '/en/chemexam',
   '/materials',
   '/resources/',
+  '/topics/',
+  '/topics/computational-chemistry/',
   courseRoutes[0],
   courseRoutes[1],
   courseRoutes[10],
