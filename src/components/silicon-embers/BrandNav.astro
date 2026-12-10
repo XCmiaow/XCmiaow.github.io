@@ -1,7 +1,6 @@
 ---
 import BrandLockup from '../BrandLockup.astro';
-import BrandThemeGlyph from '../BrandThemeGlyph.astro';
-import SearchTrigger from '../SearchTrigger.astro';
+import HeaderTools from '../HeaderTools.astro';
 import type { SiliconEmbersNavCopy } from '../../data/siliconEmbersHome';
 
 interface Props {
@@ -14,10 +13,10 @@ const normalizePath = (path: string) => (path.endsWith('/') ? path : `${path}/`)
 const currentPath = normalizePath(Astro.url.pathname);
 const homePath = normalizePath(copy.homeHref);
 const isHome = currentPath === homePath;
-const themeLabel = copy.switchLabel === 'EN' ? '切换明暗模式' : 'Toggle color mode';
 const isActive = (href: string) => {
   const targetPath = normalizePath(href);
-  return targetPath !== homePath && currentPath.startsWith(targetPath);
+  if (targetPath === homePath) return isHome;
+  return currentPath.startsWith(targetPath);
 };
 ---
 
@@ -40,12 +39,10 @@ const isActive = (href: string) => {
         </a>
       ))
     }
-    <SearchTrigger lang={copy.switchLabel === 'EN' ? 'zh' : 'en'} />
-    <a class="language-link" href={copy.switchHref}>{copy.switchLabel}</a>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label={themeLabel}>
-      <BrandThemeGlyph />
-    </button>
   </nav>
+  <HeaderTools lang={copy.switchLabel === 'EN' ? 'zh' : 'en'}>
+    <a class="language-link" href={copy.switchHref}>{copy.switchLabel}</a>
+  </HeaderTools>
 </header>
 
 <style>
@@ -80,7 +77,7 @@ const isActive = (href: string) => {
   }
 
   nav a,
-  .theme-toggle {
+  .language-link {
     position: relative;
     display: inline-flex;
     min-width: 44px;
@@ -117,9 +114,8 @@ const isActive = (href: string) => {
   nav a:hover,
   nav a:focus-visible,
   nav a[aria-current='page'],
-  .theme-toggle:hover,
-  .theme-toggle:focus-visible,
-  .theme-toggle[aria-pressed='true'] {
+  .language-link:hover,
+  .language-link:focus-visible {
     color: var(--paper);
     outline: none;
   }
@@ -131,7 +127,7 @@ const isActive = (href: string) => {
   }
 
   nav a:focus-visible,
-  .theme-toggle:focus-visible,
+  .language-link:focus-visible,
   .sa-brand:focus-visible {
     outline: 2px solid var(--ember-strong);
     outline-offset: 2px;
@@ -147,115 +143,53 @@ const isActive = (href: string) => {
     letter-spacing: 0.06em;
   }
 
-  .theme-toggle {
-    padding: 0;
-  }
-
-  @media (max-width: 720px) {
+  @media (max-width: 900px) {
     .sa-nav {
-      flex-wrap: wrap;
-      gap: 0.35rem 1rem;
-      padding: 0.4rem 0 0.35rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 8px;
+      padding-block: 4px;
     }
 
-    nav {
+    .sa-nav nav {
+      grid-column: 1 / -1;
+      grid-row: 2;
       display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       width: 100%;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 0;
     }
 
-    nav::-webkit-scrollbar {
-      display: none;
+    .sa-nav > :global(.fx-header-tools) {
+      grid-column: 2;
+      grid-row: 1;
     }
 
-    nav a,
-    .theme-toggle {
-      flex: 0 0 auto;
+    nav a {
       min-width: 0;
       padding-inline: 2px;
       font-size: 0.8125rem;
     }
 
-    nav a::after {
-      right: 0.55rem;
-      left: 0.55rem;
-    }
-  }
-
-  @media (max-width: 720px) {
-    .sa-nav[data-home='true'] {
-      flex-wrap: nowrap;
-      min-height: 56px;
-      padding: 0;
-      gap: 8px;
-    }
-
-    .sa-nav[data-home='true'] nav {
-      display: grid;
-      grid-template-columns: minmax(44px, auto) repeat(3, 44px);
-      width: auto;
-      flex-shrink: 0;
-    }
-
-    .sa-nav[data-home='true'] .primary-link:not([href$='/resources/']) {
+    .archive-full {
       display: none;
     }
 
-    .sa-nav[data-home='true'] .archive-full {
-      display: none;
-    }
-
-    .sa-nav[data-home='true'] .archive-short {
+    .archive-short {
       display: inline;
     }
 
-    .sa-nav[data-home='true'] .primary-link[href$='/resources/'] {
-      display: inline-flex;
-      min-height: 44px;
-      padding-inline: 4px;
-      white-space: nowrap;
-      font-size: 0.75rem;
-    }
-
-    .sa-nav[data-home='true'] :is(.language-link, .theme-toggle) {
-      min-width: 44px;
-    }
-
-    .sa-nav[data-home='true'] .sa-brand {
+    .sa-brand {
       --brand-mark-size: 28px;
       --brand-name-size: 0.84rem;
       --brand-name-tracking: 0.085em;
       min-width: 0;
       gap: 6px;
     }
-  }
 
-  @media (max-width: 360px) {
-    .sa-nav[data-home='true'] {
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0;
-      padding-top: 4px;
-    }
-
-    .sa-nav[data-home='true'] nav {
-      width: 100%;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      justify-items: stretch;
-    }
-
-    .sa-nav[data-home='true'] :global(.search-trigger) {
-      width: 100%;
-    }
-
-    .sa-nav:not([data-home='true']) nav {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      justify-items: stretch;
-    }
-
-    .sa-nav:not([data-home='true']) :global(.search-trigger) {
-      width: 100%;
+    .language-link {
+      min-width: 44px;
+      padding: 0;
     }
   }
 </style>
