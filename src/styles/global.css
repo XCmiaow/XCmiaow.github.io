@@ -990,4 +990,3 @@ html[data-reading-size='small'] :is(.article-page .prose, .course-prose) {
 html[data-reading-size='large'] :is(.article-page .prose, .course-prose) {
   font-size: 1.2rem;
 }
-
