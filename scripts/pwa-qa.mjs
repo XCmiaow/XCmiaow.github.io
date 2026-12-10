@@ -236,6 +236,17 @@ async function runBrowserChecks() {
     if (saved.text !== 'fluxian-offline-fixture' || saved.autoCached || saved.invalid || !saved.ok || !saved.cached)
       fail('Explicit study save or automatic-cache exclusion failed: ' + JSON.stringify(saved));
 
+    await page.goto('/resources/#offline-study', { waitUntil: 'load' });
+    await page.locator('[data-offline-study][open]').waitFor({ state: 'visible' });
+    const fixtureLink = page.locator('[data-offline-list] a').filter({ hasText: '__pwa_qa_fixture.txt' });
+    await fixtureLink.waitFor({ state: 'visible' });
+    await page.locator('[data-offline-query]').fill('___no_match___');
+    if (await fixtureLink.isVisible()) fail('Offline search failed to hide nonmatching files');
+    await page.locator('[data-offline-query]').fill('');
+    if (!(await fixtureLink.isVisible())) fail('Offline search failed to restore files');
+    if (!(await page.locator('[data-offline-usage]').textContent())?.includes('容量'))
+      fail('Offline file size summary missing');
+
     offlineProbe = true;
     await context.setOffline(true);
     const bytes = await page.evaluate(async (href) => {
