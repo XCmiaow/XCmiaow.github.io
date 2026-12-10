@@ -52,13 +52,19 @@ const { profile } = Astro.props;
     window.addEventListener('pageshow', sync);
     let previousOpacity = 0;
     let transition: Animation | undefined;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const cancelMotion = () => {
+      if (reducedMotion.matches || root.dataset.motion !== 'full') transition?.cancel();
+    };
+    reducedMotion.addEventListener('change', cancelMotion);
+    window.addEventListener('fluxian:preferences', cancelMotion);
     document.addEventListener('astro:before-swap', () => {
       previousOpacity = Number(getComputedStyle(background).opacity);
     });
     document.addEventListener('astro:after-swap', () => {
       sync();
       transition?.cancel();
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion !== 'full') return;
+      if (reducedMotion.matches || root.dataset.motion !== 'full') return;
       const targetOpacity = Number(getComputedStyle(background).opacity);
       transition = background.animate([{ opacity: previousOpacity }, { opacity: targetOpacity }], {
         duration: 720,
