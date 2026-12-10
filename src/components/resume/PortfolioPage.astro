@@ -68,17 +68,17 @@ const description = detail?.summary ?? title;
             ))}
           </nav>
           {featuredId ? (
-              <FeaturedCaseStudy id={featuredId} {lang} />
-            ) : (
-              <ScientificMedia
-                src={`/assets/project-diagrams/${project.id}.svg`}
-                alt={detail.title}
-                caption={isZh ? '项目技术示意图（非原始成果图）' : 'Project illustration (not original outcome data)'}
-                wide
-                width={160}
-                height={100}
-              />
-            )}
+            <FeaturedCaseStudy id={featuredId} {lang} />
+          ) : (
+            <ScientificMedia
+              src={`/assets/project-diagrams/${project.id}.svg`}
+              alt={detail.title}
+              caption={isZh ? '项目技术示意图（非原始成果图）' : 'Project illustration (not original outcome data)'}
+              wide
+              width={160}
+              height={100}
+            />
+          )}
           <div class="case-index">
             {sections.map(([heading, body], index) => (
               <section id={`case-section-${index + 1}`}>
