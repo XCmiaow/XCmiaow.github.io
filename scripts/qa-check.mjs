@@ -512,8 +512,17 @@ async function checkEditorialHome(page) {
         if ((await card.locator('img').count()) !== 1 || (await card.locator('.project-tags li').count()) < 2) {
           fail(`${prefix}: project illustration or method tags missing`);
         }
-        if (!(await card.locator('.project-status').innerText()).trim()) fail(`${prefix}: missing project status`);
+        if (await card.locator('.project-status').count()) fail(`${prefix}: unexpected project status`);
       }
+      const gravityToggle = page.locator('[data-gravity-toggle]');
+      const gravity = page.locator('.gravity-background');
+      if ((await gravityToggle.count()) !== 1) fail(`${prefix}: missing gravity preference`);
+      await gravityToggle.click();
+      if (await gravity.isVisible()) fail(`${prefix}: gravity switch did not hide background`);
+      await page.reload({ waitUntil: 'load' });
+      if (await gravity.isVisible()) fail(`${prefix}: gravity preference was not persisted`);
+      await gravityToggle.click();
+      if (!(await gravity.isVisible())) fail(`${prefix}: gravity switch did not restore background`);
       await page.locator('#works').scrollIntoViewIfNeeded();
       await page.waitForTimeout(250);
       if (width > 900) {
