@@ -19,3 +19,6 @@ src/pages/resume-sioc-summer.astro
 
 # Generated same-origin brand font assets
 /public/assets/fonts/
+
+# Generated, self-hosted font packages (see scripts/prepare-brand-fonts.mjs)
+/public/assets/fonts/serif/

@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandMotto from '../../components/BrandMotto.astro';
+import CrystalHeading from '../../components/CrystalHeading.astro';
+import CrystalDivider from '../../components/CrystalDivider.astro';
+import ScientificMedia from '../../components/ScientificMedia.astro';
+import ProjectEntry from '../../components/resume/ProjectEntry.astro';
+import projects from '../../data/portfolio.json';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { preview: 'design-system' } }] : [];
+}
+---
+
+<BaseLayout title="FLUXIAN · Design system (development)" lang="en">
+  <div class="container specimen">
+    <h1>FLUXIAN Design System</h1>
+    <p>Development-only component reference. Not included in the production build.</p>
+    <CrystalDivider />
+    <section>
+      <CrystalHeading title="Typography" index="01 / TYPE" />
+      <h2>科学研究与工程实践</h2>
+      <p>Research, creation and writing — 计算化学与人工智能工程。</p>
+      <BrandMotto />
+      <code>R–01 / RDKit · Gaussian · xTB</code>
+    </section>
+    <section>
+      <CrystalHeading title="Theme and surfaces" index="02 / TOKENS" />
+      <div class="swatches">
+        {
+          ['--bg', '--ink', '--accent', '--muted', '--brand-glass', '--brand-glass-strong'].map((token) => (
+            <div>
+              <span class="swatch" style={`background: var(${token})`} />
+              <code>{token}</code>
+            </div>
+          ))
+        }
+      </div>
+      <div class="controls">
+        <a class="btn" href="#media">Secondary action</a>
+        <a class="fx-action" href="#media">Primary action ↗</a>
+        <button type="button" disabled>Disabled</button>
+        <button type="button" data-display-open>Display settings</button>
+      </div>
+    </section>
+    <section>
+      <CrystalHeading title="Project cards" index="03 / CONTENT" />
+      {projects.map((project) => <ProjectEntry {project} lang="en" />)}
+    </section>
+    <section id="media">
+      <CrystalHeading title="Wide scientific media" index="04 / MEDIA" />
+      <ScientificMedia
+        src="/assets/project-diagrams/bioisosteres.svg"
+        alt="Existing project methodology illustration"
+        caption="Existing methodology illustration — not experimental data."
+        wide
+        width={160}
+        height={100}
+      />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .specimen {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-6);
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .swatch {
+    display: block;
+    height: 48px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+</style>

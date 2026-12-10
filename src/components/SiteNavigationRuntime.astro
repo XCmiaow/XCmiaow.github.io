@@ -1,0 +1,53 @@
+<script>
+  import { mountOnPage } from '../lib/pageLifecycle';
+  import { supportsContinuousGravity } from '../lib/continuousRoutes';
+
+  mountOnPage((signal) => {
+    const header = document.querySelector<HTMLElement>('.fx-masthead');
+    if (!header) return;
+    let previous = Math.max(0, scrollY);
+    let anchor = previous;
+    let direction = 0;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const current = Math.max(0, scrollY);
+      const next = Math.sign(current - previous);
+      if (next && next !== direction) {
+        direction = next;
+        anchor = previous;
+      }
+      const protectedHeader =
+        header.contains(document.activeElement) ||
+        header.querySelector('[aria-expanded="true"]') !== null ||
+        document.querySelector('dialog[open]') !== null;
+      const hidden = !protectedHeader && current > header.offsetHeight * 2 && direction > 0 && current - anchor >= 20;
+      if (current < header.offsetHeight || protectedHeader || (direction < 0 && anchor - current >= 12)) {
+        header.removeAttribute('data-scroll-hidden');
+      } else if (hidden) {
+        header.setAttribute('data-scroll-hidden', '');
+      }
+      previous = current;
+    };
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true, signal });
+    header.addEventListener('focusin', () => header.removeAttribute('data-scroll-hidden'), { signal });
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (!(event.target instanceof Element)) return;
+        const link = event.target.closest<HTMLAnchorElement>('a[href]');
+        if (!link) return;
+        const url = new URL(link.href, location.href);
+        if (url.origin === location.origin && !supportsContinuousGravity(url.pathname)) {
+          link.setAttribute('data-astro-reload', '');
+        }
+      },
+      { capture: true, signal },
+    );
+  });
+</script>

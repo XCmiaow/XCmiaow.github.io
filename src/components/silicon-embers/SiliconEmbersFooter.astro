@@ -15,17 +15,17 @@ interface Props {
   variant?: 'default' | 'contact';
 }
 
-const { note, links, variant = 'default' } = Astro.props;
+const { title, note, links, variant = 'default' } = Astro.props;
 ---
 
-<footer class:list={['sa-footer', variant]}>
+<footer role="contentinfo" class:list={['sa-footer', 'fx-footer', variant]}>
   <div class="footer-intro">
     <div class="footer-identity">
       <p class="footer-note">{note}</p>
     </div>
   </div>
 
-  <nav aria-label="Contact links" hidden={links.length === 0}>
+  <nav aria-label={title} hidden={links.length === 0}>
     {
       links.map((link) => (
         <a
@@ -48,6 +48,7 @@ const { note, links, variant = 'default' } = Astro.props;
     position: relative;
     z-index: 2;
     width: var(--frame-width);
+    max-width: var(--brand-footer-max, 1320px);
     margin: 0 auto;
     color: var(--muted);
   }
@@ -111,6 +112,10 @@ const { note, links, variant = 'default' } = Astro.props;
     display: none;
   }
 
+  .default nav:has(.footer-link:only-child) {
+    display: flex;
+  }
+
   .contact nav:not([hidden]) {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -171,7 +176,7 @@ const { note, links, variant = 'default' } = Astro.props;
 
   .footer-link:hover,
   .footer-link:focus-visible {
-    color: var(--paper);
+    color: var(--ink);
     outline: none;
   }
 

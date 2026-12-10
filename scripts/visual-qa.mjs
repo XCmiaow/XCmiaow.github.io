@@ -748,6 +748,41 @@ try {
   await checkEmberParticlePresence(browser);
   await checkEmberFrameBudget(browser);
   await checkBrandHomeBounds(page);
+  // Verify the public scene profiles and the print exclusion without changing homepage baselines.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [route, profile, strength] of [
+    ['/projects', 'portfolio', 0.85],
+    ['/en/profile', 'profile', 0.75],
+    ['/research/bioisosteres', 'project', 0.65],
+    ['/resources/', 'resources', 0.45],
+    ['/silicon-ashes/courses/ai-research-efficiency/', 'resources', 0.45],
+    ['/resume-onepage', 'resume', 0.25],
+  ]) {
+    await page.goto(base + route, { waitUntil: 'load' });
+    await waitForSettledPage(page);
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    const scene = page.locator('.gravity-background');
+    if ((await scene.count()) !== 1 || (await scene.getAttribute('data-gravity-profile')) !== profile) {
+      fail(`${route}: wrong gravity profile`);
+    }
+    const opacity = await scene.evaluate((element) => Number(getComputedStyle(element).opacity));
+    if (Math.abs(opacity - 0.84 * strength) > 0.01) fail(`${route}: incorrect gravity strength ${opacity}`);
+    await page.emulateMedia({ media: 'print' });
+    if (await scene.isVisible()) fail(`${route}: gravity must be absent in print`);
+    await page.emulateMedia({ media: 'screen' });
+  }
+  await page.goto(base + '/projects', { waitUntil: 'load' });
+  await page.locator('[data-display-open]').click();
+  await page.waitForFunction(() => document.documentElement.dataset.gravitySuspended === 'true');
+  await page.locator('[data-gravity-toggle]').uncheck();
+  await page.keyboard.press('Escape');
+  await page.goto(base + '/resources/', { waitUntil: 'load' });
+  if (await page.locator('.gravity-background').isVisible()) fail('Gravity visibility preference did not persist across pages');
+  await page.locator('[data-display-open]').click();
+  await page.locator('[data-display-reset]').click();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.documentElement.dataset.gravitySuspended === 'false');
+  if (!(await page.locator('.gravity-background').isVisible())) fail('Gravity did not resume after settings reset');
   for (const route of ['/', '/en/']) {
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });

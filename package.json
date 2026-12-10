@@ -4,8 +4,8 @@
   "description": "Xujie Fang - Personal Academic Resume Website (Astro)",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/generate-study-index.mjs",
-    "prebuild": "node scripts/generate-study-index.mjs && node scripts/write-route.mjs disable && node scripts/generate-site-css.mjs && node scripts/generate-build-meta.mjs",
+    "predev": "node scripts/prepare-brand-fonts.mjs && node scripts/generate-study-index.mjs",
+    "prebuild": "node scripts/prepare-brand-fonts.mjs && node scripts/generate-study-index.mjs && node scripts/write-route.mjs disable && node scripts/generate-site-css.mjs && node scripts/generate-build-meta.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
@@ -38,6 +38,8 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@fontsource-variable/noto-serif-sc": "5.2.10",
+    "@fontsource-variable/source-serif-4": "5.2.4",
     "astro": "^6.0.0",
     "ogl": "^1.0.11"
   },

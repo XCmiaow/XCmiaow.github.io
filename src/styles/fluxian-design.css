@@ -1,4 +1,4 @@
-/* FLUXIAN Design System v1.0 — opt-in brand primitives. */
+/* FLUXIAN Design System — shared brand primitives. */
 :root {
   --fx-crystal: 10px;
   --fx-rule: 1px;
@@ -310,5 +310,149 @@
   .fx-action,
   .fx-progress > span {
     transition: none;
+  }
+}
+
+/* Shared masthead and footer language, independent of page-specific navigation behavior. */
+.fx-masthead {
+  min-height: var(--brand-masthead-height);
+  border-bottom: 1px solid var(--line);
+}
+
+.fx-masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  inset-inline-start: 0;
+  width: 2rem;
+  height: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.resume-site .fx-masthead::after {
+  inset-inline-start: max(var(--site-gutter), calc((100% - var(--editorial-width)) / 2));
+}
+
+.fx-masthead :is(.nav-links, nav) a {
+  font-family: var(--font-body);
+}
+
+.fx-masthead :is(.nav-links, nav) a:hover {
+  color: var(--accent);
+}
+
+.fx-footer {
+  text-align: start;
+  background: none;
+}
+
+.fx-footer .footer-note {
+  color: var(--muted);
+  font-family: var(--font-body);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-masthead a,
+  .fx-footer a {
+    transition: color var(--fx-motion) var(--fx-ease);
+  }
+}
+
+@media print {
+  .fx-masthead,
+  .fx-footer {
+    display: none !important;
+  }
+}
+
+/* Shared micro-interaction tokens and adaptive masthead. */
+:root {
+  --fx-motion-press: 100ms;
+  --fx-motion-hover: 180ms;
+  --fx-motion-focus: 260ms;
+  --fx-motion-dialog: 280ms;
+  --fx-motion-media: 360ms;
+  --fx-motion-page: 420ms;
+  --fx-motion-gravity: 720ms;
+  --fx-glass-01: 6px;
+  --fx-glass-02: 12px;
+  --fx-glass-03: 20px;
+}
+
+.fx-masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--brand-header-bg);
+  backdrop-filter: blur(var(--fx-glass-02));
+  transition: transform var(--fx-motion-focus) var(--fx-ease);
+}
+
+.fx-masthead[data-scroll-hidden]:not(:focus-within) {
+  transform: translateY(-110%);
+}
+
+::selection {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 32%, var(--bg));
+}
+
+html {
+  scrollbar-color: var(--muted) transparent;
+  scrollbar-width: thin;
+}
+
+.fx-wide-media {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-inline: 0;
+}
+
+.fx-wide-media img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-masthead {
+    transition: none;
+  }
+}
+
+html[data-motion='off']::view-transition-group(*),
+html[data-motion='off']::view-transition-old(*),
+html[data-motion='off']::view-transition-new(*) {
+  animation: none !important;
+}
+
+.fx-action,
+.btn,
+.sa-control {
+  transition:
+    color var(--fx-motion-hover) var(--fx-ease),
+    background-color var(--fx-motion-hover) var(--fx-ease),
+    border-color var(--fx-motion-hover) var(--fx-ease),
+    transform var(--fx-motion-press) var(--fx-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.fx-action, .btn, .sa-control):active {
+    transform: translateY(1px);
+  }
+}
+
+:where(.prose, .course-prose, .project-detail-content) table {
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  :where(.prose, .course-prose, .project-detail-content) table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
   }
 }

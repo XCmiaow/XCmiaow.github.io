@@ -55,69 +55,73 @@ const labels = {
 </dialog>
 
 <script>
-  const dialog = document.querySelector<HTMLDialogElement>('[data-display-dialog]');
-  const theme = document.querySelector<HTMLSelectElement>('[data-display-theme]');
-  const motion = document.querySelector<HTMLSelectElement>('[data-display-motion]');
-  const font = document.querySelector<HTMLSelectElement>('[data-display-font]');
-  const gravity = document.querySelector<HTMLInputElement>('[data-gravity-toggle]');
-  const focus = document.querySelector<HTMLInputElement>('[data-display-focus]');
-  const root = document.documentElement;
-  const get = (key: string, fallback: string) => {
-    try {
-      return localStorage.getItem(key) ?? fallback;
-    } catch {
-      return fallback;
-    }
-  };
-  const set = (key: string, value: string) => {
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      // Current document still respects the preference.
-    }
-  };
-  if (dialog && theme && motion && font && gravity && focus) {
-    const syncControls = () => {
-      theme.value = get('resume-theme', 'dark');
-      motion.value = root.dataset.motion ?? 'full';
-      font.value = root.dataset.readingSize ?? 'standard';
-      gravity.checked = root.dataset.gravity !== 'off';
-      focus.checked = root.dataset.readingFocus === 'true';
+  import { mountOnPage } from '../lib/pageLifecycle';
+
+  mountOnPage(() => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-display-dialog]');
+    const theme = document.querySelector<HTMLSelectElement>('[data-display-theme]');
+    const motion = document.querySelector<HTMLSelectElement>('[data-display-motion]');
+    const font = document.querySelector<HTMLSelectElement>('[data-display-font]');
+    const gravity = document.querySelector<HTMLInputElement>('[data-gravity-toggle]');
+    const focus = document.querySelector<HTMLInputElement>('[data-display-focus]');
+    const root = document.documentElement;
+    const get = (key: string, fallback: string) => {
+      try {
+        return localStorage.getItem(key) ?? fallback;
+      } catch {
+        return fallback;
+      }
     };
-    const apply = () => {
-      root.dataset.motion = motion.value;
-      root.dataset.readingSize = font.value;
-      root.dataset.gravity = gravity.checked ? 'on' : 'off';
-      root.dataset.readingFocus = String(focus.checked);
-      set('fluxian-motion', motion.value);
-      set('fluxian-reading-size', font.value);
-      set('fluxian-gravity-disabled', String(!gravity.checked));
-      set('fluxian-reading-focus', String(focus.checked));
-      window.dispatchEvent(new Event('fluxian:preferences'));
+    const set = (key: string, value: string) => {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // Current document still respects the preference.
+      }
     };
-    theme.addEventListener('change', () => {
-      window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: theme.value }));
-    });
-    [motion, font, gravity, focus].forEach((control) => control.addEventListener('change', apply));
-    document.querySelectorAll('[data-display-open]').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        syncControls();
-        if (!dialog.open) dialog.showModal();
+    if (dialog && theme && motion && font && gravity && focus) {
+      const syncControls = () => {
+        theme.value = get('resume-theme', 'dark');
+        motion.value = root.dataset.motion ?? 'full';
+        font.value = root.dataset.readingSize ?? 'standard';
+        gravity.checked = root.dataset.gravity !== 'off';
+        focus.checked = root.dataset.readingFocus === 'true';
+      };
+      const apply = () => {
+        root.dataset.motion = motion.value;
+        root.dataset.readingSize = font.value;
+        root.dataset.gravity = gravity.checked ? 'on' : 'off';
+        root.dataset.readingFocus = String(focus.checked);
+        set('fluxian-motion', motion.value);
+        set('fluxian-reading-size', font.value);
+        set('fluxian-gravity-disabled', String(!gravity.checked));
+        set('fluxian-reading-focus', String(focus.checked));
+        window.dispatchEvent(new Event('fluxian:preferences'));
+      };
+      theme.addEventListener('change', () => {
+        window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: theme.value }));
       });
-    });
-    document.querySelector('[data-display-reset]')?.addEventListener('click', () => {
-      theme.value = 'dark';
-      motion.value = 'full';
-      font.value = 'standard';
-      gravity.checked = true;
-      focus.checked = false;
-      window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'dark' }));
-      apply();
-    });
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-  }
+      [motion, font, gravity, focus].forEach((control) => control.addEventListener('change', apply));
+      document.querySelectorAll('[data-display-open]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          syncControls();
+          if (!dialog.open) dialog.showModal();
+        });
+      });
+      document.querySelector('[data-display-reset]')?.addEventListener('click', () => {
+        theme.value = 'dark';
+        motion.value = 'full';
+        font.value = 'standard';
+        gravity.checked = true;
+        focus.checked = false;
+        window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'dark' }));
+        apply();
+      });
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    }
+  });
 </script>
 
 <style>

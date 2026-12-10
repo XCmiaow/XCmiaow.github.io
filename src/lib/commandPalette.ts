@@ -1,3 +1,5 @@
+import { mountOnPage } from './pageLifecycle';
+
 type SearchItem = {
   lang: string;
   title: string;
@@ -9,10 +11,12 @@ type SearchItem = {
 
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().trim();
 
-const dialog = document.querySelector<HTMLDialogElement>('#fluxian-command');
-if (dialog) initializePalette(dialog);
+mountOnPage((signal) => {
+  const dialog = document.querySelector<HTMLDialogElement>('#fluxian-command');
+  if (dialog) initializePalette(dialog, signal);
+});
 
-function initializePalette(panel: HTMLDialogElement) {
+function initializePalette(panel: HTMLDialogElement, signal: AbortSignal) {
   const input = panel.querySelector<HTMLInputElement>('input');
   const results = panel.querySelector<HTMLElement>('.command-results');
   const status = panel.querySelector<HTMLElement>('.command-status');
@@ -163,12 +167,16 @@ function initializePalette(panel: HTMLDialogElement) {
       panel.close();
     }
   });
-  document.addEventListener('keydown', (event) => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      open();
-    }
-  });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        open();
+      }
+    },
+    { signal },
+  );
   panel.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && panel.open) {
       event.preventDefault();

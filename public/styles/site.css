@@ -39,9 +39,18 @@
   --text-body: 1rem;
   --text-item: clamp(1rem, 1.35vw, 1.2rem);
   --font-serif:
-    'Source Serif 4', 'Noto Serif CJK SC', 'Noto Serif SC', 'STSong', 'SimSun', Georgia, 'Times New Roman', serif;
+    'Source Serif 4 Variable', 'Noto Serif SC Variable', 'Noto Serif CJK SC', 'Noto Serif SC', 'STSong', 'SimSun',
+    Georgia, 'Times New Roman', serif;
   --font-sans: var(--font-serif);
+  --font-body: var(--font-serif);
   --font-display: var(--font-serif);
+  --brand-secondary-bg: #ede9e1;
+  --brand-glass: rgba(255, 248, 236, 0.52);
+  --brand-glass-strong: rgba(255, 248, 236, 0.88);
+  --brand-header-bg: color-mix(in srgb, var(--bg) 88%, transparent);
+  --brand-background: var(--bg);
+  --brand-masthead-height: 64px;
+  --ember-strong: var(--accent);
   --font-mono: 'IBM Plex Mono', 'Fluxian Glow', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --site-gutter: clamp(24px, 4vw, 56px);
   --frame-width: min(100% - var(--site-gutter) * 2, 1320px);
@@ -72,6 +81,9 @@
   --green: #789b91;
   --line: #34383a;
   --surface-strong: #25292c;
+  --brand-secondary-bg: #141719;
+  --brand-glass: rgba(230, 216, 188, 0.035);
+  --brand-glass-strong: rgba(230, 216, 188, 0.075);
   --primary-ink: #080a0b;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   --shadow-strong: 0 16px 36px rgba(0, 0, 0, 0.25);
@@ -105,7 +117,7 @@ body {
     radial-gradient(circle at 8% 4%, rgba(200, 155, 82, 0.08), transparent 30rem),
     linear-gradient(180deg, var(--bg), #eee5d5 52%, var(--bg));
   color: var(--ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.7;
   transition:
@@ -125,8 +137,14 @@ a {
   text-decoration: none;
   cursor: pointer;
 }
-button {
+button,
+input,
+select,
+textarea {
   font: inherit;
+}
+
+button {
   cursor: pointer;
 }
 img {
@@ -525,28 +543,15 @@ html:has(.lightbox[open]) {
   background: var(--accent);
 }
 
-/* ── Glassmorphism nav ── */
-.site-header {
-  background: color-mix(in srgb, var(--bg) 88%, transparent) !important;
-  border-bottom: 1px solid var(--line);
-}
-[data-theme='dark'] .site-header {
-  background: color-mix(in srgb, var(--bg) 88%, transparent) !important;
-  border-bottom-color: var(--line);
-}
-.site-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(163, 116, 20, 0.1), transparent);
-  pointer-events: none;
-}
+/* Sticky navigation variant; shared brand components supply its masthead language. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  background: var(--brand-header-bg);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* ── Dark mode card glow ── */
@@ -645,15 +650,18 @@ main:focus {
 
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html *,
+  html *::before,
+  html *::after,
+  html::view-transition-group(*),
+  html::view-transition-old(*),
+  html::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
   }
+
   html {
-    scroll-behavior: auto;
+    scroll-behavior: auto !important;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -844,14 +852,15 @@ body {
   }
 }
 
-/* Portfolio surfaces use the same palette as the brand, without theatrical effects. */
+/* Interior pages share the brand's quiet background; the home owns the full gravity scene. */
 body.resume-site {
-  background: var(--bg);
+  --brand-footer-max: var(--editorial-width);
+  background: var(--brand-background);
 }
 
 :root[data-theme='dark'] body.resume-site,
 :root.dark body.resume-site {
-  background: var(--bg);
+  background: var(--brand-background);
 }
 
 .resume-site .container {
@@ -957,16 +966,11 @@ body.resume-site {
 }
 
 /* Persistent display preferences; keep the document and its native scroll accessible. */
-html[data-gravity='off'] .gravity-background {
-  display: none;
-}
-
 html[data-motion='off'] *,
 html[data-motion='off'] *::before,
 html[data-motion='off'] *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  animation: none !important;
+  transition: none !important;
 }
 
 html[data-motion='off'] {
@@ -981,8 +985,10 @@ html:is([data-motion='simple'], [data-motion='off']) .fuzzy-text .fuzzy-text__fa
   opacity: 1;
 }
 
-html[data-motion='simple'] .ember-stage * {
-  animation-play-state: paused;
+html[data-motion='simple'] .ember-stage *,
+html[data-motion='simple'] .ember-stage *::before,
+html[data-motion='simple'] .ember-stage *::after {
+  animation: none !important;
 }
 
 html[data-reading-size='small'] :is(.article-page .prose, .course-prose) {
@@ -991,10 +997,6 @@ html[data-reading-size='small'] :is(.article-page .prose, .course-prose) {
 
 html[data-reading-size='large'] :is(.article-page .prose, .course-prose) {
   font-size: 1.2rem;
-}
-
-html[data-reading-focus='true'] body:has(.article-page .prose, .course-prose) :is(.gravity-background, .ember-stage) {
-  display: none;
 }
 
 
@@ -1572,7 +1574,7 @@ html[data-reading-focus='true'] body:has(.article-page .prose, .course-prose) :i
 
 
 /* src/styles/fluxian-design.css */
-/* FLUXIAN Design System v1.0 — opt-in brand primitives. */
+/* FLUXIAN Design System — shared brand primitives. */
 :root {
   --fx-crystal: 10px;
   --fx-rule: 1px;
@@ -1884,6 +1886,150 @@ html[data-reading-focus='true'] body:has(.article-page .prose, .course-prose) :i
   .fx-action,
   .fx-progress > span {
     transition: none;
+  }
+}
+
+/* Shared masthead and footer language, independent of page-specific navigation behavior. */
+.fx-masthead {
+  min-height: var(--brand-masthead-height);
+  border-bottom: 1px solid var(--line);
+}
+
+.fx-masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  inset-inline-start: 0;
+  width: 2rem;
+  height: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.resume-site .fx-masthead::after {
+  inset-inline-start: max(var(--site-gutter), calc((100% - var(--editorial-width)) / 2));
+}
+
+.fx-masthead :is(.nav-links, nav) a {
+  font-family: var(--font-body);
+}
+
+.fx-masthead :is(.nav-links, nav) a:hover {
+  color: var(--accent);
+}
+
+.fx-footer {
+  text-align: start;
+  background: none;
+}
+
+.fx-footer .footer-note {
+  color: var(--muted);
+  font-family: var(--font-body);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-masthead a,
+  .fx-footer a {
+    transition: color var(--fx-motion) var(--fx-ease);
+  }
+}
+
+@media print {
+  .fx-masthead,
+  .fx-footer {
+    display: none !important;
+  }
+}
+
+/* Shared micro-interaction tokens and adaptive masthead. */
+:root {
+  --fx-motion-press: 100ms;
+  --fx-motion-hover: 180ms;
+  --fx-motion-focus: 260ms;
+  --fx-motion-dialog: 280ms;
+  --fx-motion-media: 360ms;
+  --fx-motion-page: 420ms;
+  --fx-motion-gravity: 720ms;
+  --fx-glass-01: 6px;
+  --fx-glass-02: 12px;
+  --fx-glass-03: 20px;
+}
+
+.fx-masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--brand-header-bg);
+  backdrop-filter: blur(var(--fx-glass-02));
+  transition: transform var(--fx-motion-focus) var(--fx-ease);
+}
+
+.fx-masthead[data-scroll-hidden]:not(:focus-within) {
+  transform: translateY(-110%);
+}
+
+::selection {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 32%, var(--bg));
+}
+
+html {
+  scrollbar-color: var(--muted) transparent;
+  scrollbar-width: thin;
+}
+
+.fx-wide-media {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-inline: 0;
+}
+
+.fx-wide-media img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-masthead {
+    transition: none;
+  }
+}
+
+html[data-motion='off']::view-transition-group(*),
+html[data-motion='off']::view-transition-old(*),
+html[data-motion='off']::view-transition-new(*) {
+  animation: none !important;
+}
+
+.fx-action,
+.btn,
+.sa-control {
+  transition:
+    color var(--fx-motion-hover) var(--fx-ease),
+    background-color var(--fx-motion-hover) var(--fx-ease),
+    border-color var(--fx-motion-hover) var(--fx-ease),
+    transform var(--fx-motion-press) var(--fx-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.fx-action, .btn, .sa-control):active {
+    transform: translateY(1px);
+  }
+}
+
+:where(.prose, .course-prose, .project-detail-content) table {
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  :where(.prose, .course-prose, .project-detail-content) table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
   }
 }
 

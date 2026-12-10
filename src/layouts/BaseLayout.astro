@@ -1,10 +1,13 @@
 ---
-import FluxianMark from '../components/FluxianMark.astro';
+import BrandLockup from '../components/BrandLockup.astro';
+import BrandThemeGlyph from '../components/BrandThemeGlyph.astro';
+import SiliconEmbersFooter from '../components/silicon-embers/SiliconEmbersFooter.astro';
 import ClientBehaviors from '../components/ClientBehaviors.astro';
 import SearchTrigger from '../components/SearchTrigger.astro';
 import DocumentLayout from './DocumentLayout.astro';
 import i18n from '../data/i18n.json';
 import { routePath } from '../lib/siteRoutes';
+import { brandNavigation } from '../lib/brandNavigation';
 
 export interface Props {
   title: string;
@@ -37,16 +40,22 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   bodyClass="resume-site"
 >
   <a href="#main" class="skip-link">{isZh ? '跳到主要内容' : 'Skip to content'}</a>
-  <header class="site-header">
+  <header class="site-header fx-masthead">
     <div class="container nav">
       <a class="brand" href={routePath('brand-home', lang)} aria-label={isZh ? '回到首页' : 'Home'}>
-        <span class="brand-mark"><FluxianMark size={30} /></span>
-        <span class="brand-name">FLUXIAN</span>
+        <BrandLockup />
       </a>
       <nav class="nav-links" id="navLinks" aria-label={isZh ? '个人站导航' : 'Profile navigation'}>
-        <a href={`${routePath('brand-home', lang)}#about`}>{isZh ? '关于' : 'About'}</a>
-        <a href={`${routePath('brand-home', lang)}#works`}>{isZh ? '作品' : 'Projects'}</a>
-        <a href={routePath('resources', lang)}>{isZh ? '资源' : 'Resources'}</a>
+        {
+          brandNavigation(lang).map((item) => (
+            <a
+              href={item.href}
+              aria-current={item.href.replace(/\/$/, '') === Astro.url.pathname.replace(/\/$/, '') ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
         <a class="mobile-link" href={routePath('resume-onepage', lang)}>{labels.onepage}</a>
         <a class="mobile-link" href={`${routePath('brand-home', lang)}#contact`}>{labels.contact}</a>
       </nav>
@@ -65,17 +74,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
           aria-pressed="false"
           aria-label={isZh ? '切换明暗模式' : 'Toggle color mode'}
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-            ><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"
-            ></path></svg
-          >
+          <BrandThemeGlyph />
         </button>
         <button
           class="icon-btn menu-btn"
@@ -106,57 +105,29 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   <main id="main" tabindex="-1"><slot /></main>
 
   <ClientBehaviors />
-  <footer role="contentinfo">
-    <div class="container profile-footer">
-      <span>&copy; 2026 {isZh ? '方绪杰' : 'Xujie Fang'}</span>
-      <a href={routePath('brand-home', lang)}
-        >{isZh ? '浔川 · 主站' : 'FLUXIAN · Home'} <span aria-hidden="true">↗</span></a
-      >
-    </div>
-  </footer>
+  <SiliconEmbersFooter
+    title={isZh ? '站点链接' : 'Site links'}
+    note="© 2026 FLUXIAN"
+    links={[{ label: isZh ? '浔川 · 主站' : 'FLUXIAN · Home', href: routePath('brand-home', lang) }]}
+  />
 </DocumentLayout>
 
 <style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    border-bottom: 1px solid var(--line);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  [data-theme='dark'] .site-header {
-    background: color-mix(in srgb, var(--bg) 94%, transparent);
-    border-bottom-color: rgba(242, 223, 189, 0.14);
-  }
   .nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 64px;
+    min-height: var(--brand-masthead-height);
     gap: 14px;
   }
   .brand {
     display: flex;
     align-items: center;
     gap: 12px;
+    --brand-mark-size: 38px;
     font-weight: 700;
     color: var(--primary);
     white-space: nowrap;
-  }
-  .brand-name {
-    font-family: var(--font-mono);
-    font-weight: 400;
-    letter-spacing: 0.15em;
-  }
-  .brand-mark {
-    display: grid;
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    place-items: center;
-    color: var(--primary);
   }
   .nav-links {
     display: flex;
@@ -176,7 +147,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   .nav-links a:hover {
     color: var(--primary);
   }
-  .nav-links a.active {
+  .nav-links a[aria-current='page'] {
     color: var(--primary);
     text-decoration: underline;
     text-decoration-color: var(--accent);
@@ -244,24 +215,6 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   }
   .lang-switch .sep {
     color: var(--line);
-  }
-  .profile-footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
-    border-top: 1px solid var(--line);
-    padding-top: var(--space-5);
-    text-align: left;
-  }
-  .profile-footer a {
-    display: inline-flex;
-    min-height: 28px;
-    align-items: center;
-    gap: 8px;
-  }
-  .profile-footer a:hover {
-    color: var(--primary);
   }
   @media (max-width: 1100px) {
     .nav {
@@ -339,10 +292,6 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
     .brand {
       gap: 8px;
     }
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-    }
     .nav-actions {
       gap: 6px;
     }
@@ -366,22 +315,8 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
       gap: 4px;
     }
 
-    .brand-name {
-      font-size: 0.875rem;
-      letter-spacing: 0.06em;
-    }
-
     .nav-actions {
       gap: 0;
-    }
-
-    .profile-footer {
-      align-items: center;
-      gap: 8px;
-    }
-
-    .profile-footer a {
-      min-height: 44px;
     }
 
     .lang-switch .active,

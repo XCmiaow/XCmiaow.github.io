@@ -106,12 +106,12 @@ if (
 ) {
   failures.push('site frame must normalize home paths before selecting the footer variant');
 }
-if (!/routePath\('resources', lang\)/.test(siteFrameSource)) {
+if (!siteFrameSource.includes('brandNavigation(lang, isHome)') || !/routePath\('resources', lang\)/.test(read('src/lib/brandNavigation.ts'))) {
   failures.push('Brand navigation paths must be derived from the route contract');
 }
 
 const footerSource = read('src/components/silicon-embers/SiliconEmbersFooter.astro');
-for (const marker of ["variant?: 'default' | 'contact'", "class:list={['sa-footer', variant]}"]) {
+for (const marker of ["variant?: 'default' | 'contact'", "class:list={['sa-footer', 'fx-footer', variant]}"]) {
   if (!footerSource.includes(marker)) failures.push(`SiliconEmbersFooter is missing ${marker}`);
 }
 
@@ -130,8 +130,15 @@ for (const removedHomeDependency of [
     failures.push(`brand home still depends on ${removedHomeDependency}`);
   }
 }
-if ((homeSource.match(/<EmberField\b/g) ?? []).length !== 1 || !homeSource.includes('editorial-home')) {
-  failures.push('brand home must render one central gravity background and editorial content');
+const gravitySource = read('src/components/GravityBackground.astro');
+const documentSource = read('src/layouts/DocumentLayout.astro');
+if (
+  (gravitySource.match(/<EmberField\b/g) ?? []).length !== 1 ||
+  (documentSource.match(/<GravityBackground\b/g) ?? []).length !== 1 ||
+  homeSource.includes('<EmberField') ||
+  !homeSource.includes('editorial-home')
+) {
+  failures.push('All public pages must use one centrally managed gravity scene');
 }
 for (const [relative, destination] of [
   ['src/pages/observatory.astro', '/'],
@@ -147,7 +154,7 @@ if (homeSource.includes("routePath('observatory'")) {
 }
 
 const editorialComponents = [
-  ['src/components/silicon-embers/BrandNav.astro', 'aperture'],
+  ['src/components/BrandThemeGlyph.astro', 'aperture'],
   ['src/components/silicon-embers/SiliconEmbersFooter.astro', 'footer-link'],
 ];
 for (const [relative, className] of editorialComponents) {
@@ -246,6 +253,7 @@ for (const route of routes.filter((entry) => entry.domain === 'compatibility')) 
 }
 
 const sharedControlCss = read('src/styles/silicon-embers.css');
+const gravityCss = read('src/styles/gravity.css');
 const emberHeroSource = read('src/components/silicon-embers/EmberHero.astro');
 if (!/\.sa-shell \.sa-control\s*\{/.test(sharedControlCss) || !/\.sa-control:focus-visible/.test(sharedControlCss)) {
   failures.push('ActionButton and CopyButton must share themed control and visible focus styles');
@@ -254,7 +262,7 @@ if (/circle at 72% 48%/.test(sharedControlCss)) {
   failures.push('light theme black-hole wash must follow the centered gravity variables');
 }
 const editorialPalette = ['#080a0b', '#161a1d', '#c89b52', '#f0b35a', '#8e4f35', '#e6e1d7', '#26343d'];
-const lowerBrandCss = sharedControlCss.toLowerCase();
+const lowerBrandCss = (sharedControlCss + read('src/styles/global.css')).toLowerCase();
 for (const color of editorialPalette) {
   if (!lowerBrandCss.includes(color)) failures.push(`Brand palette is missing ${color}`);
 }
@@ -285,7 +293,7 @@ for (const relative of new Set(brandTypefaceFiles)) {
     failures.push(`${relative}: declares an unavailable brand font`);
   }
 }
-if (!/\.event-horizon::after\s*\{[^}]*background:\s*#0d0b09/s.test(sharedControlCss)) {
+if (!/\.event-horizon::after\s*\{[^}]*background:\s*#0d0b09/s.test(gravityCss)) {
   failures.push('Light-mode event horizon must remain one flat near-black plane');
 }
 
@@ -411,6 +419,18 @@ for (const collection of ['data.achievements.map', 'data.skills.map', 'data.rese
 }
 if (!profileSource.includes('href={`${base}/projects`}')) failures.push('ProfilePage must link to the full project archive');
 const baseLayoutSource = read('src/layouts/BaseLayout.astro');
+const navSource = read('src/components/silicon-embers/BrandNav.astro');
+for (const component of ['BrandLockup', 'BrandThemeGlyph']) {
+  if (!baseLayoutSource.includes('<' + component) || !navSource.includes('<' + component)) {
+    failures.push('Both navigation variants must reuse ' + component);
+  }
+}
+if (!baseLayoutSource.includes('<SiliconEmbersFooter') || !baseLayoutSource.includes('brandNavigation(lang)')) {
+  failures.push('Profile and portfolio pages must reuse the shared footer and navigation data');
+}
+if (!homeSource.includes('<BrandMotto') || !read('src/components/BrandMotto.astro').includes('David Hilbert')) {
+  failures.push('The brand motto must be attributed to Hilbert');
+}
 if (
   !/faviconPath="\/assets\/brand\/favicon\.svg"/.test(baseLayoutSource) ||
   !/ogImagePath="\/silicon-ashes\/logo\.jpg"/.test(baseLayoutSource)

@@ -1,6 +1,7 @@
 ---
 import { featuredCaseStudies } from '../../data/featuredCaseStudies';
 import type { SiteLang } from '../../lib/siteRoutes';
+import ScientificMedia from '../ScientificMedia.astro';
 
 interface Props {
   id: keyof typeof featuredCaseStudies;
@@ -18,10 +19,13 @@ const zh = lang === 'zh';
       <h2>{zh ? '核心问题' : 'Core question'}</h2>
       <p class="question-text">{copy.question}</p>
     </div>
-    <figure>
-      <img src={`/assets/project-diagrams/${id}.svg`} alt="" width="160" height="100" />
-      <figcaption>{copy.scope}</figcaption>
-    </figure>
+    <ScientificMedia
+      src={`/assets/project-diagrams/${id}.svg`}
+      alt={copy.label}
+      caption={copy.scope}
+      width={160}
+      height={100}
+    />
   </section>
   <section class="case-method" aria-labelledby="case-method-title">
     <h2 id="case-method-title">{zh ? '工作流与方法' : 'Workflow and method'}</h2>
@@ -82,24 +86,6 @@ const zh = lang === 'zh';
     line-height: 1.7;
   }
 
-  figure {
-    margin: 0;
-  }
-
-  figure img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-  }
-
-  figcaption {
-    margin-top: var(--space-2);
-    color: var(--muted);
-    font-size: var(--text-small);
-  }
-
   .case-method {
     padding: 0;
   }
@@ -151,7 +137,7 @@ const zh = lang === 'zh';
       padding: var(--space-4) 0;
     }
 
-    figure {
+    :global(.scientific-media) {
       max-width: 320px;
     }
   }

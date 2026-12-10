@@ -27,30 +27,34 @@ const variantClass = variant === 'default' ? undefined : variant;
 </button>
 
 <script>
-  const copyText = async (value: string) => {
-    if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
-    await navigator.clipboard.writeText(value);
-  };
+  import { mountOnPage } from '../../lib/pageLifecycle';
 
-  document.querySelectorAll('[data-copy-control]').forEach((control) => {
-    if (!(control instanceof HTMLButtonElement) || control.dataset.copyReady === 'true') return;
-    control.dataset.copyReady = 'true';
+  mountOnPage(() => {
+    const copyText = async (value: string) => {
+      if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(value);
+    };
 
-    control.addEventListener('click', async () => {
-      const value = control.dataset.copyValue ?? '';
-      const label = control.dataset.copyLabel ?? control.textContent ?? '';
-      const copiedLabel = control.dataset.copiedLabel ?? label;
+    document.querySelectorAll('[data-copy-control]').forEach((control) => {
+      if (!(control instanceof HTMLButtonElement) || control.dataset.copyReady === 'true') return;
+      control.dataset.copyReady = 'true';
 
-      try {
-        await copyText(value);
-        control.textContent = copiedLabel;
-      } catch {
-        control.textContent = value;
-      }
+      control.addEventListener('click', async () => {
+        const value = control.dataset.copyValue ?? '';
+        const label = control.dataset.copyLabel ?? control.textContent ?? '';
+        const copiedLabel = control.dataset.copiedLabel ?? label;
 
-      window.setTimeout(() => {
-        control.textContent = label;
-      }, 1400);
+        try {
+          await copyText(value);
+          control.textContent = copiedLabel;
+        } catch {
+          control.textContent = value;
+        }
+
+        window.setTimeout(() => {
+          control.textContent = label;
+        }, 1400);
+      });
     });
   });
 </script>

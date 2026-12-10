@@ -56,33 +56,48 @@ const groups = [
 </div>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-portfolio-filter]').forEach((root) => {
-    const controls = root.querySelector<HTMLElement>('[data-portfolio-controls]');
-    const category = root.querySelector<HTMLSelectElement>('[data-project-group]');
-    const query = root.querySelector<HTMLInputElement>('[data-project-query]');
-    const empty = root.querySelector<HTMLElement>('[data-project-empty]');
-    if (!controls || !category || !query || !empty) return;
-    const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-project-group-id]'));
-    const update = () => {
-      const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      let count = 0;
-      for (const group of groups) {
-        const allowed = category.value === 'all' || group.dataset.projectGroupId === category.value;
-        let visible = 0;
-        group.querySelectorAll<HTMLElement>('[data-project]').forEach((card) => {
-          const text = (card.textContent ?? '').toLowerCase();
-          card.hidden = !allowed || !terms.every((term) => text.includes(term));
-          if (!card.hidden) visible += 1;
-        });
-        group.hidden = visible === 0;
-        count += visible;
-      }
-      empty.hidden = count !== 0;
-    };
-    controls.hidden = false;
-    category.addEventListener('change', update);
-    query.addEventListener('input', update);
-    update();
+  import { mountOnPage } from '../../lib/pageLifecycle';
+
+  mountOnPage(() => {
+    document.querySelectorAll<HTMLElement>('[data-portfolio-filter]').forEach((root) => {
+      const controls = root.querySelector<HTMLElement>('[data-portfolio-controls]');
+      const category = root.querySelector<HTMLSelectElement>('[data-project-group]');
+      const query = root.querySelector<HTMLInputElement>('[data-project-query]');
+      const empty = root.querySelector<HTMLElement>('[data-project-empty]');
+      if (!controls || !category || !query || !empty) return;
+      const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-project-group-id]'));
+      const key = `fluxian-project-filter:${location.pathname}`;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key) ?? '{}');
+        if (Array.from(category.options).some((option) => option.value === saved.category)) {
+          category.value = saved.category;
+        }
+        if (typeof saved.query === 'string') query.value = saved.query;
+      } catch {}
+      const update = () => {
+        const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        let count = 0;
+        for (const group of groups) {
+          const allowed = category.value === 'all' || group.dataset.projectGroupId === category.value;
+          let visible = 0;
+          group.querySelectorAll<HTMLElement>('[data-project]').forEach((card) => {
+            const text = (card.textContent ?? '').toLowerCase();
+            card.hidden = !allowed || !terms.every((term) => text.includes(term));
+            if (!card.hidden) visible += 1;
+          });
+          group.hidden = visible === 0;
+          count += visible;
+        }
+        empty.hidden = count !== 0;
+        try {
+          sessionStorage.setItem(key, JSON.stringify({ category: category.value, query: query.value }));
+        } catch {}
+      };
+      controls.hidden = false;
+      category.addEventListener('change', update);
+      query.addEventListener('input', update);
+      update();
+    });
   });
 </script>
 

@@ -1,0 +1,77 @@
+---
+import EmberField from './silicon-embers/EmberField.astro';
+import type { GravityProfile } from '../lib/gravityProfiles';
+import '../styles/gravity.css';
+
+interface Props {
+  profile: GravityProfile;
+}
+
+const { profile } = Astro.props;
+---
+
+<div
+  class="gravity-background"
+  data-gravity-profile={profile}
+  transition:persist="fluxian-gravity"
+  transition:animate="none"
+  aria-hidden="true"
+>
+  <EmberField backdrop />
+</div>
+
+<script>
+  const root = document.documentElement;
+  const background = document.querySelector<HTMLElement>('.gravity-background');
+  if (background) {
+    let suspended = false;
+    const sync = () => {
+      background.dataset.gravityProfile = document.body.dataset.siteGravity ?? 'home';
+      const dialogOpen = document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])') !== null;
+      const hidden =
+        root.dataset.gravity === 'off' ||
+        (root.dataset.readingFocus === 'true' &&
+          document.querySelector('.article-page .prose, .course-prose') !== null);
+      const next = dialogOpen || hidden;
+      if (next === suspended && root.dataset.gravitySuspended === String(next)) return;
+      suspended = next;
+      root.dataset.gravitySuspended = String(next);
+      window.dispatchEvent(new Event('fluxian:gravity-visibility'));
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(root, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['open', 'hidden', 'aria-modal', 'data-gravity', 'data-reading-focus'],
+      childList: true,
+    });
+    window.addEventListener('fluxian:preferences', sync);
+    window.addEventListener('pagehide', (event) => {
+      if (!event.persisted) observer.disconnect();
+    });
+    window.addEventListener('pageshow', sync);
+    let previousOpacity = 0;
+    let transition: Animation | undefined;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const cancelMotion = () => {
+      if (reducedMotion.matches || root.dataset.motion !== 'full') transition?.cancel();
+    };
+    reducedMotion.addEventListener('change', cancelMotion);
+    window.addEventListener('fluxian:preferences', cancelMotion);
+    document.addEventListener('astro:before-swap', () => {
+      previousOpacity = Number(getComputedStyle(background).opacity);
+    });
+    document.addEventListener('astro:after-swap', () => {
+      sync();
+      transition?.cancel();
+      if (reducedMotion.matches || root.dataset.motion !== 'full') return;
+      const targetOpacity = Number(getComputedStyle(background).opacity);
+      transition = background.animate([{ opacity: previousOpacity }, { opacity: targetOpacity }], {
+        duration: 720,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      });
+    });
+    document.addEventListener('astro:page-load', sync);
+    sync();
+  }
+</script>

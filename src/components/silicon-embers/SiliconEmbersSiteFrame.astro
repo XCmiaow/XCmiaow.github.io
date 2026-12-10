@@ -3,6 +3,7 @@ import common from '../../data/common.json';
 import '../../styles/silicon-embers.css';
 import { siliconEmbersHomeCopy, type SiliconEmbersLang, type SiliconEmbersNavCopy } from '../../data/siliconEmbersHome';
 import { alternatePath, routePath } from '../../lib/siteRoutes';
+import { brandNavigation } from '../../lib/brandNavigation';
 import BrandLoader from './BrandLoader.astro';
 import BrandNav from './BrandNav.astro';
 import SiliconEmbersFooter from './SiliconEmbersFooter.astro';
@@ -28,11 +29,7 @@ const navCopy: SiliconEmbersNavCopy = {
   ...copy,
   brand: 'FLUXIAN',
   homeHref: routePath('brand-home', lang),
-  nav: [
-    { ...copy.nav[0], href: routePath('resources', lang) },
-    { label: lang === 'zh' ? '作品' : 'Projects', href: isHome ? '#works' : routePath('projects', lang) },
-    { ...copy.nav[1], href: `${routePath('brand-home', lang)}#about` },
-  ],
+  nav: brandNavigation(lang, isHome),
   switchHref: alternateHref ?? alternatePath('brand-home', lang),
 };
 const emailLabel = lang === 'zh' ? '邮箱' : 'Email';

@@ -106,10 +106,16 @@ async function checkMetadataAndShell(page, route) {
     if (count !== 1) fail(`${route.path}: expected one ${label}, found ${count}`);
   }
 
-  if (printRouteIds.has(route.id)) return;
+  if (printRouteIds.has(route.id)) {
+    if ((await page.locator('.gravity-background[data-gravity-profile="resume"]').count()) !== 1) {
+      fail(`${route.path}: expected a shared background for the screen preview`);
+    }
+    return;
+  }
   const brandShell = route.domain !== 'resume';
   const navSelector = brandShell ? '.sa-nav' : '.site-header';
   const footerSelector = brandShell ? '.sa-footer' : 'footer[role="contentinfo"]';
+  if ((await page.locator('.gravity-background').count()) !== 1) fail(`${route.path}: expected one shared gravity scene`);
   const navCount = await page.locator(navSelector).count();
   const footerCount = await page.locator(footerSelector).count();
   if (footerCount === 1 && /silicon[-\s]?embers|硅基余烬/i.test(await page.locator(footerSelector).innerText())) {
@@ -146,6 +152,27 @@ async function checkRoute(page, route) {
   if (containsEncodingCorruption(bodyText)) fail(`${route.path}: rendered text contains an encoding corruption marker`);
   brokenImages.forEach((source) => fail(`${route.path}: broken image ${source}`));
   await checkMetadataAndShell(page, route);
+  if ((route.id === 'brand-home' || route.id === 'profile' || route.id === 'resources') && route.lang === 'zh') {
+    const typography = await page.evaluate(async () => {
+      const [latin, italic, chinese] = await Promise.all([
+        document.fonts.load('400 16px "Source Serif 4 Variable"', 'FLUXIAN'),
+        document.fonts.load('italic 400 16px "Source Serif 4 Variable"', 'We must know.'),
+        document.fonts.load('400 16px "Noto Serif SC Variable"', '浔川'),
+      ]);
+      return {
+        latin: latin.some((face) => face.status === 'loaded'),
+        italic: italic.some((face) => face.status === 'loaded'),
+        chinese: chinese.some((face) => face.status === 'loaded'),
+        body: getComputedStyle(document.body).fontFamily,
+      };
+    });
+    if (!typography.latin || !typography.italic || !typography.chinese || !typography.body.includes('Source Serif 4 Variable')) {
+      fail(`${route.path}: self-hosted serif fonts did not load: ${JSON.stringify(typography)}`);
+    }
+  }
+  if (route.id === 'brand-home' && !(await page.locator('.motto figcaption').innerText()).includes('David Hilbert')) {
+    fail(`${route.path}: motto lacks author attribution`);
+  }
   await checkLinks(page, route.path);
 }
 
@@ -474,7 +501,7 @@ async function checkInteractions(page) {
   await page.keyboard.press('Escape');
   await page.waitForSelector('#wechat', { state: 'hidden' });
   await page.goto(`${previewBase}/`, { waitUntil: 'load' });
-  if ((await page.locator('.editorial-home .black-hole-scene').count()) !== 1)
+  if ((await page.locator('.gravity-background .black-hole-scene').count()) !== 1)
     fail('Brand home lost its black-hole visual');
   if ((await page.locator('canvas[data-ember-canvas]').count()) !== 1) fail('Brand home lost its ember canvas');
   const homeChildren = page.locator('#main > :not(script)');
@@ -567,9 +594,10 @@ async function checkPortfolio(page) {
     }
     await page.locator('#projects .project-entry').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
+    await page.locator('.case-index').waitFor({ state: 'visible' });
     const expected = prefix
-      ? ['Approach', 'Contribution', 'Results and progress', 'Validation']
-      : ['技术路线', '个人贡献', '成果与进展', '验证'];
+      ? ['Approach', 'Contribution', 'Results and progress', 'Validation', 'Problem and objectives', 'Scope and limitations']
+      : ['技术路线', '个人贡献', '成果与进展', '验证', '问题与目标', '范围与局限'];
     const headings = await page.locator('.case-index section h2').allTextContents();
     if (JSON.stringify(headings.map(heading => heading.trim())) !== JSON.stringify(expected)) {
       fail(`${prefix}/research/bioisosteres: case structure is incomplete`);
@@ -580,6 +608,42 @@ async function checkPortfolio(page) {
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+async function checkPersistentNavigation(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(previewBase + '/', { waitUntil: 'load' });
+  await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.emberReady === 'true');
+  await page.evaluate(() => scrollTo({ top: 700, behavior: 'instant' }));
+  await page.waitForSelector('.fx-masthead[data-scroll-hidden]', { state: 'attached' });
+  await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+  await page.waitForSelector('.fx-masthead:not([data-scroll-hidden])', { state: 'attached' });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.evaluate(() => {
+    window.__gravityNode = document.querySelector('.gravity-background');
+    window.__gravityCanvas = document.querySelector('[data-ember-canvas]');
+    window.__gravityFluid = document.querySelector('.magnetic-fluid canvas');
+  });
+  await page.locator('.sidebar-contact a[href*="profile"]').first().click();
+  await page.waitForURL(/\/profile\/?$/);
+  await page.locator('.profile-layout').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => document.querySelector('[data-command-open]')?.hidden === false);
+  if (!await page.evaluate(() =>
+    window.__gravityNode === document.querySelector('.gravity-background') &&
+    window.__gravityCanvas === document.querySelector('[data-ember-canvas]') &&
+    window.__gravityFluid === document.querySelector('.magnetic-fluid canvas')
+  )) fail('Gravity render nodes were replaced by client navigation');
+  await page.locator('[data-command-open]').click();
+  await page.locator('#fluxian-command[open]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-display-open]').click();
+  await page.locator('[data-display-dialog][open]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.goBack();
+  await page.locator('.editorial-home').waitFor({ state: 'visible' });
+  if (!await page.evaluate(() => window.__gravityCanvas === document.querySelector('[data-ember-canvas]'))) {
+    fail('Gravity canvas was replaced on history back');
+  }
 }
 
 async function checkWebsiteQr(page) {
@@ -764,6 +828,7 @@ await withPreview(async () => {
     await checkInteractions(page);
     await checkEditorialHome(page);
     await checkPortfolio(page);
+    await checkPersistentNavigation(page);
     await checkWebsiteQr(page);
     await checkResumeAlignment(page);
     await checkCommandPalette(page);
