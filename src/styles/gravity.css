@@ -168,15 +168,3 @@ html[data-gravity-suspended='true'] .gravity-background *::after {
 html:is([data-motion='off'], [data-motion='simple']) .gravity-background {
   transition: none;
 }
-
-html[data-gravity-transition] .gravity-background {
-  transition: opacity var(--fx-motion-gravity) var(--fx-ease);
-}
-@media (prefers-reduced-motion: reduce) {
-  html[data-gravity-transition] .gravity-background {
-    transition: none;
-  }
-}
-html:is([data-motion='off'], [data-motion='simple'])[data-gravity-transition] .gravity-background {
-  transition: none;
-}
