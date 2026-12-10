@@ -8,6 +8,7 @@
     "prebuild": "node scripts/prepare-brand-fonts.mjs && node scripts/generate-study-index.mjs && node scripts/write-route.mjs disable && node scripts/generate-site-css.mjs && node scripts/generate-build-meta.mjs",
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "node scripts/stamp-pwa-release.mjs",
     "preview": "astro preview",
     "qa": "npm run build && node scripts/qa-check.mjs",
     "qa:routes": "node scripts/qa-check.mjs",

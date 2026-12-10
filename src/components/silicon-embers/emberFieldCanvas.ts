@@ -315,7 +315,8 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
       particle.previousX = particle.x - rand(-4, 4, random);
       particle.previousY = particle.y - rand(-2, 2, random);
     }
-    draw(performance.now(), 0, false);
+    // A reduced-motion scene is a deterministic still, not a time-dependent flicker sample.
+    draw(0, 0, false);
   };
 
   const shouldAnimate = () => !destroyed && !document.hidden && isIntersecting && !suspended() && !motionDisabled();

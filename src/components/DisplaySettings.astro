@@ -2,6 +2,7 @@
 import LocalLibraryPanel from './LocalLibraryPanel.astro';
 import LocalBackupPanel from './LocalBackupPanel.astro';
 import PwaInstallPanel from './PwaInstallPanel.astro';
+import PwaUpdatePanel from './PwaUpdatePanel.astro';
 
 interface Props {
   lang: string;
@@ -59,6 +60,7 @@ const labels = {
   <LocalLibraryPanel {lang} />
   <LocalBackupPanel {lang} />
   <PwaInstallPanel {lang} />
+  <PwaUpdatePanel {lang} />
 </dialog>
 
 <script>

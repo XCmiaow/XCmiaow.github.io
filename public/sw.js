@@ -58,7 +58,7 @@ self.addEventListener('install', (event) => {
     .then(async (appShell) => {
       appShellPromise = Promise.resolve(appShell);
       const cache = await caches.open(CACHE);
-      await cache.addAll([...new Set([...appShell, OFFLINE, '/styles/brand-fonts.css'])]);
+      await cache.addAll([...new Set([...appShell, OFFLINE, '/styles/brand-fonts.css'])].map((path) => new Request(path, { cache: 'reload' })));
     }));
   // Do not skipWaiting automatically: open readers keep their current worker.
 });
@@ -150,7 +150,8 @@ async function handleFetch(event, url) {
   const core = await caches.open(CACHE);
   const runtime = await caches.open(RUNTIME);
   const cached = cacheable ? (await core.match(request)) || (await runtime.match(request)) : undefined;
-  if (!navigation && cached) return cached;
+  // Hashed Astro assets are immutable; stable public asset URLs must be revalidated online.
+  if (!navigation && cached && url.pathname.startsWith('/_astro/')) return cached;
   try {
     const response = await fetch(request);
     if (cacheable && response.ok) {
@@ -183,6 +184,27 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   const port = event.ports[0];
   if (!port) return;
+  if (event.data?.type === 'FLUXIAN_ACTIVATE_UPDATE') {
+    event.waitUntil((async () => {
+      try {
+        // Never replace another open reader or editor's active worker.
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        if (windows.some((client) => client.id !== event.source?.id)) {
+          port.postMessage({ ok: false, reason: 'other-windows' });
+          return;
+        }
+        // Only activate an installed worker whose core shell is already complete.
+        if (!(await (await caches.open(CACHE)).match(OFFLINE))) throw new Error('Incomplete release');
+        port.postMessage({ ok: true });
+        await self.skipWaiting();
+      } catch {
+        port.postMessage({ ok: false, reason: 'unavailable' });
+      } finally {
+        port.close();
+      }
+    })());
+    return;
+  }
   if (event.data?.type === 'FLUXIAN_OFFLINE_STATUS') {
     port.postMessage({ ok: true });
     port.close();
