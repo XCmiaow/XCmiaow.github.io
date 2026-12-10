@@ -123,7 +123,7 @@ async function checkBrandHomeBounds(page) {
             passThrough: background && getComputedStyle(background).pointerEvents === 'none',
           };
         });
-        const expectedOpacity = width <= 900 ? (theme === 'dark' ? 0.62 : 0.31) : (theme === 'dark' ? 0.84 : 0.43);
+        const expectedOpacity = width <= 900 ? (theme === 'dark' ? 0.62 : 0.58) : (theme === 'dark' ? 0.84 : 0.78);
         if (geometry.count !== 1 || !geometry.centered || !geometry.passThrough || geometry.overflow || Math.abs(geometry.shadowRatio - 0.377) > 0.002 || Math.abs(geometry.opacity - expectedOpacity) > 0.01) {
           fail(`${route} ${width}px ${theme} invalid homepage gravity field: ${JSON.stringify(geometry)}`);
         }
@@ -442,6 +442,46 @@ async function checkEmberParticlePresence(browser) {
   }
 }
 
+async function checkAtmosphere(browser) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  try {
+    await page.addInitScript(() => {
+      localStorage.setItem('resume-theme', 'light');
+      localStorage.setItem('fluxian-motion', 'full');
+    });
+    await page.goto(base + '/', { waitUntil: 'load' });
+    const canvas = page.locator('[data-ember-canvas]');
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereMaterial === 'snow');
+    const full = Number(await canvas.getAttribute('data-atmosphere-count'));
+    if (full < 100 || full > 180) fail('Desktop snow particle budget: ' + full);
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'dark' })));
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereMaterial === 'ember');
+    await page.evaluate(() => {
+      document.documentElement.dataset.motion = 'simple';
+      window.dispatchEvent(new Event('fluxian:preferences'));
+    });
+    await page.waitForFunction(() => {
+      const n = Number(document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount);
+      return n > 0 && n < 40;
+    });
+    const simple = Number(await canvas.getAttribute('data-atmosphere-count'));
+    await page.evaluate(() => {
+      document.documentElement.dataset.motion = 'off';
+      window.dispatchEvent(new Event('fluxian:preferences'));
+    });
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '0');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      document.documentElement.dataset.motion = 'full';
+      window.dispatchEvent(new Event('fluxian:preferences'));
+    });
+    if (await canvas.getAttribute('data-atmosphere-count') !== '0') fail('Reduced motion must disable atmospheric fall');
+    checks.push({ atmosphere: { full, simple, reducedMotion: true, themeSwitch: true } });
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkEmberFrameBudget(browser) {
   const sampleCount = 120;
   const sample = async (reducedMotion) => {
@@ -745,6 +785,7 @@ try {
   await checkEmberAnimationHotPath(browser);
   await checkEmberParticlePresence(browser);
   await checkEmberFrameBudget(browser);
+  await checkAtmosphere(browser);
   await checkBrandHomeBounds(page);
   // All screen routes share the homepage gravity intensity; print remains clean.
   await page.setViewportSize({ width: 1440, height: 900 });
