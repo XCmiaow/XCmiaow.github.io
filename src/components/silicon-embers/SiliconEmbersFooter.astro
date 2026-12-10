@@ -13,13 +13,17 @@ interface Props {
   note: string;
   links: readonly FooterLink[];
   variant?: 'default' | 'contact';
+  supportLang?: 'zh' | 'en';
 }
 
-const { title, note, links, variant = 'default' } = Astro.props;
+const { title, note, links, variant = 'default', supportLang } = Astro.props;
+const supportZh = supportLang === 'zh';
+const supportLabel = supportZh ? '打赏支持' : 'Support';
+const supportQr = '/assets/contacts/wechat-support.svg';
 ---
 
 <footer role="contentinfo" class:list={['sa-footer', 'fx-footer', variant]}>
-  <nav aria-label={title} hidden={links.length === 0}>
+  <nav aria-label={title} hidden={links.length === 0 && !supportLang} class:list={[supportLang && 'with-support']}>
     {
       links.map((link) => (
         <a
@@ -34,13 +38,73 @@ const { title, note, links, variant = 'default' } = Astro.props;
         </a>
       ))
     }
+    {
+      supportLang && (
+        <a class="footer-link" href={supportQr} data-support-open aria-label={supportLabel} aria-haspopup="dialog">
+          <ContactIcon icon="support" />
+          <span>{supportLabel}</span>
+        </a>
+      )
+    }
   </nav>
+  {
+    supportLang && (
+      <dialog class="support-dialog" id="study-support" aria-labelledby="study-support-title">
+        <form method="dialog">
+          <button class="support-close" aria-label={supportZh ? '关闭' : 'Close'}>×</button>
+        </form>
+        <h2 id="study-support-title">{supportLabel}</h2>
+        <p>
+          {
+            supportZh
+              ? '如果这些资料对你有所帮助，欢迎自愿支持。资料始终可免费获取。'
+              : 'If these materials are useful, voluntary support is welcome. Access remains free.'
+          }
+        </p>
+        <img
+          src={supportQr}
+          alt={supportZh ? '微信支付收款二维码' : 'WeChat Pay support QR code'}
+          width="410"
+          height="410"
+        />
+        <p>{supportZh ? '微信扫一扫，或长按识别二维码。' : 'Scan or long-press the code in WeChat.'}</p>
+        <a href={supportQr} target="_blank" rel="noopener noreferrer">
+          {supportZh ? '查看原图' : 'Open QR code'}
+        </a>
+      </dialog>
+    )
+  }
   <div class="footer-intro">
     <div class="footer-identity">
       <p class="footer-note">{note}</p>
     </div>
   </div>
 </footer>
+
+<script>
+  import { mountOnPage } from '../../lib/pageLifecycle';
+
+  mountOnPage((signal) => {
+    const dialog = document.querySelector<HTMLDialogElement>('#study-support');
+    const trigger = document.querySelector<HTMLAnchorElement>('[data-support-open]');
+    if (!dialog || !trigger) return;
+    trigger.addEventListener(
+      'click',
+      (event) => {
+        event.preventDefault();
+        if (!dialog.open) dialog.showModal();
+      },
+      { signal },
+    );
+    dialog.addEventListener(
+      'click',
+      (event) => {
+        if (event.target === dialog) dialog.close();
+      },
+      { signal },
+    );
+  });
+</script>
 
 <style>
   .sa-footer {
@@ -189,6 +253,68 @@ const { title, note, links, variant = 'default' } = Astro.props;
     outline-offset: 2px;
   }
 
+  .support-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(360px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 28px 24px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .support-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(var(--fx-glass-01));
+  }
+
+  .support-dialog h2 {
+    margin: 0 0 var(--space-3);
+    font-size: 1.2rem;
+  }
+
+  .support-dialog p,
+  .support-dialog a {
+    font-size: var(--text-small);
+    line-height: 1.65;
+  }
+
+  .support-dialog img {
+    display: block;
+    width: min(100%, 240px);
+    height: auto;
+    margin: var(--space-3) auto;
+    border-radius: var(--radius-sm);
+    background: white;
+  }
+
+  .support-dialog a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    color: var(--ink);
+  }
+
+  .support-close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
   @media (max-width: 960px) {
     .sa-footer.default,
     .sa-footer.contact {
@@ -209,6 +335,10 @@ const { title, note, links, variant = 'default' } = Astro.props;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
+    }
+
+    .default nav.with-support {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .default .footer-link {
