@@ -34,7 +34,7 @@ export function validateBackup(value: unknown): Backup {
   }
   const preferences: Preferences = {};
   for (const [key, setting] of Object.entries(value.preferences)) {
-    if (!Object.hasOwn(allowed, key)) throw new Error('Unknown preference');
+    if (!Object.prototype.hasOwnProperty.call(allowed, key)) throw new Error('Unknown preference');
     const options: readonly string[] = allowed[key as keyof typeof allowed];
     if (typeof setting !== 'string' || !options.includes(setting)) throw new Error('Invalid preference');
     preferences[key as keyof typeof allowed] = setting;
