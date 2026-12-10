@@ -195,7 +195,7 @@ const { title, note, links, variant = 'default' } = Astro.props;
       grid-template-columns: 1fr;
     }
 
-    .default nav {
+    .default nav:not([hidden]) {
       justify-content: center;
     }
 
@@ -205,7 +205,7 @@ const { title, note, links, variant = 'default' } = Astro.props;
   }
 
   @media (max-width: 720px) {
-    .default nav {
+    .default nav:not([hidden]) {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
