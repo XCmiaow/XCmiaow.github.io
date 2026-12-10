@@ -53,8 +53,20 @@
     systemTheme.addEventListener('change', function () {
       if (preference === 'system') applyTheme(preference, false);
     });
+    window.addEventListener('fluxian:restore-preferences', restore);
     window.addEventListener('storage', function (event) {
-      if (event.key === storageKey) applyTheme(event.newValue, false);
+      if (
+        event.key === null ||
+        [
+          storageKey,
+          'fluxian-motion',
+          'fluxian-reading-size',
+          'fluxian-gravity-disabled',
+          'fluxian-reading-focus',
+        ].includes(event.key)
+      ) {
+        restore();
+      }
     });
   })();
 </script>

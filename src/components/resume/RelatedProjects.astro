@@ -1,0 +1,73 @@
+---
+import projects from '../../data/portfolio.json';
+import relations from '../../data/project-relations.json';
+import type { SiteLang } from '../../lib/siteRoutes';
+
+interface Props {
+  projectId: string;
+  lang: SiteLang;
+}
+const { projectId, lang } = Astro.props;
+const zh = lang === 'zh';
+const prefix = zh ? '' : '/en';
+// Explicit thematic associations, not claims of shared datasets or dependencies.
+const entries = relations
+  .filter((relation) => relation.a === projectId || relation.b === projectId)
+  .flatMap((relation) => {
+    const other = projects.find((project) => project.id === (relation.a === projectId ? relation.b : relation.a));
+    return other ? [{ href: prefix + other.path, title: other[lang].title, reason: relation[lang] }] : [];
+  });
+---
+
+{
+  entries.length > 0 && (
+    <section class="related-projects" aria-label={zh ? '关联项目' : 'Related projects'}>
+      <h2>{zh ? '关联项目' : 'Related projects'}</h2>
+      <ul>
+        {entries.map((entry) => (
+          <li>
+            <a href={entry.href}>{entry.title} ↗</a>
+            <p>{entry.reason}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .related-projects {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-4);
+  }
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    border-bottom: 1px solid var(--line);
+    padding-block: var(--space-2);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+  }
+
+  p {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+</style>

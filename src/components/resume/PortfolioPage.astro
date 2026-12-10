@@ -5,6 +5,7 @@ import PortfolioProjects from './PortfolioProjects.astro';
 import FeaturedCaseStudy from './FeaturedCaseStudy.astro';
 import ProjectDetailLayout from './ProjectDetailLayout.astro';
 import ScientificMedia from '../ScientificMedia.astro';
+import RelatedProjects from './RelatedProjects.astro';
 import ModelingCasePage from './ModelingCasePage.astro';
 import AiKmPage from './AiKmPage.astro';
 import ChemAiCasePage from './ChemAiCasePage.astro';
@@ -87,6 +88,7 @@ const description = detail?.summary ?? title;
               </section>
             ))}
           </div>
+          <RelatedProjects projectId={project.id} {lang} />
           <a class="btn" href={routePath('projects', lang)}>
             {isZh ? '全部项目' : 'All projects'}
           </a>

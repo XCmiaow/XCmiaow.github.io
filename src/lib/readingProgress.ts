@@ -1,8 +1,13 @@
-const tools = document.querySelector<HTMLElement>('[data-reading-tools]');
-const content = document.querySelector<HTMLElement>('.article-page .prose, .course-prose');
-if (tools && content) initializeReading(tools, content);
+import { mountOnPage } from './pageLifecycle';
+import { isFavorite, setFavorite } from './localLibrary';
 
-function initializeReading(panel: HTMLElement, prose: HTMLElement) {
+mountOnPage((signal) => {
+  const tools = document.querySelector<HTMLElement>('[data-reading-tools]');
+  const content = document.querySelector<HTMLElement>('.article-page .prose, .course-prose');
+  if (tools && content) initializeReading(tools, content, signal);
+});
+
+function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: AbortSignal) {
   const progress = panel.querySelector<HTMLProgressElement>('progress');
   const resume = panel.querySelector<HTMLButtonElement>('[data-reading-resume]');
   if (!progress || !resume) return;
@@ -15,25 +20,30 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement) {
   prose.before(panel);
   panel.hidden = false;
   const save = panel.querySelector<HTMLButtonElement>('[data-reading-save]');
-  if (save && prose.closest('.article-page')) {
-    const savedKey = 'fluxian-saved:' + location.pathname.replace(/\/$/, '');
-    let bookmarked = false;
-    try {
-      bookmarked = localStorage.getItem(savedKey) === 'true';
-    } catch {}
+  if (save) {
+    const href = location.pathname;
+    const title = document.querySelector('main h1')?.textContent?.trim() || document.title;
+    let bookmarked = isFavorite(href);
     const syncSave = () => {
       save.setAttribute('aria-pressed', String(bookmarked));
       save.textContent = bookmarked ? (save.dataset.savedLabel ?? '') : (save.dataset.saveLabel ?? '');
     };
     save.hidden = false;
     syncSave();
-    save.addEventListener('click', () => {
-      bookmarked = !bookmarked;
-      try {
-        localStorage.setItem(savedKey, String(bookmarked));
-      } catch {}
+    save.addEventListener(
+      'click',
+      () => {
+        if (setFavorite(href, title, !bookmarked)) bookmarked = isFavorite(href);
+        syncSave();
+      },
+      { signal },
+    );
+    const refreshBookmark = () => {
+      bookmarked = isFavorite(href);
       syncSave();
-    });
+    };
+    window.addEventListener('fluxian:library-change', refreshBookmark, { signal });
+    window.addEventListener('storage', refreshBookmark, { signal });
   }
   if (prose.scrollHeight <= innerHeight) {
     progress.hidden = true;
@@ -113,8 +123,17 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement) {
     update();
     persist();
   });
-  addEventListener('scroll', scroll, { passive: true });
-  addEventListener('resize', update);
-  addEventListener('pagehide', persist);
+  addEventListener('scroll', scroll, { passive: true, signal });
+  addEventListener('resize', update, { signal });
+  addEventListener('pagehide', persist, { signal });
+  signal.addEventListener(
+    'abort',
+    () => {
+      persist();
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    },
+    { once: true },
+  );
   update();
 }
