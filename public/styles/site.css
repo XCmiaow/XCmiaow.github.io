@@ -39,8 +39,8 @@
   --text-body: 1rem;
   --text-item: clamp(1rem, 1.35vw, 1.2rem);
   --font-serif:
-    'Source Serif 4 Variable', 'Noto Serif SC Variable', 'Noto Serif CJK SC', 'Noto Serif SC', 'STSong', 'SimSun', Georgia,
-    'Times New Roman', serif;
+    'Source Serif 4 Variable', 'Noto Serif SC Variable', 'Noto Serif CJK SC', 'Noto Serif SC', 'STSong', 'SimSun',
+    Georgia, 'Times New Roman', serif;
   --font-sans: var(--font-serif);
   --font-body: var(--font-serif);
   --font-display: var(--font-serif);
@@ -543,28 +543,15 @@ html:has(.lightbox[open]) {
   background: var(--accent);
 }
 
-/* ── Glassmorphism nav ── */
-.site-header {
-  background: color-mix(in srgb, var(--bg) 88%, transparent) !important;
-  border-bottom: 1px solid var(--line);
-}
-[data-theme='dark'] .site-header {
-  background: color-mix(in srgb, var(--bg) 88%, transparent) !important;
-  border-bottom-color: var(--line);
-}
-.site-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(163, 116, 20, 0.1), transparent);
-  pointer-events: none;
-}
+/* Sticky navigation variant; shared brand components supply its masthead language. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  background: var(--brand-header-bg);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* ── Dark mode card glow ── */
@@ -864,6 +851,7 @@ body {
 
 /* Interior pages share the brand's quiet background; the home owns the full gravity scene. */
 body.resume-site {
+  --brand-footer-max: var(--editorial-width);
   background: var(--brand-background);
 }
 
@@ -1920,6 +1908,10 @@ html[data-reading-focus='true'] body:has(.article-page .prose, .course-prose) :i
   height: 1px;
   background: var(--accent);
   pointer-events: none;
+}
+
+.resume-site .fx-masthead::after {
+  inset-inline-start: max(var(--site-gutter), calc((100% - var(--editorial-width)) / 2));
 }
 
 .fx-masthead :is(.nav-links, nav) a {
