@@ -1,0 +1,137 @@
+---
+import { knowledgeTopics, topicEntries, topicPath, type Topic } from '../lib/knowledgeTopics';
+import type { SiteLang } from '../lib/siteRoutes';
+import SiliconEmbersLayout from '../layouts/SiliconEmbersLayout.astro';
+
+interface Props {
+  lang: SiteLang;
+  topic?: Topic;
+}
+const { lang, topic } = Astro.props;
+const zh = lang === 'zh';
+const prefix = zh ? '' : '/en';
+const title = topic ? topic[lang] : zh ? '知识主题' : 'Knowledge topics';
+const path = topic ? topicPath(topic.id, lang) : prefix + '/topics/';
+const alternate = topic
+  ? topicPath(topic.id, zh ? 'en' : 'zh')
+  : (zh ? '/en' : '') + '/topics/';
+const entries = topic ? await topicEntries(topic, lang) : [];
+const groups = [
+  { id: 'project', title: zh ? '科研与工程项目' : 'Research and engineering' },
+  { id: 'course', title: zh ? '课程' : 'Courses (Chinese-language lessons)' },
+  { id: 'resource', title: zh ? '复习资料' : 'Study materials' },
+].map((group) => ({ ...group, entries: entries.filter((entry) => entry.kind === group.id) }));
+const catalog = topic
+  ? []
+  : await Promise.all(knowledgeTopics.map(async (item) => ({ ...item, count: (await topicEntries(item, lang)).length })));
+---
+
+<SiliconEmbersLayout
+  {lang}
+  title={title + ' · FLUXIAN'}
+  description={zh ? '按真实研究方法与学习主题发现公开内容。' : 'Discover public work and learning materials by topic.'}
+  canonicalPath={path}
+  alternatePath={alternate}
+>
+  <section class="topic-page">
+    {topic && <a href={prefix + '/topics/'}>{zh ? '← 全部主题' : '← All topics'}</a>}
+    <header>
+      <p class="topic-kicker">FLUXIAN / KNOWLEDGE</p>
+      <h1>{title}</h1>
+      <p>{zh ? '通过真实的内容关联，探索项目、课程与复习资料。' : 'Explore projects, courses and study materials through curated connections.'}</p>
+    </header>
+    {
+      topic ? (
+        groups.filter((group) => group.entries.length > 0).map((group) => (
+          <section class="topic-group">
+            <h2>{group.title}</h2>
+            <ul>
+              {group.entries.map((entry) => (
+                <li>
+                  <a href={entry.href}>{entry.title}</a>
+                  <p>{entry.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      ) : (
+        <ul class="topic-catalog">
+          {catalog.filter((item) => item.count > 0).map((item) => (
+            <li>
+              <a href={topicPath(item.id, lang)}>{item[lang]}</a>
+              <p>{item.count} {zh ? '项内容' : 'items'}</p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</SiliconEmbersLayout>
+
+<style>
+  .topic-page {
+    max-width: 960px;
+    margin-inline: auto;
+    padding-block: var(--space-section);
+  }
+
+  header {
+    margin-block: 16px 32px;
+  }
+
+  .topic-kicker {
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+  }
+
+  h1 {
+    font-size: clamp(1.85rem, 3.3vw, 2.75rem);
+  }
+
+  h2 {
+    font-size: 1.2rem;
+  }
+
+  ul {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+
+  .topic-catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  li {
+    min-width: 0;
+    border-bottom: 1px solid var(--line);
+    padding-block: 12px;
+  }
+
+  a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  p {
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .topic-group {
+    margin-block: 28px;
+  }
+
+  @media (max-width: 600px) {
+    .topic-catalog {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
