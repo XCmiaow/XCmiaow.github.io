@@ -771,6 +771,18 @@ try {
     if (await scene.isVisible()) fail(`${route}: gravity must be absent in print`);
     await page.emulateMedia({ media: 'screen' });
   }
+  await page.goto(base + '/projects', { waitUntil: 'load' });
+  await page.locator('[data-display-open]').click();
+  await page.waitForFunction(() => document.documentElement.dataset.gravitySuspended === 'true');
+  await page.locator('[data-gravity-toggle]').uncheck();
+  await page.keyboard.press('Escape');
+  await page.goto(base + '/resources/', { waitUntil: 'load' });
+  if (await page.locator('.gravity-background').isVisible()) fail('Gravity visibility preference did not persist across pages');
+  await page.locator('[data-display-open]').click();
+  await page.locator('[data-display-reset]').click();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.documentElement.dataset.gravitySuspended === 'false');
+  if (!(await page.locator('.gravity-background').isVisible())) fail('Gravity did not resume after settings reset');
   for (const route of ['/', '/en/']) {
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
