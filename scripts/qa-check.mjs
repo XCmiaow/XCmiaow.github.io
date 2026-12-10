@@ -134,6 +134,13 @@ async function checkMetadataAndShell(page, route) {
     if (!controls) fail(`${route.path}: search must follow the theme switch`);
   }
   if (footerCount !== 1) fail(`${route.path}: expected one shared footer, found ${footerCount}`);
+  else {
+    const copyright = await page.locator(footerSelector + ' .footer-note').evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { centered: style.textAlign === 'center', size: parseFloat(style.fontSize) };
+    });
+    if (!copyright.centered || copyright.size < 16) fail(`${route.path}: copyright is not enlarged and centered`);
+  }
 }
 
 async function checkRoute(page, route) {
