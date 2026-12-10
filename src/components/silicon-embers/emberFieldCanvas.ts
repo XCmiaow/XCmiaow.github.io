@@ -122,6 +122,8 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
   let scrollEnergy = 0;
   let lastScrollY = window.scrollY;
   let lastScrollTime = performance.now();
+  const sharedBackground = host.closest('.gravity-background');
+  const suspended = () => sharedBackground !== null && document.documentElement.dataset.gravitySuspended === 'true';
   const motionMode = () => document.documentElement.dataset.motion;
   const motionDisabled = () => reducedMotion.matches || motionMode() === 'off';
   const onScroll = () => {
@@ -130,7 +132,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     const speed = distance / Math.max(16, now - lastScrollTime);
     lastScrollY = window.scrollY;
     lastScrollTime = now;
-    if (!motionDisabled() && motionMode() !== 'simple') {
+    if (!suspended() && !motionDisabled() && motionMode() !== 'simple') {
       scrollEnergy = Math.min(1, Math.max(scrollEnergy, speed / 1.8));
     }
   };
@@ -158,7 +160,10 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
 
   const resize = () => {
     const rect = host.getBoundingClientRect();
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const interior = sharedBackground && sharedBackground.getAttribute('data-gravity-profile') !== 'home';
+    const lowPower =
+      window.innerWidth <= 720 || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
+    const ratio = Math.min(window.devicePixelRatio || 1, interior && lowPower ? 1 : 1.5);
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
     updateGravityField(rect);
@@ -314,7 +319,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     draw(performance.now(), 0, false);
   };
 
-  const shouldAnimate = () => !destroyed && !document.hidden && isIntersecting && !motionDisabled();
+  const shouldAnimate = () => !destroyed && !document.hidden && isIntersecting && !suspended() && !motionDisabled();
 
   const queueFrame = () => {
     window.cancelAnimationFrame(frame);
@@ -352,7 +357,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     window.clearTimeout(frameFallback);
     frame = 0;
     frameFallback = 0;
-    if (destroyed) return;
+    if (destroyed || suspended()) return;
 
     if (motionDisabled()) {
       scrollEnergy = 0;
@@ -373,7 +378,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
   const handleMotionChange = () => {
     clearWarmStartTimers();
     syncAnimation();
-    if (motionDisabled()) return;
+    if (motionDisabled() || suspended()) return;
 
     for (const delay of [96, 192]) {
       warmStartTimers.push(
@@ -426,6 +431,8 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     document.removeEventListener('visibilitychange', handleVisibilityChange);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('fluxian:preferences', handleMotionChange);
+    window.removeEventListener('fluxian:gravity-visibility', handleMotionChange);
+    window.removeEventListener('pageshow', handleVisibilityChange);
     reducedMotion.removeEventListener('change', handleMotionChange);
     intersectionObserver?.disconnect();
     resizeObserver?.disconnect();
@@ -438,8 +445,17 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
   document.addEventListener('visibilitychange', handleVisibilityChange);
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('fluxian:preferences', handleMotionChange);
+  window.addEventListener('fluxian:gravity-visibility', handleMotionChange);
+  window.addEventListener('pageshow', handleVisibilityChange);
   reducedMotion.addEventListener('change', handleMotionChange);
-  window.addEventListener('pagehide', cleanup, { once: true });
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) cleanup();
+    else {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(frameFallback);
+      clearWarmStartTimers();
+    }
+  });
   document.addEventListener('astro:before-swap', cleanup, { once: true });
   resizeAndSync();
 };
