@@ -26,28 +26,34 @@ export async function topicEntries(topic: Topic, lang: SiteLang): Promise<TopicE
   return [
     ...projects
       .filter((project) => topic.projects.includes(project.id))
-      .map((project): TopicEntry => ({
-        title: project[lang].title,
-        href: (zh ? '' : '/en') + project.path,
-        description: project[lang].summary,
-        kind: 'project',
-      })),
+      .map(
+        (project): TopicEntry => ({
+          title: project[lang].title,
+          href: (zh ? '' : '/en') + project.path,
+          description: project[lang].summary,
+          kind: 'project',
+        }),
+      ),
     ...lessons
       .filter((lesson) => topic.modules.includes(lesson.data.module))
       .sort((a, b) => a.data.order - b.data.order)
-      .map((lesson): TopicEntry => ({
-        title: lesson.data.title,
-        href: coursePaths.zh + '/' + lesson.id + '/',
-        description: zh ? lesson.data.summary : 'Chinese-language lesson',
-        kind: 'course',
-      })),
+      .map(
+        (lesson): TopicEntry => ({
+          title: lesson.data.title,
+          href: coursePaths.zh + '/' + lesson.id + '/',
+          description: zh ? lesson.data.summary : 'Chinese-language lesson',
+          kind: 'course',
+        }),
+      ),
     ...getStudyMaterials()
       .filter((item) => topic.subjects.includes(item.subject))
-      .map((item): TopicEntry => ({
-        title: item.title,
-        href: routePath('resources', lang) + '#' + item.id,
-        description: [item.subject, item.format, item.size].join(' · '),
-        kind: 'resource',
-      })),
+      .map(
+        (item): TopicEntry => ({
+          title: item.title,
+          href: routePath('resources', lang) + '#' + item.id,
+          description: [item.subject, item.format, item.size].join(' · '),
+          kind: 'resource',
+        }),
+      ),
   ];
 }
