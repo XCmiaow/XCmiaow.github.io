@@ -23,6 +23,7 @@ const { lang, legacyId = false } = Astro.props;
     <BrandThemeGlyph />
   </button>
   <SearchTrigger {lang} />
+  <slot name="after" />
 </div>
 
 <style>
