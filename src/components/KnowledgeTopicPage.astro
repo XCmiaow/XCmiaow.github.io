@@ -21,7 +21,9 @@ const groups = [
 ].map((group) => ({ ...group, entries: entries.filter((entry) => entry.kind === group.id) }));
 const catalog = topic
   ? []
-  : await Promise.all(knowledgeTopics.map(async (item) => ({ ...item, count: (await topicEntries(item, lang)).length })));
+  : await Promise.all(
+      knowledgeTopics.map(async (item) => ({ ...item, count: (await topicEntries(item, lang)).length })),
+    );
 ---
 
 <SiliconEmbersLayout
