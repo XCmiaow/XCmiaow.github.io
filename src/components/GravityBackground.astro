@@ -58,8 +58,7 @@ const { profile } = Astro.props;
     document.addEventListener('astro:after-swap', () => {
       sync();
       transition?.cancel();
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'off') return;
-      if (root.dataset.motion === 'simple') return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion !== 'full') return;
       const targetOpacity = Number(getComputedStyle(background).opacity);
       transition = background.animate([{ opacity: previousOpacity }, { opacity: targetOpacity }], {
         duration: 720,
