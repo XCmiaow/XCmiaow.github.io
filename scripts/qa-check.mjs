@@ -594,9 +594,10 @@ async function checkPortfolio(page) {
     }
     await page.locator('#projects .project-entry').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
+    await page.locator('.case-index').waitFor({ state: 'visible' });
     const expected = prefix
-      ? ['Approach', 'Contribution', 'Results and progress', 'Validation']
-      : ['技术路线', '个人贡献', '成果与进展', '验证'];
+      ? ['Approach', 'Contribution', 'Results and progress', 'Validation', 'Problem and objectives', 'Scope and limitations']
+      : ['技术路线', '个人贡献', '成果与进展', '验证', '问题与目标', '范围与局限'];
     const headings = await page.locator('.case-index section h2').allTextContents();
     if (JSON.stringify(headings.map(heading => heading.trim())) !== JSON.stringify(expected)) {
       fail(`${prefix}/research/bioisosteres: case structure is incomplete`);
@@ -607,6 +608,36 @@ async function checkPortfolio(page) {
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+async function checkPersistentNavigation(page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(previewBase + '/', { waitUntil: 'load' });
+  await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.emberReady === 'true');
+  await page.evaluate(() => {
+    window.__gravityNode = document.querySelector('.gravity-background');
+    window.__gravityCanvas = document.querySelector('[data-ember-canvas]');
+    window.__gravityFluid = document.querySelector('.magnetic-fluid canvas');
+  });
+  await page.locator('.sidebar-contact a[href*="profile"]').first().click();
+  await page.waitForURL(/\/profile\/?$/);
+  await page.locator('.profile-layout').waitFor({ state: 'visible' });
+  if (!await page.evaluate(() =>
+    window.__gravityNode === document.querySelector('.gravity-background') &&
+    window.__gravityCanvas === document.querySelector('[data-ember-canvas]') &&
+    window.__gravityFluid === document.querySelector('.magnetic-fluid canvas')
+  )) fail('Gravity render nodes were replaced by client navigation');
+  await page.locator('[data-command-open]').click();
+  await page.locator('#fluxian-command[open]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-display-open]').click();
+  await page.locator('[data-display-dialog][open]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.goBack();
+  await page.locator('.editorial-home').waitFor({ state: 'visible' });
+  if (!await page.evaluate(() => window.__gravityCanvas === document.querySelector('[data-ember-canvas]'))) {
+    fail('Gravity canvas was replaced on history back');
+  }
 }
 
 async function checkWebsiteQr(page) {
@@ -791,6 +822,7 @@ await withPreview(async () => {
     await checkInteractions(page);
     await checkEditorialHome(page);
     await checkPortfolio(page);
+    await checkPersistentNavigation(page);
     await checkWebsiteQr(page);
     await checkResumeAlignment(page);
     await checkCommandPalette(page);
