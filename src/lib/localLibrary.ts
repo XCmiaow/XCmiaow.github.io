@@ -15,6 +15,7 @@ export function publicHref(value: string): string | undefined {
     const path = url.pathname;
     const base = path.replace(/\/$/, '') || '/';
     if ([...paths].some((item) => (item.replace(/\/$/, '') || '/') === base)) return path;
+    if (/^\/(?:en\/)?topics\/[a-z0-9-]+\/?$/.test(path)) return path;
     if (/^\/(?:en\/)?silicon-ashes\/(?:writing|courses)(?:\/[a-z0-9_-]+)*\/?$/i.test(path)) return path;
     if (/^\/study-materials\/.+\.(pdf|docx|pptx|xlsx|txt|md|zip|png|jpe?g)$/i.test(path)) return path;
   } catch {}
