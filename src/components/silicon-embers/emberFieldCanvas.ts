@@ -254,7 +254,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     context.globalAlpha = 1;
   };
 
-  const draw = (time: number, delta: number, shouldEmit: boolean) => {
+  const draw = (time: number, delta: number, shouldEmit: boolean, weatherDelta = delta) => {
     const gravity = gravityField;
     context.clearRect(0, 0, width, height);
     context.save();
@@ -305,13 +305,19 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     }
 
     if (shouldEmit && sharedBackground) {
-      atmosphere.draw(delta, gravity, isDark(), motionMode() === 'simple', document.body.dataset.siteGravity === 'home');
+      atmosphere.draw(
+        weatherDelta,
+        gravity,
+        isDark(),
+        motionMode() === 'simple',
+        document.body.dataset.siteGravity === 'home',
+      );
       const count = String(atmosphere.count());
       if (canvas.dataset.atmosphereCount !== count) canvas.dataset.atmosphereCount = count;
       const material = isDark() ? 'ember' : 'snow';
       if (canvas.dataset.atmosphereMaterial !== material) canvas.dataset.atmosphereMaterial = material;
     } else {
-      canvas.dataset.atmosphereCount = '0';
+      if (canvas.dataset.atmosphereCount !== '0') canvas.dataset.atmosphereCount = '0';
     }
     context.restore();
   };
@@ -364,7 +370,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     lastTime = time;
     scrollEnergy *= Math.exp(-delta / 260);
     const intensity = motionMode() === 'simple' ? 0.55 : 1 + scrollEnergy * 1.4;
-    draw(time, delta * intensity, true);
+    draw(time, delta * intensity, true, delta);
     queueFrame();
   };
 
