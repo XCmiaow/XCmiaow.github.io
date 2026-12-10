@@ -8,6 +8,14 @@ const { lang } = Astro.props;
 <div class="reading-tools" hidden data-reading-tools>
   <progress max="100" value="0" aria-label={lang === 'zh' ? '阅读进度' : 'Reading progress'}></progress>
   <span class="reading-percent" data-reading-percent aria-hidden="true">0%</span>
+  <button
+    type="button"
+    data-reading-save
+    aria-pressed="false"
+    data-save-label={lang === 'zh' ? '收藏文章' : 'Save article'}
+    data-saved-label={lang === 'zh' ? '已收藏' : 'Saved'}
+    hidden
+  >{lang === 'zh' ? '收藏文章' : 'Save article'}</button>
   <button type="button" data-reading-resume hidden>{lang === 'zh' ? '继续上次阅读' : 'Resume reading'}</button>
   <details data-reading-outline hidden>
     <summary>{lang === 'zh' ? '目录' : 'Contents'}</summary>
