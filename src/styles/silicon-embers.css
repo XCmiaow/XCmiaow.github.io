@@ -63,7 +63,7 @@ html[data-theme='dark'] body.silicon-embers-document {
 
   position: relative;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background:
     radial-gradient(circle at 76% 7%, color-mix(in srgb, var(--amber) 8%, transparent), transparent 29rem),
     radial-gradient(circle at 12% 76%, color-mix(in srgb, var(--rust) 6%, transparent), transparent 32rem),
