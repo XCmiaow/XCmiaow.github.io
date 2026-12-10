@@ -1,5 +1,6 @@
 ---
 import CrystalDivider from './CrystalDivider.astro';
+import BrandMotto from './BrandMotto.astro';
 import CrystalHeading from './CrystalHeading.astro';
 import { coursePaths } from '../data/courseCatalog';
 import SidebarContact from './silicon-embers/SidebarContact.astro';
@@ -67,7 +68,7 @@ const sections = [
     </h1>
     <p class="pen-name">浔川</p>
     <p class="identity-focus">{isZh ? '计算化学 × AI 工程' : 'Computational chemistry × AI engineering'}</p>
-    <p class="motto">We must know.<br />We shall know.</p>
+    <BrandMotto {lang} />
     <SidebarContact {lang} />
     <div class="section-dock">
       <nav class="section-links" aria-label={isZh ? '首页目录' : 'Home sections'}>
@@ -263,14 +264,6 @@ const sections = [
     margin: 6px 0 20px;
     color: var(--paper);
     font-size: 1.12rem;
-  }
-
-  .motto {
-    color: var(--muted);
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 1.05rem;
-    line-height: 1.65;
   }
 
   .section-dock {
@@ -518,12 +511,6 @@ const sections = [
     .identity-focus {
       margin: 2px 0 10px;
       font-size: 1rem;
-    }
-
-    .motto {
-      margin: 0 0 10px;
-      font-size: 0.9rem;
-      line-height: 1.6;
     }
 
     .editorial-content :global(.fx-anchor) {
