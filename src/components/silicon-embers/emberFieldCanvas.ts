@@ -456,7 +456,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
       clearWarmStartTimers();
     }
   });
-  document.addEventListener('astro:before-swap', cleanup, { once: true });
+  if (!sharedBackground) document.addEventListener('astro:before-swap', cleanup, { once: true });
   resizeAndSync();
 };
 
