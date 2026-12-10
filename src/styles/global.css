@@ -35,9 +35,18 @@
   --text-body: 1rem;
   --text-item: clamp(1rem, 1.35vw, 1.2rem);
   --font-serif:
-    'Source Serif 4', 'Noto Serif CJK SC', 'Noto Serif SC', 'STSong', 'SimSun', Georgia, 'Times New Roman', serif;
+    'Source Serif 4 Variable', 'Noto Serif SC Variable', 'Noto Serif CJK SC', 'Noto Serif SC', 'STSong', 'SimSun', Georgia,
+    'Times New Roman', serif;
   --font-sans: var(--font-serif);
+  --font-body: var(--font-serif);
   --font-display: var(--font-serif);
+  --brand-secondary-bg: #ede9e1;
+  --brand-glass: rgba(255, 248, 236, 0.52);
+  --brand-glass-strong: rgba(255, 248, 236, 0.88);
+  --brand-header-bg: color-mix(in srgb, var(--bg) 88%, transparent);
+  --brand-background: var(--bg);
+  --brand-masthead-height: 64px;
+  --ember-strong: var(--accent);
   --font-mono: 'IBM Plex Mono', 'Fluxian Glow', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --site-gutter: clamp(24px, 4vw, 56px);
   --frame-width: min(100% - var(--site-gutter) * 2, 1320px);
@@ -68,6 +77,9 @@
   --green: #789b91;
   --line: #34383a;
   --surface-strong: #25292c;
+  --brand-secondary-bg: #141719;
+  --brand-glass: rgba(230, 216, 188, 0.035);
+  --brand-glass-strong: rgba(230, 216, 188, 0.075);
   --primary-ink: #080a0b;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   --shadow-strong: 0 16px 36px rgba(0, 0, 0, 0.25);
@@ -101,7 +113,7 @@ body {
     radial-gradient(circle at 8% 4%, rgba(200, 155, 82, 0.08), transparent 30rem),
     linear-gradient(180deg, var(--bg), #eee5d5 52%, var(--bg));
   color: var(--ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.7;
   transition:
@@ -121,8 +133,14 @@ a {
   text-decoration: none;
   cursor: pointer;
 }
-button {
+button,
+input,
+select,
+textarea {
   font: inherit;
+}
+
+button {
   cursor: pointer;
 }
 img {
@@ -840,14 +858,14 @@ body {
   }
 }
 
-/* Portfolio surfaces use the same palette as the brand, without theatrical effects. */
+/* Interior pages share the brand's quiet background; the home owns the full gravity scene. */
 body.resume-site {
-  background: var(--bg);
+  background: var(--brand-background);
 }
 
 :root[data-theme='dark'] body.resume-site,
 :root.dark body.resume-site {
-  background: var(--bg);
+  background: var(--brand-background);
 }
 
 .resume-site .container {
