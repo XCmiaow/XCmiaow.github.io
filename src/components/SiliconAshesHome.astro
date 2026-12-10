@@ -68,9 +68,6 @@ const sections = [
     <p class="pen-name">浔川</p>
     <p class="identity-focus">{isZh ? '计算化学 × AI 工程' : 'Computational chemistry × AI engineering'}</p>
     <p class="motto">We must know.<br />We shall know.</p>
-    <button class="gravity-toggle" type="button" data-gravity-toggle aria-pressed="true">
-      {isZh ? '动态背景' : 'Animated background'}
-    </button>
     <SidebarContact {lang} />
     <div class="section-dock">
       <nav class="section-links" aria-label={isZh ? '首页目录' : 'Home sections'}>
@@ -159,28 +156,11 @@ const sections = [
   const home = document.querySelector<HTMLElement>('.editorial-home');
   const dock = document.querySelector<HTMLElement>('.section-dock');
   const gravity = document.querySelector<HTMLElement>('.gravity-background');
-  const gravityToggle = document.querySelector<HTMLButtonElement>('[data-gravity-toggle]');
-  const gravityKey = 'fluxian-gravity-disabled';
-  let gravityDisabled = false;
-  try {
-    gravityDisabled = localStorage.getItem(gravityKey) === 'true';
-  } catch {
-    // Background remains available when storage is blocked.
-  }
   const syncGravity = () => {
-    if (gravity) gravity.hidden = gravityDisabled;
-    gravityToggle?.setAttribute('aria-pressed', String(!gravityDisabled));
+    if (gravity) gravity.hidden = document.documentElement.dataset.gravity === 'off';
   };
   syncGravity();
-  gravityToggle?.addEventListener('click', () => {
-    gravityDisabled = !gravityDisabled;
-    syncGravity();
-    try {
-      localStorage.setItem(gravityKey, String(gravityDisabled));
-    } catch {
-      // The current page still respects the preference.
-    }
-  });
+  addEventListener('fluxian:preferences', syncGravity);
   let queued = false;
   const update = () => {
     queued = false;
@@ -240,38 +220,6 @@ const sections = [
 
   .gravity-background[hidden] {
     display: none;
-  }
-
-  .gravity-toggle {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    gap: 8px;
-    padding: 0 8px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: transparent;
-    color: var(--muted);
-    font: inherit;
-    font-size: var(--text-small);
-    cursor: pointer;
-  }
-
-  .gravity-toggle::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-  }
-
-  .gravity-toggle[aria-pressed='true']::before {
-    background: var(--ember-strong);
-  }
-
-  .gravity-toggle:focus-visible {
-    outline: 2px solid var(--ember-strong);
-    outline-offset: 2px;
   }
 
   .editorial-identity {
