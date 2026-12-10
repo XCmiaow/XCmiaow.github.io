@@ -26,14 +26,14 @@ const { profile } = Astro.props;
   if (background) {
     let suspended = false;
     const sync = () => {
-      background.dataset.gravityProfile = document.body.dataset.siteGravity;
+      background.dataset.gravityProfile = document.body.dataset.siteGravity ?? 'home';
       const dialogOpen = document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])') !== null;
       const hidden =
         root.dataset.gravity === 'off' ||
         (root.dataset.readingFocus === 'true' &&
           document.querySelector('.article-page .prose, .course-prose') !== null);
       const next = dialogOpen || hidden;
-      if (next === suspended) return;
+      if (next === suspended && root.dataset.gravitySuspended === String(next)) return;
       suspended = next;
       root.dataset.gravitySuspended = String(next);
       window.dispatchEvent(new Event('fluxian:gravity-visibility'));
