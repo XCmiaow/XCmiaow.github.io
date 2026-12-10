@@ -81,7 +81,11 @@ const copiedLabel = zh ? '已复制' : 'Copied';
             height="490"
           />
           <p>{zh ? '微信扫一扫，或长按识别二维码。' : 'Scan or long-press the code in WeChat.'}</p>
-          <a href={id === 'study-wechat' ? '/assets/contacts/wechat-personal.svg' : '/assets/contacts/wechat-support.svg'} target="_blank" rel="noopener noreferrer">
+          <a
+            href={id === 'study-wechat' ? '/assets/contacts/wechat-personal.svg' : '/assets/contacts/wechat-support.svg'}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {zh ? '查看二维码' : 'Open QR code'}
           </a>
         </>
