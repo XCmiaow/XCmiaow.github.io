@@ -74,14 +74,31 @@ const copiedLabel = zh ? '已复制' : 'Copied';
       {id === 'study-wechat' && (
         <>
           <p>{zh ? 'Delocalization · 微信好友名片' : 'Delocalization · WeChat contact'}</p>
-          <img src="/assets/contacts/wechat-personal.svg" alt={zh ? '个人微信好友二维码' : 'Personal WeChat contact QR code'} width="490" height="490" />
+          <img
+            src="/assets/contacts/wechat-personal.svg"
+            alt={zh ? '个人微信好友二维码' : 'Personal WeChat contact QR code'}
+            width="490"
+            height="490"
+          />
           <p>{zh ? '微信扫一扫，或长按识别二维码。' : 'Scan or long-press the code in WeChat.'}</p>
+          <a href={id === 'study-wechat' ? '/assets/contacts/wechat-personal.svg' : '/assets/contacts/wechat-support.svg'} target="_blank" rel="noopener noreferrer">
+            {zh ? '查看二维码' : 'Open QR code'}
+          </a>
         </>
       )}
       {id === 'study-support' && (
         <>
-          <p>{zh ? '如果这些资料对你有所帮助，欢迎自愿支持。资料始终可免费获取。' : 'If these materials are useful, voluntary support is welcome. Access remains free.'}</p>
-          <img src="/assets/contacts/wechat-support.svg" alt={zh ? '微信支付收款二维码' : 'WeChat Pay support QR code'} width="410" height="410" />
+          <p>
+            {zh
+              ? '如果这些资料对你有所帮助，欢迎自愿支持。资料始终可免费获取。'
+              : 'If these materials are useful, voluntary support is welcome. Access remains free.'}
+          </p>
+          <img
+            src="/assets/contacts/wechat-support.svg"
+            alt={zh ? '微信支付收款二维码' : 'WeChat Pay support QR code'}
+            width="410"
+            height="410"
+          />
           <p>{zh ? '微信扫一扫，或长按识别二维码。' : 'Scan or long-press the code in WeChat.'}</p>
         </>
       )}
@@ -118,7 +135,12 @@ const copiedLabel = zh ? '已复制' : 'Copied';
         (event) => {
           if (event.target !== dialog) return;
           const rect = dialog.getBoundingClientRect();
-          if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+          if (
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom
+          ) {
             dialog.close();
           }
         },
