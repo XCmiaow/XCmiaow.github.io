@@ -1,5 +1,6 @@
 ---
 import LocalLibraryPanel from './LocalLibraryPanel.astro';
+import LocalBackupPanel from './LocalBackupPanel.astro';
 import PwaInstallPanel from './PwaInstallPanel.astro';
 
 interface Props {
@@ -56,13 +57,14 @@ const labels = {
   </label>
   <button class="settings-reset" type="button" data-display-reset>{labels.reset}</button>
   <LocalLibraryPanel {lang} />
+  <LocalBackupPanel {lang} />
   <PwaInstallPanel {lang} />
 </dialog>
 
 <script>
   import { mountOnPage } from '../lib/pageLifecycle';
 
-  mountOnPage(() => {
+  mountOnPage((signal) => {
     const dialog = document.querySelector<HTMLDialogElement>('[data-display-dialog]');
     const theme = document.querySelector<HTMLSelectElement>('[data-display-theme]');
     const motion = document.querySelector<HTMLSelectElement>('[data-display-motion]');
@@ -103,6 +105,7 @@ const labels = {
         set('fluxian-reading-focus', String(focus.checked));
         window.dispatchEvent(new Event('fluxian:preferences'));
       };
+      window.addEventListener('fluxian:preferences', syncControls, { signal });
       theme.addEventListener('change', () => {
         window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: theme.value }));
       });
