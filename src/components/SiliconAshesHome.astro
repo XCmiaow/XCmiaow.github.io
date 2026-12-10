@@ -150,35 +150,39 @@ const sections = [
 </div>
 
 <script>
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.section-links a'));
-  const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
-  const home = document.querySelector<HTMLElement>('.editorial-home');
-  const dock = document.querySelector<HTMLElement>('.section-dock');
-  let queued = false;
-  const update = () => {
-    queued = false;
-    const scroll = Math.max(0, window.scrollY);
-    home?.toggleAttribute('data-reading', scroll > innerHeight * 0.35);
-    dock?.toggleAttribute('data-docked', innerWidth <= 900 && dock.getBoundingClientRect().top <= 8);
-    let active = 0;
-    sections.forEach((section, index) => {
-      if (section && section.getBoundingClientRect().top < innerHeight * 0.3) active = index;
-    });
-    if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4) active = links.length - 1;
-    links.forEach((link, index) => {
-      if (index === active) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  };
-  const schedule = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(update);
-  };
-  addEventListener('scroll', schedule, { passive: true });
-  addEventListener('resize', schedule);
-  addEventListener('hashchange', schedule);
-  schedule();
+  import { mountOnPage } from '../lib/pageLifecycle';
+
+  mountOnPage((signal) => {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.section-links a'));
+    const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+    const home = document.querySelector<HTMLElement>('.editorial-home');
+    const dock = document.querySelector<HTMLElement>('.section-dock');
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const scroll = Math.max(0, window.scrollY);
+      home?.toggleAttribute('data-reading', scroll > innerHeight * 0.35);
+      dock?.toggleAttribute('data-docked', innerWidth <= 900 && dock.getBoundingClientRect().top <= 8);
+      let active = 0;
+      sections.forEach((section, index) => {
+        if (section && section.getBoundingClientRect().top < innerHeight * 0.3) active = index;
+      });
+      if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4) active = links.length - 1;
+      links.forEach((link, index) => {
+        if (index === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    addEventListener('scroll', schedule, { passive: true, signal });
+    addEventListener('resize', schedule, { signal });
+    addEventListener('hashchange', schedule, { signal });
+    schedule();
+  });
 </script>
 
 <style>
