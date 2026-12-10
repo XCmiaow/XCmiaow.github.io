@@ -19,9 +19,9 @@
   --primary-ink: #fff8ec;
   --shadow: 0 8px 24px rgba(26, 29, 36, 0.055);
   --shadow-strong: 0 16px 36px rgba(26, 29, 36, 0.085);
-  --radius: 8px;
-  --radius-sm: 6px;
-  --radius-control: 7px;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-control: 6px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -38,9 +38,10 @@
   --text-small: 0.875rem;
   --text-body: 1rem;
   --text-item: clamp(1rem, 1.35vw, 1.2rem);
-  --font-sans:
-    'Fluxian Glow', 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-display: var(--font-sans);
+  --font-serif:
+    'Source Serif 4', 'Noto Serif CJK SC', 'Noto Serif SC', 'STSong', 'SimSun', Georgia, 'Times New Roman', serif;
+  --font-sans: var(--font-serif);
+  --font-display: var(--font-serif);
   --font-mono: 'IBM Plex Mono', 'Fluxian Glow', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --site-gutter: clamp(24px, 4vw, 56px);
   --frame-width: min(100% - var(--site-gutter) * 2, 1320px);
