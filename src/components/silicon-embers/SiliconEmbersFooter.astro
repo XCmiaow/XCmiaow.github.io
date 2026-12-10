@@ -19,12 +19,6 @@ const { title, note, links, variant = 'default' } = Astro.props;
 ---
 
 <footer role="contentinfo" class:list={['sa-footer', 'fx-footer', variant]}>
-  <div class="footer-intro">
-    <div class="footer-identity">
-      <p class="footer-note">{note}</p>
-    </div>
-  </div>
-
   <nav aria-label={title} hidden={links.length === 0}>
     {
       links.map((link) => (
@@ -41,6 +35,11 @@ const { title, note, links, variant = 'default' } = Astro.props;
       ))
     }
   </nav>
+  <div class="footer-intro">
+    <div class="footer-identity">
+      <p class="footer-note">{note}</p>
+    </div>
+  </div>
 </footer>
 
 <style>
@@ -55,8 +54,8 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
   .sa-footer.default {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
     align-items: start;
     border-top: 1px solid var(--line);
     padding: var(--space-5) 0 var(--space-7);
@@ -89,11 +88,10 @@ const { title, note, links, variant = 'default' } = Astro.props;
     margin: 0;
     font-family: var(--font-serif);
     font-variant-numeric: tabular-nums;
-  }
-
-  .footer-note {
-    font-size: 0.75rem;
-    font-weight: 750;
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-align: center;
   }
 
   nav {
@@ -101,10 +99,10 @@ const { title, note, links, variant = 'default' } = Astro.props;
     padding: 0;
   }
 
-  .default nav {
+  .default nav:not([hidden]) {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 0.35rem 1.1rem;
   }
 
@@ -114,6 +112,7 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
   .default nav:has(.footer-link:only-child) {
     display: flex;
+    justify-content: center;
   }
 
   .contact nav:not([hidden]) {
@@ -197,7 +196,7 @@ const { title, note, links, variant = 'default' } = Astro.props;
     }
 
     .default nav {
-      justify-content: flex-start;
+      justify-content: center;
     }
 
     .contact {
