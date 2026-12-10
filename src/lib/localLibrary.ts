@@ -115,3 +115,20 @@ export function setFavorite(href: string, title: string, saved: boolean) {
 export function removeHistory(href?: string) {
   return write(HISTORY, href ? getHistory().filter((item) => key(item.href) !== key(href)) : []);
 }
+
+/** Merge validated portable favorites without replacing local history or offline files. */
+export function mergeFavorites(incoming: Entry[]) {
+  const items = getFavorites();
+  const seen = new Set(items.map((item) => key(item.href)));
+  let added = 0;
+  for (const item of incoming) {
+    if (items.length >= 200) break;
+    const href = publicHref(item.href);
+    if (!href || seen.has(key(href))) continue;
+    if (!setFavorite(href, item.title, true)) break;
+    items.push(item);
+    seen.add(key(href));
+    added++;
+  }
+  return added;
+}
