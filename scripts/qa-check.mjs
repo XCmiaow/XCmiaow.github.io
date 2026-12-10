@@ -124,9 +124,9 @@ async function checkMetadataAndShell(page, route) {
   if (navCount === 1) {
     const header = page.locator(navSelector);
     const primaryLabels = await header.locator('.primary-nav .primary-link').allTextContents();
-    const expected = route.lang === 'zh' ? ['主站', '资源', '作品', '关于'] : ['Home', 'Resources', 'Projects', 'About'];
+    const expected = route.lang === 'zh' ? ['主站', '资源', '作品'] : ['Home', 'Resources', 'Projects'];
     const labels = await header.locator('.primary-nav .primary-link').allInnerTexts();
-    if (primaryLabels.length !== 4 || labels.some((label, index) => label.trim() !== expected[index]))
+    if (primaryLabels.length !== 3 || labels.some((label, index) => label.trim() !== expected[index]))
       fail(`${route.path}: primary navigation differs from home: ${labels.join(', ')}`);
     if (await header.locator('.secondary-toggle, .secondary-nav, #menuToggle, #navLinks').count())
       fail(`${route.path}: legacy secondary navigation remains`);
@@ -653,7 +653,7 @@ async function checkInteractions(page) {
   await page.goto(`${previewBase}/en/profile`, { waitUntil: 'load' });
   const nav = page.locator('.sa-nav');
   if (!(await nav.locator('.primary-nav').isVisible())) fail('Shared mobile navigation is not visible');
-  if ((await nav.locator('.primary-link').count()) !== 4) fail('Shared mobile navigation has the wrong number of links');
+  if ((await nav.locator('.primary-link').count()) !== 3) fail('Shared mobile navigation has the wrong number of links');
   if (await nav.locator('#menuToggle, #navLinks').count()) fail('Legacy mobile menu remains');
   await nav.locator('[data-command-open]').click();
   await page.locator('#fluxian-command[open]').waitFor();
