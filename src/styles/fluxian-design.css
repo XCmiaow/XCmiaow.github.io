@@ -365,3 +365,65 @@
     display: none !important;
   }
 }
+
+/* Shared micro-interaction tokens and adaptive masthead. */
+:root {
+  --fx-motion-press: 100ms;
+  --fx-motion-hover: 180ms;
+  --fx-motion-focus: 260ms;
+  --fx-motion-dialog: 280ms;
+  --fx-motion-media: 360ms;
+  --fx-motion-page: 420ms;
+  --fx-motion-gravity: 720ms;
+  --fx-glass-01: 6px;
+  --fx-glass-02: 12px;
+  --fx-glass-03: 20px;
+}
+
+.fx-masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--brand-header-bg);
+  backdrop-filter: blur(var(--fx-glass-02));
+  transition: transform var(--fx-motion-focus) var(--fx-ease);
+}
+
+.fx-masthead[data-scroll-hidden]:not(:focus-within) {
+  transform: translateY(-110%);
+}
+
+::selection {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 32%, var(--bg));
+}
+
+html {
+  scrollbar-color: var(--muted) transparent;
+  scrollbar-width: thin;
+}
+
+.fx-wide-media {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-inline: 0;
+}
+
+.fx-wide-media img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-masthead {
+    transition: none;
+  }
+}
+
+html[data-motion='off']::view-transition-group(*),
+html[data-motion='off']::view-transition-old(*),
+html[data-motion='off']::view-transition-new(*) {
+  animation: none !important;
+}
