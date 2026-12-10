@@ -23,7 +23,7 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement) {
     } catch {}
     const syncSave = () => {
       save.setAttribute('aria-pressed', String(bookmarked));
-      save.textContent = bookmarked ? save.dataset.savedLabel ?? '' : save.dataset.saveLabel ?? '';
+      save.textContent = bookmarked ? (save.dataset.savedLabel ?? '') : (save.dataset.saveLabel ?? '');
     };
     save.hidden = false;
     syncSave();

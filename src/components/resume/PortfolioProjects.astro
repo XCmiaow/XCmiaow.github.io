@@ -35,7 +35,9 @@ const groups = [
           {isZh ? '搜索项目与技术' : 'Search projects and methods'}
           <input type="search" data-project-query />
         </label>
-        <p data-project-empty hidden role="status">{isZh ? '未找到匹配项目。' : 'No matching projects.'}</p>
+        <p data-project-empty hidden role="status">
+          {isZh ? '未找到匹配项目。' : 'No matching projects.'}
+        </p>
       </div>
     )
   }
