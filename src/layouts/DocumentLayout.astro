@@ -5,6 +5,8 @@ import ThemeRuntime from '../components/ThemeRuntime.astro';
 import DisplaySettings from '../components/DisplaySettings.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
+import GravityBackground from '../components/GravityBackground.astro';
+import { resolveGravityProfile } from '../lib/gravityProfiles';
 import { absoluteUrl } from '../data/siteConfig';
 
 export interface Props {
@@ -30,6 +32,7 @@ const {
   ogImagePath,
   faviconPath,
 } = Astro.props;
+const gravityProfile = resolveGravityProfile(Astro.url.pathname, bodyClass);
 const canonicalUrl = absoluteUrl(canonicalPath);
 const alternateUrl = alternatePath ? absoluteUrl(alternatePath) : undefined;
 const alternateLang = lang === 'zh' ? 'en' : 'zh';
@@ -106,7 +109,8 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
     <link rel="stylesheet" href="/assets/fonts/serif/noto-serif-sc/wght.css" />
     <PwaRuntime />
   </head>
-  <body class={bodyClass}>
+  <body class={bodyClass} data-site-gravity={gravityProfile}>
+    {gravityProfile && <GravityBackground profile={gravityProfile} />}
     <slot />
     <CommandPalette {lang} />
     <ReadingProgress {lang} />
