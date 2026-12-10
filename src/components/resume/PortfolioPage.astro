@@ -101,13 +101,17 @@ const description = detail?.summary ?? title;
 </BaseLayout>
 
 <script>
-  const reveal = () => {
-    const target = document.getElementById(location.hash.slice(1));
-    const disclosure = target?.closest('details');
-    if (disclosure) disclosure.open = true;
-  };
-  reveal();
-  addEventListener('hashchange', reveal);
+  import { mountOnPage } from '../../lib/pageLifecycle';
+
+  mountOnPage((signal) => {
+    const reveal = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      const disclosure = target?.closest('details');
+      if (disclosure) disclosure.open = true;
+    };
+    reveal();
+    addEventListener('hashchange', reveal, { signal });
+  });
 </script>
 
 <style>
