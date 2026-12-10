@@ -18,37 +18,34 @@ interface Props {
 
 const { title, note, links, variant = 'default', supportLang } = Astro.props;
 const supportZh = supportLang === 'zh';
-const qrEntries = supportLang
-  ? [
-      {
-        id: 'study-wechat',
-        label: supportZh ? '个人微信' : 'Personal WeChat',
-        icon: 'wechat' as const,
-        href: '/assets/contacts/wechat-personal.svg',
-        intro: supportZh ? 'Delocalization · 微信好友名片' : 'Delocalization · WeChat contact',
-        alt: supportZh ? '个人微信好友二维码' : 'Personal WeChat contact QR code',
-        size: 490,
-      },
-      {
-        id: 'study-support',
-        label: supportZh ? '打赏支持' : 'Support',
-        icon: 'support' as const,
-        href: '/assets/contacts/wechat-support.svg',
-        intro: supportZh
-          ? '如果这些资料对你有所帮助，欢迎自愿支持。资料始终可免费获取。'
-          : 'If these materials are useful, voluntary support is welcome. Access remains free.',
-        alt: supportZh ? '微信支付收款二维码' : 'WeChat Pay support QR code',
-        size: 410,
-      },
-    ]
-  : [];
+const personalWechatQr = {
+  id: 'study-wechat',
+  label: supportZh ? '个人微信' : 'Personal WeChat',
+  icon: 'wechat' as const,
+  href: '/assets/contacts/wechat-personal.svg',
+  intro: supportZh ? 'Delocalization · 微信好友名片' : 'Delocalization · WeChat contact',
+  alt: supportZh ? '个人微信好友二维码' : 'Personal WeChat contact QR code',
+  size: 490,
+};
+const supportQr = {
+  id: 'study-support',
+  label: supportZh ? '打赏支持' : 'Support',
+  icon: 'support' as const,
+  href: '/assets/contacts/wechat-support.svg',
+  intro: supportZh
+    ? '如果这些资料对你有所帮助，欢迎自愿支持。资料始终可免费获取。'
+    : 'If these materials are useful, voluntary support is welcome. Access remains free.',
+  alt: supportZh ? '微信支付收款二维码' : 'WeChat Pay support QR code',
+  size: 410,
+};
+const qrEntries = supportLang ? [personalWechatQr, supportQr] : [];
 const footerItems: (Omit<FooterLink, 'icon'> & {
   icon?: FooterLink['icon'] | 'support';
   dialog?: string;
 })[] = [...links];
 if (supportLang) {
-  footerItems.splice(1, 0, { ...qrEntries[0], dialog: 'study-wechat' });
-  footerItems.push({ ...qrEntries[1], dialog: 'study-support' });
+  footerItems.splice(1, 0, { ...personalWechatQr, dialog: 'study-wechat' });
+  footerItems.push({ ...supportQr, dialog: 'study-support' });
 }
 ---
 
