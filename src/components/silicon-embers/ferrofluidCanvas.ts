@@ -461,7 +461,8 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
   };
 
   const onPointerMove = (event: PointerEvent) => {
-    if (!canvas || !renderer || !config.mouseInteraction) return;
+    if (!canvas || !renderer || !config.mouseInteraction || suspended() || motionDisabled()) return;
+    if (sharedBackground && (event.pointerType !== 'mouse' || motionMode() === 'simple')) return;
     const rect = canvas.getBoundingClientRect();
     const scale = renderer.dpr || 1;
     hasPointer = true;
