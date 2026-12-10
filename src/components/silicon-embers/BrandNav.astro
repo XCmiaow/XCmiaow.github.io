@@ -5,7 +5,7 @@ import type { SiliconEmbersNavCopy } from '../../data/siliconEmbersHome';
 
 interface Props {
   copy: SiliconEmbersNavCopy;
-  secondaryLinks?: readonly { label: string; href: string }[];
+  secondaryLinks?: readonly { label: string; href: string; dialog?: string }[];
 }
 
 const { copy, secondaryLinks = [] } = Astro.props;
@@ -79,9 +79,17 @@ const isActive = (href: string) => {
   {
     hasSecondary && (
       <nav class="secondary-nav nav-links" id="navLinks" aria-label={isZh ? '简历与联系' : 'Resume and contact'}>
-        {secondaryLinks.map((item) => (
-          <a href={item.href}>{item.label}</a>
-        ))}
+        {
+          secondaryLinks.map((item) =>
+            item.dialog ? (
+              <button type="button" data-contact-dialog={item.dialog} aria-haspopup="dialog">
+                {item.label}
+              </button>
+            ) : (
+              <a href={item.href}>{item.label}</a>
+            ),
+          )
+        }
       </nav>
     )
   }
@@ -119,6 +127,7 @@ const isActive = (href: string) => {
   }
 
   nav a,
+  .secondary-nav button,
   .language-link {
     position: relative;
     display: inline-flex;
@@ -140,7 +149,8 @@ const isActive = (href: string) => {
       transform 180ms ease;
   }
 
-  nav a::after {
+  nav a::after,
+  .secondary-nav button::after {
     content: '';
     position: absolute;
     right: 0.62rem;
@@ -154,6 +164,8 @@ const isActive = (href: string) => {
   }
 
   nav a:hover,
+  .secondary-nav button:hover,
+  .secondary-nav button:focus-visible,
   nav a:focus-visible,
   nav a[aria-current='page'],
   .language-link:hover,
@@ -163,12 +175,15 @@ const isActive = (href: string) => {
   }
 
   nav a:hover::after,
+  .secondary-nav button:hover::after,
+  .secondary-nav button:focus-visible::after,
   nav a:focus-visible::after,
   nav a[aria-current='page']::after {
     transform: scaleX(1);
   }
 
   nav a:focus-visible,
+  .secondary-nav button:focus-visible,
   .language-link:focus-visible,
   .sa-brand:focus-visible {
     outline: 2px solid var(--ember-strong);
@@ -249,7 +264,8 @@ const isActive = (href: string) => {
       grid-row: 1;
     }
 
-    nav a {
+    nav a,
+    .secondary-nav button {
       min-width: 0;
       padding-inline: 2px;
       font-size: 0.8125rem;
