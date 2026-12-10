@@ -501,6 +501,34 @@ async function checkCourse(page) {
   await page.setViewportSize({ width: 1440, height: 1000 });
 }
 
+async function checkInPlaceContacts(page) {
+  for (const route of ['/', '/en/', '/resources/?q=PDF', '/en/resources/?q=PDF', '/profile', '/en/profile', '/research/bioisosteres', '/silicon-ashes/courses/ai-research-efficiency/']) {
+    await page.goto(previewBase + route, { waitUntil: 'load' });
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const triggers = page.locator('.sidebar-contact [data-contact-dialog], .sa-footer [data-contact-dialog], .profile-card-copy [data-contact-dialog]');
+      if (await triggers.count() < 5) fail(route + ': missing shared contact buttons');
+      for (const trigger of await triggers.all()) {
+        const id = await trigger.getAttribute('data-contact-dialog');
+        const before = page.url();
+        await trigger.scrollIntoViewIfNeeded();
+        const position = await page.evaluate(() => scrollY);
+        const tabs = page.context().pages().length;
+        await trigger.click();
+        await page.locator('#' + id + '[open]').waitFor({ state: 'visible' });
+        if (page.url() !== before || page.context().pages().length !== tabs)
+          fail(route + ': contact button navigated or opened a tab: ' + id);
+        if (await page.locator('[data-contact-modal][open]').count() !== 1)
+          fail(route + ': multiple contact dialogs opened');
+        await page.keyboard.press('Escape');
+        await page.locator('#' + id).waitFor({ state: 'hidden' });
+        if (page.url() !== before || Math.abs(await page.evaluate(() => scrollY) - position) > 2)
+          fail(route + ': closing contact changed URL or scroll position: ' + id);
+      }
+    }
+  }
+}
+
 async function checkMobileContactRow(page) {
   for (const width of [320, 360, 390, 430, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
@@ -587,7 +615,7 @@ async function checkInteractions(page) {
   });
   await page.goto(`${previewBase}/#wechat`, { waitUntil: 'load' });
   await page.waitForSelector('#wechat[open]');
-  const copy = page.locator('[data-copy-control]').first();
+  const copy = page.locator('#wechat [data-copy-control]');
   if ((await copy.count()) !== 1) {
     fail('Home contact is missing the shared copy control');
   } else {
@@ -722,7 +750,7 @@ async function checkPersistentNavigation(page) {
     window.__gravityCanvas = document.querySelector('[data-ember-canvas]');
     window.__gravityFluid = document.querySelector('.magnetic-fluid canvas');
   });
-  await page.locator('.sidebar-contact a[href*="profile"]').first().click();
+  await page.locator('.editorial-content a[href="/profile"]').first().click();
   await page.waitForURL(/\/profile\/?$/);
   await page.locator('.profile-layout').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.querySelector('[data-command-open]')?.hidden === false);
@@ -923,6 +951,7 @@ await withPreview(async () => {
     await checkStudyLibrary(page);
     await checkLearningSpace(page);
     await checkStudyManager(browser);
+    await checkInPlaceContacts(page);
     await checkMobileContactRow(page);
     await checkInteractions(page);
     await checkEditorialHome(page);
