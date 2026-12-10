@@ -1,5 +1,14 @@
 import { mountOnPage } from './pageLifecycle';
-import { getFavorites, getHistory, isFavorite, publicHref, removeHistory, setFavorite, visit, type Entry } from './localLibrary';
+import {
+  getFavorites,
+  getHistory,
+  isFavorite,
+  publicHref,
+  removeHistory,
+  setFavorite,
+  visit,
+  type Entry,
+} from './localLibrary';
 
 mountOnPage((signal) => {
   const panel = document.querySelector<HTMLElement>('[data-local-library]');
@@ -20,7 +29,13 @@ mountOnPage((signal) => {
 
   const studyButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-study-favorite]')];
   const feedback = (ok: boolean) => {
-    status.textContent = ok ? (zh ? '已更新本地记录。' : 'Local records updated.') : zh ? '无法保存，请检查本地存储或收藏数量。' : 'Could not save. Check storage or the favorites limit.';
+    status.textContent = ok
+      ? zh
+        ? '已更新本地记录。'
+        : 'Local records updated.'
+      : zh
+        ? '无法保存，请检查本地存储或收藏数量。'
+        : 'Could not save. Check storage or the favorites limit.';
   };
 
   const renderList = (list: HTMLUListElement, entries: Entry[], favorite: boolean) => {
@@ -67,24 +82,36 @@ mountOnPage((signal) => {
     }
   };
 
-  current.addEventListener('click', () => {
-    if (href) feedback(setFavorite(href, title, !isFavorite(href)));
-  }, { signal });
+  current.addEventListener(
+    'click',
+    () => {
+      if (href) feedback(setFavorite(href, title, !isFavorite(href)));
+    },
+    { signal },
+  );
   panel.querySelector('[data-library-clear]')?.addEventListener('click', () => feedback(removeHistory()), { signal });
   for (const button of studyButtons) {
-    button.addEventListener('click', () => {
-      const url = button.dataset.studyFavorite ?? '';
-      const name = button.closest('[data-study-file]')?.querySelector('h3')?.textContent?.trim() || url;
-      const ok = setFavorite(url, name, !isFavorite(url));
-      if (!ok) button.title = zh ? '本地保存失败' : 'Local save failed';
-      else button.removeAttribute('title');
-    }, { signal });
+    button.addEventListener(
+      'click',
+      () => {
+        const url = button.dataset.studyFavorite ?? '';
+        const name = button.closest('[data-study-file]')?.querySelector('h3')?.textContent?.trim() || url;
+        const ok = setFavorite(url, name, !isFavorite(url));
+        if (!ok) button.title = zh ? '本地保存失败' : 'Local save failed';
+        else button.removeAttribute('title');
+      },
+      { signal },
+    );
   }
   document.querySelectorAll<HTMLAnchorElement>('[data-study-file] a[href]').forEach((link) => {
-    link.addEventListener('click', () => {
-      const name = link.closest('[data-study-file]')?.querySelector('h3')?.textContent?.trim() || link.pathname;
-      visit(link.pathname, name);
-    }, { signal });
+    link.addEventListener(
+      'click',
+      () => {
+        const name = link.closest('[data-study-file]')?.querySelector('h3')?.textContent?.trim() || link.pathname;
+        visit(link.pathname, name);
+      },
+      { signal },
+    );
   });
   window.addEventListener('fluxian:library-change', sync, { signal });
   window.addEventListener('storage', sync, { signal });
