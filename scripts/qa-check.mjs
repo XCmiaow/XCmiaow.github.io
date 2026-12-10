@@ -400,7 +400,7 @@ async function checkLearningSpace(page) {
   await page.locator('[data-library-clear]').click();
   if (await page.locator('[data-library-history] a').count()) fail('Recent visits did not clear');
   if ((await saved.count()) !== 1) fail('Clearing history removed favorites');
-  await page.locator('[data-library-favorites] li').filter({ has: saved }).locator('button').click();
+  await page.locator('[data-library-favorites] li').filter({ has: page.locator('a[href="/research/bioisosteres"]') }).locator('button').click();
   if (await saved.count()) fail('Favorite removal failed');
   await page.locator('[data-local-backup] summary').click();
   const file = page.locator('[data-backup-file]');
@@ -421,7 +421,7 @@ async function checkLearningSpace(page) {
   await page.locator('[data-backup-confirm]').click();
   if ((await page.locator('[data-display-motion]').inputValue()) !== 'off') fail('Imported preference was not applied');
   if ((await saved.count()) !== 1) fail('Imported favorite missing');
-  await page.locator('[data-library-favorites] li').filter({ has: saved }).locator('button').click();
+  await page.locator('[data-library-favorites] li').filter({ has: page.locator('a[href="/research/bioisosteres"]') }).locator('button').click();
   await page.locator('[data-display-reset]').click();
   await page.locator('[data-pwa-install] summary').click();
   if (!(await page.locator('[data-pwa-install-status]').isVisible())) fail('Install guidance unavailable');
