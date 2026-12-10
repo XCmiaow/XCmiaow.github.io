@@ -17,6 +17,8 @@ const requiredIds = [
   'resume-academic',
   'resume-career',
   'resources',
+  'topics',
+  'topic-detail',
 ];
 const expectedStaticPaths = {
   'brand-home': { zh: '/', en: '/en/' },
@@ -33,11 +35,14 @@ const expectedStaticPaths = {
   'resume-academic': { zh: '/resume-academic', en: '/en/resume-academic' },
   'resume-career': { zh: '/resume-career', en: '/en/resume-career' },
   resources: { zh: '/resources/', en: '/en/resources/' },
+  topics: { zh: '/topics/', en: '/en/topics/' },
 };
-const expectedPatternRoutes = {};
+const expectedPatternRoutes = {
+  'topic-detail': { domain: 'brand', source: 'topics', zh: '/topics/:slug/', en: '/en/topics/:slug/' },
+};
 const domains = new Set(['brand', 'resume', 'course', 'compatibility']);
 const kinds = new Set(['static', 'pattern']);
-const patternSources = new Set(['blog']);
+const patternSources = new Set(['blog', 'topics']);
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -136,7 +141,7 @@ export function validateRoutes(value) {
   };
   for (const [id, expected] of Object.entries(expectedPatternRoutes)) requirePattern(id, expected);
 
-  const dynamicParents = [];
+  const dynamicParents = [['/topics/', '/en/topics/']];
   for (const route of value.filter(isRecord)) {
     if (route.kind !== 'static') continue;
     for (const [zhParent, enParent] of dynamicParents) {
