@@ -5,9 +5,17 @@ import { coursePaths } from '../data/courseCatalog';
 import { getStudyMaterials } from './studyMaterials';
 import { routePath, type SiteLang } from './siteRoutes';
 
-export type Topic = (typeof topics)[number];
+export interface Topic {
+  id: string;
+  zh: string;
+  en: string;
+  aliases: string[];
+  projects: string[];
+  modules: string[];
+  subjects: string[];
+}
 export type TopicEntry = { title: string; href: string; description: string; kind: 'project' | 'course' | 'resource' };
-export const knowledgeTopics = topics;
+export const knowledgeTopics: Topic[] = topics;
 
 export function topicPath(id: string, lang: SiteLang) {
   return (lang === 'zh' ? '' : '/en') + '/topics/' + id + '/';
