@@ -1,11 +1,13 @@
 ---
 import BrandLockup from '../components/BrandLockup.astro';
+import BrandThemeGlyph from '../components/BrandThemeGlyph.astro';
 import SiliconEmbersFooter from '../components/silicon-embers/SiliconEmbersFooter.astro';
 import ClientBehaviors from '../components/ClientBehaviors.astro';
 import SearchTrigger from '../components/SearchTrigger.astro';
 import DocumentLayout from './DocumentLayout.astro';
 import i18n from '../data/i18n.json';
 import { routePath } from '../lib/siteRoutes';
+import { brandNavigation } from '../lib/brandNavigation';
 
 export interface Props {
   title: string;
@@ -44,9 +46,18 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
         <BrandLockup />
       </a>
       <nav class="nav-links" id="navLinks" aria-label={isZh ? '个人站导航' : 'Profile navigation'}>
-        <a href={`${routePath('brand-home', lang)}#about`}>{isZh ? '关于' : 'About'}</a>
-        <a href={`${routePath('brand-home', lang)}#works`}>{isZh ? '作品' : 'Projects'}</a>
-        <a href={routePath('resources', lang)}>{isZh ? '资源' : 'Resources'}</a>
+        {
+          brandNavigation(lang).map((item) => (
+            <a
+              href={item.href}
+              aria-current={
+                item.href.replace(/\/$/, '') === Astro.url.pathname.replace(/\/$/, '') ? 'page' : undefined
+              }
+            >
+              {item.label}
+            </a>
+          ))
+        }
         <a class="mobile-link" href={routePath('resume-onepage', lang)}>{labels.onepage}</a>
         <a class="mobile-link" href={`${routePath('brand-home', lang)}#contact`}>{labels.contact}</a>
       </nav>
@@ -114,24 +125,11 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
 </DocumentLayout>
 
 <style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: var(--brand-header-bg);
-    border-bottom: 1px solid var(--line);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  [data-theme='dark'] .site-header {
-    background: color-mix(in srgb, var(--bg) 94%, transparent);
-    border-bottom-color: rgba(242, 223, 189, 0.14);
-  }
   .nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 64px;
+    min-height: var(--brand-masthead-height);
     gap: 14px;
   }
   .brand {
@@ -161,7 +159,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
   .nav-links a:hover {
     color: var(--primary);
   }
-  .nav-links a.active {
+  .nav-links a[aria-current='page'] {
     color: var(--primary);
     text-decoration: underline;
     text-decoration-color: var(--accent);
@@ -329,11 +327,9 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
       gap: 4px;
     }
 
-
     .nav-actions {
       gap: 0;
     }
-
 
     .lang-switch .active,
     .lang-switch .sep {
