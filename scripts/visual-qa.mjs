@@ -572,7 +572,7 @@ async function checkFooterVariants(page) {
         height: footer?.getBoundingClientRect().height || 0,
         viewportHeight: innerHeight,
         sidebarLinks: sidebar?.querySelectorAll('.contact-button').length || 0,
-        linkCount: footer?.querySelectorAll('a').length || 0,
+        linkCount: footer?.querySelectorAll('.footer-link').length || 0,
       };
     });
     if (!state.className.split(/\s+/).includes(expected)) fail(`${route} footer must use the ${expected} variant`);
@@ -857,7 +857,7 @@ try {
       if (!mobile.motto || mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 4 || !mobile.noOverflow || !mobile.labelsBelow || mobile.contactOrder !== (route === '/' ? '个人信息,企业微信,邮箱,GitHub,微信公众号' : 'Personal info,WeCom,Email,GitHub,WeChat official account') || !mobile.equalContacts || !mobile.equalTabs || !mobile.alignedFrame || !mobile.contactEdges) {
         fail(`${route} mobile app layout at ${width}px: ${JSON.stringify(mobile)}`);
       }
-      await page.locator('.sidebar-contact a[href="#wecom"]').click();
+      await page.locator('.sidebar-contact [data-contact-dialog="wecom"]').click();
       await page.waitForSelector('#wecom[open]');
       await page.keyboard.press('Escape');
       await page.waitForSelector('#wecom', { state: 'hidden' });
@@ -887,11 +887,15 @@ try {
   await page.goto(`${base}/en/projects#ai-km`, { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   await waitForSettledPage(page);
-  await page.locator('#menuToggle').click();
-  const mobileMenuOpen = await page.locator('#navLinks').evaluate((el) => getComputedStyle(el).display === 'flex');
-  if (!mobileMenuOpen) fail('/en/projects#ai-km mobile menu did not open in dark mode');
-  checks.push({ route: '/en/projects#ai-km', viewport: '390x844', mobileMenuOpen });
-  await page.screenshot({ path: path.join(screenshotDir, 'en-ai-km-dark-mobile-menu.png'), fullPage: false });
+  const mobileNav = await page.locator('.sa-nav').evaluate((el) => ({
+    links: el.querySelectorAll('.primary-nav .primary-link').length,
+    legacy: el.querySelectorAll('.secondary-toggle, .secondary-nav').length,
+    grid: getComputedStyle(el).display,
+  }));
+  if (mobileNav.links !== 4 || mobileNav.legacy || mobileNav.grid !== 'grid')
+    fail('/en/projects#ai-km does not use the homepage mobile masthead');
+  checks.push({ route: '/en/projects#ai-km', viewport: '390x844', mobileNav });
+  await page.screenshot({ path: path.join(screenshotDir, 'en-ai-km-dark-mobile-nav.png'), fullPage: false });
 
   await page.goto(`${base}/materials`, { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));

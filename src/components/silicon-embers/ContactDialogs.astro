@@ -1,0 +1,284 @@
+---
+import common from '../../data/common.json';
+import { getProfile } from '../../lib/resumeData';
+import { routePath, type SiteLang } from '../../lib/siteRoutes';
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  lang: SiteLang;
+  study?: boolean;
+}
+const { lang, study = false } = Astro.props;
+const zh = lang === 'zh';
+const profile = getProfile(lang);
+const labels = {
+  'contact-profile': zh ? '个人信息' : 'Personal info',
+  wecom: zh ? '企业微信' : 'WeCom',
+  'contact-email': zh ? '邮箱' : 'Email',
+  'contact-github': 'GitHub',
+  wechat: zh ? '微信公众号' : 'WeChat official account',
+  'study-wechat': zh ? '个人微信' : 'Personal WeChat',
+  'study-support': zh ? '打赏支持' : 'Support',
+};
+const ids = (Object.keys(labels) as (keyof typeof labels)[]).filter((id) => study || !id.startsWith('study-'));
+const copyLabel = zh ? '复制' : 'Copy';
+const copiedLabel = zh ? '已复制' : 'Copied';
+---
+
+{
+  ids.map((id) => (
+    <dialog id={id} class="contact-dialog" data-contact-modal aria-labelledby={id + '-title'}>
+      <form method="dialog">
+        <button class="close-dialog" aria-label={zh ? '关闭' : 'Close'}>
+          ×
+        </button>
+      </form>
+      <h2 id={id + '-title'}>{labels[id]}</h2>
+      {id === 'contact-profile' && (
+        <>
+          <p class="contact-name">{profile.person.name} · 浔川</p>
+          <p>{profile.education.school}</p>
+          <p>
+            {profile.education.major} · {profile.education.degree}
+          </p>
+          <a href={routePath('profile', lang)} target="_blank" rel="noopener noreferrer">
+            {zh ? '查看完整个人档案 ↗' : 'Open full profile ↗'}
+          </a>
+        </>
+      )}
+      {id === 'wecom' && (
+        <img src={common.person.wecomQr} alt={zh ? '企业微信二维码' : 'WeCom QR code'} width="184" height="184" />
+      )}
+      {id === 'contact-email' && (
+        <>
+          <p>{common.person.email}</p>
+          <div class="contact-actions">
+            <CopyButton value={common.person.email} label={zh ? '复制邮箱' : 'Copy email'} {copiedLabel} />
+            <a href={`mailto:${common.person.email}`}>{zh ? '发送邮件 ↗' : 'Send email ↗'}</a>
+          </div>
+        </>
+      )}
+      {id === 'contact-github' && (
+        <>
+          <p>{common.person.github}</p>
+          <div class="contact-actions">
+            <CopyButton value={`https://${common.person.github}`} label={copyLabel} {copiedLabel} />
+            <a href={`https://${common.person.github}`} target="_blank" rel="noopener noreferrer">
+              {zh ? '访问 GitHub ↗' : 'Visit GitHub ↗'}
+            </a>
+          </div>
+        </>
+      )}
+      {id === 'wechat' && (
+        <>
+          <p>{common.person.wechatPublicName}</p>
+          <CopyButton value={common.person.wechatPublicName} label={zh ? '复制名称' : 'Copy name'} {copiedLabel} />
+        </>
+      )}
+      {id === 'study-wechat' && (
+        <>
+          <p>{zh ? 'Delocalization · 微信好友名片' : 'Delocalization · WeChat contact'}</p>
+          <img
+            src="/assets/contacts/wechat-personal.svg"
+            alt={zh ? '个人微信好友二维码' : 'Personal WeChat contact QR code'}
+            width="490"
+            height="490"
+          />
+          <p>{zh ? '微信扫一扫，或长按识别二维码。' : 'Scan or long-press the code in WeChat.'}</p>
+          <a
+            href={
+              id === 'study-wechat' ? '/assets/contacts/wechat-personal.svg' : '/assets/contacts/wechat-support.svg'
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {zh ? '查看二维码' : 'Open QR code'}
+          </a>
+        </>
+      )}
+      {id === 'study-support' && (
+        <>
+          <p>
+            {zh
+              ? '如果这些资料对你有所帮助，欢迎自愿支持。资料始终可免费获取。'
+              : 'If these materials are useful, voluntary support is welcome. Access remains free.'}
+          </p>
+          <img
+            src="/assets/contacts/wechat-support.svg"
+            alt={zh ? '微信支付收款二维码' : 'WeChat Pay support QR code'}
+            width="410"
+            height="410"
+          />
+          <p>{zh ? '微信扫一扫，或长按识别二维码。' : 'Scan or long-press the code in WeChat.'}</p>
+        </>
+      )}
+    </dialog>
+  ))
+}
+
+<script>
+  import { mountOnPage } from '../../lib/pageLifecycle';
+
+  mountOnPage((signal) => {
+    let opener: HTMLElement | undefined;
+    let legacyHash: string | undefined;
+    const open = (id: string, trigger?: HTMLElement) => {
+      const dialog = document.getElementById(id);
+      if (!(dialog instanceof HTMLDialogElement) || !dialog.hasAttribute('data-contact-modal')) return;
+      if (dialog.open || document.querySelector('[data-contact-modal][open]')) return;
+      opener = trigger;
+      dialog.showModal();
+    };
+    document.querySelectorAll<HTMLElement>('[data-contact-dialog]').forEach((trigger) => {
+      trigger.addEventListener(
+        'click',
+        (event) => {
+          event.preventDefault();
+          open(trigger.dataset.contactDialog ?? '', trigger);
+        },
+        { signal },
+      );
+    });
+    document.querySelectorAll<HTMLDialogElement>('[data-contact-modal]').forEach((dialog) => {
+      dialog.addEventListener(
+        'click',
+        (event) => {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          if (
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom
+          ) {
+            dialog.close();
+          }
+        },
+        { signal },
+      );
+      dialog.addEventListener(
+        'close',
+        () => {
+          if (legacyHash === location.hash && legacyHash === '#' + dialog.id) {
+            history.replaceState(history.state, '', location.pathname + location.search);
+          }
+          legacyHash = undefined;
+          opener?.focus({ preventScroll: true });
+          opener = undefined;
+        },
+        { signal },
+      );
+    });
+    const openLegacy = () => {
+      const id = location.hash.slice(1);
+      if (id !== 'wecom' && id !== 'wechat') return;
+      legacyHash = location.hash;
+      open(id);
+    };
+    window.addEventListener('hashchange', openLegacy, { signal });
+    openLegacy();
+  });
+</script>
+
+<style>
+  .contact-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(360px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 32px 24px 24px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .contact-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(var(--fx-glass-01));
+  }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin-block: 8px;
+    overflow-wrap: anywhere;
+    font-size: var(--text-small);
+    line-height: 1.65;
+  }
+
+  .contact-name {
+    font-size: 1.12rem;
+    font-weight: 550;
+  }
+
+  img {
+    display: block;
+    width: min(100%, 240px);
+    height: auto;
+    margin: 16px auto;
+    background: white;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: inherit;
+    text-decoration: underline;
+    font-size: var(--text-small);
+  }
+
+  .contact-dialog :global(.copy-control) {
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .close-dialog {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    .contact-dialog {
+      inset: auto 0 0;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 32px 24px max(24px, env(safe-area-inset-bottom));
+      border-radius: 16px 16px 0 0;
+    }
+  }
+
+  @media print {
+    .contact-dialog {
+      display: none !important;
+    }
+  }
+</style>

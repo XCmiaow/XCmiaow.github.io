@@ -38,8 +38,8 @@ const wecomLabel = lang === 'zh' ? '企业微信' : 'WeCom';
 const resumeLabel = lang === 'zh' ? '个人信息' : 'Personal info';
 const feedLabel = lang === 'zh' ? '微信公众号' : 'WeChat official account';
 const resumeHref = routePath('profile', lang);
-const feedHref = `${routePath('brand-home', lang)}#wechat`;
-const wecomHref = `${routePath('brand-home', lang)}#wecom`;
+const feedHref = '#wechat';
+const wecomHref = '#wecom';
 const links = footerLinks ?? [
   { label: resumeLabel, href: resumeHref, icon: 'resume' },
   { label: wecomLabel, href: wecomHref, icon: 'wecom' },

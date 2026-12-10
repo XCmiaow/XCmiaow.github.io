@@ -18,108 +18,74 @@ interface Props {
 
 const { title, note, links, variant = 'default', supportLang } = Astro.props;
 const supportZh = supportLang === 'zh';
-const personalWechatQr = {
-  id: 'study-wechat',
-  label: supportZh ? '个人微信' : 'Personal WeChat',
-  icon: 'wechat' as const,
-  href: '/assets/contacts/wechat-personal.svg',
-  intro: supportZh ? 'Delocalization · 微信好友名片' : 'Delocalization · WeChat contact',
-  alt: supportZh ? '个人微信好友二维码' : 'Personal WeChat contact QR code',
-  size: 490,
-};
-const supportQr = {
-  id: 'study-support',
-  label: supportZh ? '打赏支持' : 'Support',
-  icon: 'support' as const,
-  href: '/assets/contacts/wechat-support.svg',
-  intro: supportZh
-    ? '如果这些资料对你有所帮助，欢迎自愿支持。资料始终可免费获取。'
-    : 'If these materials are useful, voluntary support is welcome. Access remains free.',
-  alt: supportZh ? '微信支付收款二维码' : 'WeChat Pay support QR code',
-  size: 410,
-};
-const qrEntries = supportLang ? [personalWechatQr, supportQr] : [];
+const dialogIds = {
+  resume: 'contact-profile',
+  wecom: 'wecom',
+  mail: 'contact-email',
+  github: 'contact-github',
+  wechat: 'wechat',
+} as const;
 const footerItems: (Omit<FooterLink, 'icon'> & {
   icon?: FooterLink['icon'] | 'support';
   dialog?: string;
-})[] = [...links];
+})[] = links.map((link) => ({
+  ...link,
+  dialog: link.icon && link.icon !== 'rss' ? dialogIds[link.icon] : undefined,
+}));
 if (supportLang) {
-  footerItems.splice(1, 0, { ...personalWechatQr, dialog: 'study-wechat' });
-  footerItems.push({ ...supportQr, dialog: 'study-support' });
+  footerItems.splice(1, 0, {
+    label: supportZh ? '个人微信' : 'Personal WeChat',
+    href: '/assets/contacts/wechat-personal.svg',
+    icon: 'wechat',
+    dialog: 'study-wechat',
+  });
+  footerItems.push({
+    label: supportZh ? '打赏支持' : 'Support',
+    href: '/assets/contacts/wechat-support.svg',
+    icon: 'support',
+    dialog: 'study-support',
+  });
 }
 ---
 
 <footer role="contentinfo" class:list={['sa-footer', 'fx-footer', variant]}>
   <nav aria-label={title} hidden={footerItems.length === 0} class:list={[supportLang && 'with-support']}>
     {
-      footerItems.map((link) => (
-        <a
-          class="footer-link"
-          href={link.href}
-          aria-label={link.label}
-          data-qr-dialog={link.dialog}
-          data-support-open={link.dialog === 'study-support' ? '' : undefined}
-          data-personal-wechat={link.dialog === 'study-wechat' ? '' : undefined}
-          aria-haspopup={link.dialog ? 'dialog' : undefined}
-          target={link.external ? '_blank' : undefined}
-          rel={link.external ? 'noopener noreferrer' : undefined}
-        >
-          {link.icon && <ContactIcon icon={link.icon} />}
-          <span>{link.label}</span>
-        </a>
-      ))
+      footerItems.map((link) =>
+        link.dialog ? (
+          <button
+            type="button"
+            class="footer-link"
+            aria-label={link.label}
+            data-contact-dialog={link.dialog}
+            data-support-open={link.dialog === 'study-support' ? '' : undefined}
+            data-personal-wechat={link.dialog === 'study-wechat' ? '' : undefined}
+            aria-haspopup="dialog"
+          >
+            {link.icon && <ContactIcon icon={link.icon} />}
+            <span>{link.label}</span>
+          </button>
+        ) : (
+          <a
+            class="footer-link"
+            href={link.href}
+            aria-label={link.label}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+          >
+            {link.icon && <ContactIcon icon={link.icon} />}
+            <span>{link.label}</span>
+          </a>
+        ),
+      )
     }
   </nav>
-  {
-    qrEntries.map((entry) => (
-      <dialog class="support-dialog" id={entry.id} aria-labelledby={entry.id + '-title'}>
-        <form method="dialog">
-          <button class="support-close" aria-label={supportZh ? '关闭' : 'Close'}>
-            ×
-          </button>
-        </form>
-        <h2 id={entry.id + '-title'}>{entry.label}</h2>
-        <p>{entry.intro}</p>
-        <img src={entry.href} alt={entry.alt} width={entry.size} height={entry.size} />
-        <p>{supportZh ? '微信扫一扫，或长按识别二维码。' : 'Scan or long-press the code in WeChat.'}</p>
-        <a href={entry.href} target="_blank" rel="noopener noreferrer">
-          {supportZh ? '查看二维码' : 'Open QR code'}
-        </a>
-      </dialog>
-    ))
-  }
   <div class="footer-intro">
     <div class="footer-identity">
       <p class="footer-note">{note}</p>
     </div>
   </div>
 </footer>
-
-<script>
-  import { mountOnPage } from '../../lib/pageLifecycle';
-
-  mountOnPage((signal) => {
-    document.querySelectorAll<HTMLAnchorElement>('[data-qr-dialog]').forEach((trigger) => {
-      const dialog = document.getElementById(trigger.dataset.qrDialog ?? '');
-      if (!(dialog instanceof HTMLDialogElement)) return;
-      trigger.addEventListener(
-        'click',
-        (event) => {
-          event.preventDefault();
-          if (!dialog.open) dialog.showModal();
-        },
-        { signal },
-      );
-      dialog.addEventListener(
-        'click',
-        (event) => {
-          if (event.target === dialog) dialog.close();
-        },
-        { signal },
-      );
-    });
-  });
-</script>
 
 <style>
   .sa-footer {
@@ -212,6 +178,10 @@ if (supportLang) {
     font-size: 0.82rem;
     font-weight: 650;
     text-decoration: none;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
     transition:
       color 180ms ease,
       transform 180ms ease;
@@ -266,68 +236,6 @@ if (supportLang) {
   .footer-link:focus-visible {
     outline: 2px solid var(--ember-strong);
     outline-offset: 2px;
-  }
-
-  .support-dialog {
-    position: fixed;
-    inset: 0;
-    width: min(360px, calc(100% - 32px));
-    max-height: calc(100dvh - 32px);
-    margin: auto;
-    padding: 28px 24px;
-    overflow: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg);
-    color: var(--ink);
-    text-align: center;
-  }
-
-  .support-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(var(--fx-glass-01));
-  }
-
-  .support-dialog h2 {
-    margin: 0 0 var(--space-3);
-    font-size: 1.2rem;
-  }
-
-  .support-dialog p,
-  .support-dialog a {
-    font-size: var(--text-small);
-    line-height: 1.65;
-  }
-
-  .support-dialog img {
-    display: block;
-    width: min(100%, 240px);
-    height: auto;
-    margin: var(--space-3) auto;
-    border-radius: var(--radius-sm);
-    background: white;
-  }
-
-  .support-dialog a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    text-decoration: underline;
-    color: var(--ink);
-  }
-
-  .support-close {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    background: transparent;
-    color: var(--ink);
-    font: inherit;
-    font-size: 24px;
-    cursor: pointer;
   }
 
   @media (max-width: 960px) {

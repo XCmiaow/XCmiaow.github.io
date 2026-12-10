@@ -40,7 +40,7 @@
         });
       }
       nav &&
-        nav.querySelectorAll('a').forEach(function (a) {
+        nav.querySelectorAll('a, button[data-contact-dialog]').forEach(function (a) {
           a.addEventListener('click', closeMenu);
         });
       document.addEventListener(

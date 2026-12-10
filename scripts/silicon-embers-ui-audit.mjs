@@ -420,6 +420,10 @@ for (const collection of ['data.achievements.map', 'data.skills.map', 'data.rese
 if (!profileSource.includes('href={`${base}/projects`}')) failures.push('ProfilePage must link to the full project archive');
 const baseLayoutSource = read('src/layouts/BaseLayout.astro');
 const navSource = read('src/components/silicon-embers/BrandNav.astro');
+const printLayoutSource = read('src/layouts/PrintLayout.astro');
+if (!printLayoutSource.includes('<BrandNav') || /secondaryLinks|secondary-toggle|secondary-nav/.test(navSource)) {
+  failures.push('Every public page must use the homepage masthead without secondary variants');
+}
 if (!baseLayoutSource.includes('<BrandNav') || !navSource.includes('<BrandLockup') || !navSource.includes('<HeaderTools')) {
   failures.push('Public layouts must share the same BrandNav and header tools');
 }

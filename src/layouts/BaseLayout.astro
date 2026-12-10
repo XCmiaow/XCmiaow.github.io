@@ -4,7 +4,7 @@ import { siliconEmbersHomeCopy } from '../data/siliconEmbersHome';
 import SiliconEmbersFooter from '../components/silicon-embers/SiliconEmbersFooter.astro';
 import ClientBehaviors from '../components/ClientBehaviors.astro';
 import DocumentLayout from './DocumentLayout.astro';
-import i18n from '../data/i18n.json';
+import common from '../data/common.json';
 import { routePath } from '../lib/siteRoutes';
 import { brandNavigation } from '../lib/brandNavigation';
 
@@ -18,7 +18,6 @@ export interface Props {
 
 const { title, description = '', lang, alternateZhUrl, alternateEnUrl } = Astro.props;
 const isZh = lang === 'zh';
-const labels = i18n.nav[lang];
 const pathWithoutLocale = Astro.url.pathname.replace(/^\/en(?:\/|$)/, '/').replace(/\/+$/, '');
 const currentPage = pathWithoutLocale.replace(/^\/+/, '');
 const pageKey = currentPage === '' || currentPage === 'index' ? '' : currentPage;
@@ -31,10 +30,6 @@ const navCopy = {
   nav: brandNavigation(lang),
   switchHref: isZh ? enUrl : zhUrl,
 };
-const secondaryLinks = [
-  { label: labels.onepage, href: routePath('resume-onepage', lang) },
-  { label: labels.contact, href: `${routePath('brand-home', lang)}#contact` },
-];
 ---
 
 <DocumentLayout
@@ -48,7 +43,7 @@ const secondaryLinks = [
   bodyClass="resume-site"
 >
   <a href="#main" class="skip-link">{isZh ? '跳到主要内容' : 'Skip to content'}</a>
-  <BrandNav copy={navCopy} {secondaryLinks} />
+  <BrandNav copy={navCopy} />
 
   <main id="main" tabindex="-1"><slot /></main>
 
@@ -56,7 +51,13 @@ const secondaryLinks = [
   <SiliconEmbersFooter
     title={isZh ? '站点链接' : 'Site links'}
     note="© 2026 FLUXIAN"
-    links={[{ label: isZh ? '浔川 · 主站' : 'FLUXIAN · Home', href: routePath('brand-home', lang) }]}
+    links={[
+      { label: isZh ? '个人信息' : 'Personal info', href: routePath('profile', lang), icon: 'resume' },
+      { label: isZh ? '企业微信' : 'WeCom', href: '#wecom', icon: 'wecom' },
+      { label: isZh ? '邮箱' : 'Email', href: `mailto:${common.person.email}`, icon: 'mail' },
+      { label: 'GitHub', href: `https://${common.person.github}`, icon: 'github' },
+      { label: isZh ? '微信公众号' : 'WeChat official account', href: '#wechat', icon: 'wechat' },
+    ]}
   />
 </DocumentLayout>
 
