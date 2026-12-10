@@ -8,7 +8,13 @@ const zh = lang === 'zh';
 
 <details class="local-library" data-local-library data-lang={lang}>
   <summary>{zh ? '我的学习空间' : 'My learning space'}</summary>
-  <p>{zh ? '收藏与最近访问仅保存在本设备，不需要登录。' : 'Favorites and recent visits stay on this device. No sign-in required.'}</p>
+  <p>
+    {
+      zh
+        ? '收藏与最近访问仅保存在本设备，不需要登录。'
+        : 'Favorites and recent visits stay on this device. No sign-in required.'
+    }
+  </p>
   <button type="button" data-library-current hidden>{zh ? '收藏本页' : 'Save this page'}</button>
   <h3>{zh ? '我的收藏' : 'Favorites'}</h3>
   <ul data-library-favorites></ul>
