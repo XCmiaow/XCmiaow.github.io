@@ -7,7 +7,9 @@ const HISTORY = 'fluxian-library-history-v1';
 export type Entry = { href: string; title: string; time: number };
 
 const paths = new Set(
-  siteRoutes.filter((route) => route.canonical && route.kind === 'static').flatMap((route) => [route.zh.path, route.en.path]),
+  siteRoutes
+    .filter((route) => route.canonical && route.kind === 'static')
+    .flatMap((route) => [route.zh.path, route.en.path]),
 );
 
 export function publicHref(value: string): string | undefined {
