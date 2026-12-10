@@ -146,6 +146,27 @@ async function checkRoute(page, route) {
   if (containsEncodingCorruption(bodyText)) fail(`${route.path}: rendered text contains an encoding corruption marker`);
   brokenImages.forEach((source) => fail(`${route.path}: broken image ${source}`));
   await checkMetadataAndShell(page, route);
+  if ((route.id === 'brand-home' || route.id === 'profile' || route.id === 'resources') && route.lang === 'zh') {
+    const typography = await page.evaluate(async () => {
+      const [latin, italic, chinese] = await Promise.all([
+        document.fonts.load('400 16px "Source Serif 4 Variable"', 'FLUXIAN'),
+        document.fonts.load('italic 400 16px "Source Serif 4 Variable"', 'We must know.'),
+        document.fonts.load('400 16px "Noto Serif SC Variable"', '浔川'),
+      ]);
+      return {
+        latin: latin.some((face) => face.status === 'loaded'),
+        italic: italic.some((face) => face.status === 'loaded'),
+        chinese: chinese.some((face) => face.status === 'loaded'),
+        body: getComputedStyle(document.body).fontFamily,
+      };
+    });
+    if (!typography.latin || !typography.italic || !typography.chinese || !typography.body.includes('Source Serif 4 Variable')) {
+      fail(`${route.path}: self-hosted serif fonts did not load: ${JSON.stringify(typography)}`);
+    }
+  }
+  if (route.id === 'brand-home' && !(await page.locator('.motto figcaption').innerText()).includes(route.lang === 'zh' ? '希尔伯特' : 'David Hilbert')) {
+    fail(`${route.path}: motto lacks author attribution`);
+  }
   await checkLinks(page, route.path);
 }
 
