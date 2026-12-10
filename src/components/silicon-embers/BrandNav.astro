@@ -1,5 +1,6 @@
 ---
 import BrandLockup from '../BrandLockup.astro';
+import BrandThemeGlyph from '../BrandThemeGlyph.astro';
 import SearchTrigger from '../SearchTrigger.astro';
 import type { SiliconEmbersNavCopy } from '../../data/siliconEmbersHome';
 
@@ -42,7 +43,7 @@ const isActive = (href: string) => {
     <SearchTrigger lang={copy.switchLabel === 'EN' ? 'zh' : 'en'} />
     <a class="language-link" href={copy.switchHref}>{copy.switchLabel}</a>
     <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label={themeLabel}>
-      <span class="aperture" aria-hidden="true"><span></span></span>
+      <BrandThemeGlyph />
     </button>
   </nav>
 </header>
@@ -149,30 +150,6 @@ const isActive = (href: string) => {
     padding: 0;
   }
 
-  .aperture {
-    position: relative;
-    display: grid;
-    width: 1.05rem;
-    height: 1.05rem;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    transition: transform 260ms ease;
-  }
-
-  .aperture span {
-    width: 0.62rem;
-    height: 0.62rem;
-    border-radius: 50%;
-    background: linear-gradient(90deg, currentColor 0 50%, transparent 50%);
-  }
-
-  .theme-toggle:hover .aperture,
-  .theme-toggle:focus-visible .aperture,
-  .theme-toggle[aria-pressed='true'] .aperture {
-    transform: rotate(180deg);
-  }
-
   @media (max-width: 720px) {
     .sa-nav {
       flex-wrap: wrap;
@@ -251,7 +228,6 @@ const isActive = (href: string) => {
       min-width: 0;
       gap: 6px;
     }
-
   }
 
   @media (max-width: 360px) {
