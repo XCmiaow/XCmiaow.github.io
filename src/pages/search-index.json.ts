@@ -4,6 +4,7 @@ import { canonicalRoutes, routePath } from '../lib/siteRoutes';
 import { coursePaths } from '../data/courseCatalog';
 import projects from '../data/portfolio.json';
 import { getStudyMaterials } from '../lib/studyMaterials';
+import { knowledgeTopics, topicKeywords, topicPath } from '../lib/knowledgeTopics';
 
 export const prerender = true;
 
@@ -33,7 +34,7 @@ export const GET: APIRoute = async () => {
         title: project[lang].title,
         href: (isZh ? '' : '/en') + project.path,
         kind: labels.project,
-        description: [project[lang].summary, project[lang].method, project[lang].status].join(' · '),
+        description: [project[lang].summary, project[lang].method, project[lang].status, topicKeywords(project.id)].join(' · '),
       })),
       {
         lang,
@@ -42,6 +43,13 @@ export const GET: APIRoute = async () => {
         kind: labels.resource,
         description: isZh ? '复习笔记 期末考试 下载' : 'Study notes exam revision downloads',
       },
+      ...knowledgeTopics.map((topic) => ({
+        lang,
+        title: topic[lang],
+        href: topicPath(topic.id, lang),
+        kind: isZh ? '主题' : 'Topic',
+        description: [topic.zh, topic.en, ...topic.aliases].join(' · '),
+      })),
       ...studyMaterials.map((item) => ({
         lang,
         title: item.title,
