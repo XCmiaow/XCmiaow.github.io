@@ -385,6 +385,17 @@ async function checkStudyLibrary(page) {
     if ((await page.locator('main h1').count()) !== 1 || (await page.locator('.resource-groups, .resource-row').count())) fail('Resource page contains obsolete sections');
     if (new URL(page.url()).pathname.replace(/\/$/, '') !== prefix + '/resources') fail('Study archive must open /resources');
     await page.locator('[data-study-query]').waitFor({ state: 'visible' });
+    const personal = page.locator('.sa-footer [data-personal-wechat]');
+    if ((await personal.count()) !== 1) fail('Study archive must expose one personal WeChat contact');
+    await personal.click();
+    await page.locator('#study-wechat[open]').waitFor();
+    await page.waitForFunction(() => {
+      const img = document.querySelector('#study-wechat img');
+      return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+    });
+    if (await page.locator('#study-support[open]').count()) fail('Personal WeChat opened the support dialog');
+    await page.keyboard.press('Escape');
+    await page.locator('#study-wechat').waitFor({ state: 'hidden' });
     const support = page.locator('.sa-footer [data-support-open]');
     if ((await support.count()) !== 1) fail('Study archive must expose one voluntary support link');
     await support.click();
