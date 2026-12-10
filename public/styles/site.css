@@ -2000,3 +2000,32 @@ html[data-motion='off']::view-transition-new(*) {
   animation: none !important;
 }
 
+.fx-action,
+.btn,
+.sa-control {
+  transition:
+    color var(--fx-motion-hover) var(--fx-ease),
+    background-color var(--fx-motion-hover) var(--fx-ease),
+    border-color var(--fx-motion-hover) var(--fx-ease),
+    transform var(--fx-motion-press) var(--fx-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.fx-action, .btn, .sa-control):active {
+    transform: translateY(1px);
+  }
+}
+
+:where(.prose, .course-prose, .project-detail-content) table {
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  :where(.prose, .course-prose, .project-detail-content) table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
