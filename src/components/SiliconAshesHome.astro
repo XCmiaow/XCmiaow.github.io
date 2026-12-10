@@ -9,7 +9,6 @@ import { routePath } from '../lib/siteRoutes';
 import { getProfile } from '../lib/resumeData';
 import projects from '../data/portfolio.json';
 import ProjectEntry from './resume/ProjectEntry.astro';
-import EmberField from './silicon-embers/EmberField.astro';
 import FuzzyText from './silicon-embers/FuzzyText.astro';
 
 export interface Props {
@@ -43,7 +42,6 @@ const sections = [
 ---
 
 <div class="editorial-home">
-  <div class="gravity-background" aria-hidden="true"><EmberField backdrop /></div>
   <aside class="editorial-identity">
     <h1>
       <FuzzyText
@@ -156,12 +154,6 @@ const sections = [
   const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
   const home = document.querySelector<HTMLElement>('.editorial-home');
   const dock = document.querySelector<HTMLElement>('.section-dock');
-  const gravity = document.querySelector<HTMLElement>('.gravity-background');
-  const syncGravity = () => {
-    if (gravity) gravity.hidden = document.documentElement.dataset.gravity === 'off';
-  };
-  syncGravity();
-  addEventListener('fluxian:preferences', syncGravity);
   let queued = false;
   const update = () => {
     queued = false;
@@ -204,23 +196,6 @@ const sections = [
     max-width: 1320px;
     margin: 0 auto;
     padding-block: clamp(48px, 6vw, 88px) 56px;
-  }
-
-  .gravity-background {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    --gravity-strength: 0.43;
-    opacity: var(--gravity-strength);
-  }
-
-  :global(html[data-theme='dark']) .gravity-background {
-    --gravity-strength: 0.84;
-  }
-
-  .gravity-background[hidden] {
-    display: none;
   }
 
   .editorial-identity {
@@ -482,14 +457,6 @@ const sections = [
     .editorial-content section {
       scroll-margin-top: 64px;
     }
-
-    .gravity-background {
-      --gravity-strength: 0.31;
-    }
-
-    :global(html[data-theme='dark']) .gravity-background {
-      --gravity-strength: 0.62;
-    }
   }
 
   @media (max-width: 480px) {
@@ -540,8 +507,7 @@ const sections = [
   @media (prefers-reduced-motion: reduce) {
     .section-links a::before,
     .editorial-entry,
-    .editorial-identity h1,
-    .gravity-background {
+    .editorial-identity h1 {
       transition: none;
     }
   }
