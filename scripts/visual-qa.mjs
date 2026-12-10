@@ -755,7 +755,7 @@ try {
     ['/en/profile', 'profile', 0.75],
     ['/research/bioisosteres', 'project', 0.65],
     ['/resources/', 'resources', 0.45],
-    ['/silicon-ashes/writing/', 'writing', 0.6],
+    ['/silicon-ashes/courses/ai-research-efficiency/', 'resources', 0.45],
     ['/resume-onepage', 'resume', 0.25],
   ]) {
     await page.goto(base + route, { waitUntil: 'load' });
