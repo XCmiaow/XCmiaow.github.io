@@ -7,7 +7,9 @@ interface Props {
 const { name = 'FLUXIAN' } = Astro.props;
 ---
 
-<span class="brand-mark"><FluxianMark size={30} /></span>
+<span class="brand-mark">
+  <FluxianMark size={30} />
+</span>
 <span class="brand-name">{name}</span>
 
 <style>
