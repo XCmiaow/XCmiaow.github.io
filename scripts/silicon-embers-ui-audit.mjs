@@ -261,7 +261,7 @@ if (!/\.sa-shell \.sa-control\s*\{/.test(sharedControlCss) || !/\.sa-control:foc
 if (/circle at 72% 48%/.test(sharedControlCss)) {
   failures.push('light theme black-hole wash must follow the centered gravity variables');
 }
-const editorialPalette = ['#080a0b', '#161a1d', '#c89b52', '#f0b35a', '#8e4f35', '#e6e1d7', '#26343d'];
+const editorialPalette = ['#080a0b', '#202c38', '#c89b52', '#f0b35a', '#8e4f35', '#e6e1d7', '#26343d', '#f1f4f7', '#3c627e', '#6f91ad'];
 const lowerBrandCss = (sharedControlCss + read('src/styles/global.css')).toLowerCase();
 for (const color of editorialPalette) {
   if (!lowerBrandCss.includes(color)) failures.push(`Brand palette is missing ${color}`);
@@ -293,8 +293,8 @@ for (const relative of new Set(brandTypefaceFiles)) {
     failures.push(`${relative}: declares an unavailable brand font`);
   }
 }
-if (!/\.event-horizon::after\s*\{[^}]*background:\s*#0d0b09/s.test(gravityCss)) {
-  failures.push('Light-mode event horizon must remain one flat near-black plane');
+if (!/\.event-horizon::after\s*\{[^}]*background:\s*#283440/s.test(gravityCss)) {
+  failures.push('Light-mode event horizon must remain one flat graphite plane');
 }
 
 const emberCanvasSource = read('src/components/silicon-embers/emberFieldCanvas.ts');
