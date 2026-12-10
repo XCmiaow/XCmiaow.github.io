@@ -36,6 +36,10 @@ mountOnPage((signal) => {
     if (!worker || signal.aborted || !(await requestWorker(worker, 'FLUXIAN_OFFLINE_STATUS', undefined, 1500))) return;
     if (signal.aborted) return;
     panel.hidden = false;
+    if (location.hash === '#offline-study' && panel instanceof HTMLDetailsElement) {
+      panel.open = true;
+      panel.scrollIntoView({ block: 'start' });
+    }
     let busy = false;
 
     const refresh = async () => {
