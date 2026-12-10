@@ -385,6 +385,19 @@ async function checkStudyLibrary(page) {
     if ((await page.locator('main h1').count()) !== 1 || (await page.locator('.resource-groups, .resource-row').count())) fail('Resource page contains obsolete sections');
     if (new URL(page.url()).pathname.replace(/\/$/, '') !== prefix + '/resources') fail('Study archive must open /resources');
     await page.locator('[data-study-query]').waitFor({ state: 'visible' });
+    const support = page.locator('.sa-footer [data-support-open]');
+    if ((await support.count()) !== 1) fail('Study archive must expose one voluntary support link');
+    await support.click();
+    await page.locator('#study-support[open]').waitFor();
+    const qrLoaded = await page.locator('#study-support img').evaluate((img) => img.complete && img.naturalWidth > 0);
+    if (!qrLoaded) {
+      await page.waitForFunction(() => {
+        const img = document.querySelector('#study-support img');
+        return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+      });
+    }
+    await page.keyboard.press('Escape');
+    await page.locator('#study-support').waitFor({ state: 'hidden' });
     const total = await page.locator('[data-study-file]').count();
     await page.locator('[data-study-query]').fill('___fluxian_no_match___');
     if (await page.locator('[data-study-file]:visible').count()) fail('Study search failed to filter');
