@@ -18,18 +18,52 @@ interface Props {
 
 const { title, note, links, variant = 'default', supportLang } = Astro.props;
 const supportZh = supportLang === 'zh';
-const supportLabel = supportZh ? '打赏支持' : 'Support';
-const supportQr = '/assets/contacts/wechat-support.svg';
+const qrEntries = supportLang
+  ? [
+      {
+        id: 'study-wechat',
+        label: supportZh ? '个人微信' : 'Personal WeChat',
+        icon: 'wechat' as const,
+        href: '/assets/contacts/wechat-personal.svg',
+        intro: supportZh ? 'Delocalization · 微信好友名片' : 'Delocalization · WeChat contact',
+        alt: supportZh ? '个人微信好友二维码' : 'Personal WeChat contact QR code',
+        size: 490,
+      },
+      {
+        id: 'study-support',
+        label: supportZh ? '打赏支持' : 'Support',
+        icon: 'support' as const,
+        href: '/assets/contacts/wechat-support.svg',
+        intro: supportZh
+          ? '如果这些资料对你有所帮助，欢迎自愿支持。资料始终可免费获取。'
+          : 'If these materials are useful, voluntary support is welcome. Access remains free.',
+        alt: supportZh ? '微信支付收款二维码' : 'WeChat Pay support QR code',
+        size: 410,
+      },
+    ]
+  : [];
+const footerItems: (Omit<FooterLink, 'icon'> & {
+  icon?: FooterLink['icon'] | 'support';
+  dialog?: string;
+})[] = [...links];
+if (supportLang) {
+  footerItems.splice(1, 0, { ...qrEntries[0], dialog: 'study-wechat' });
+  footerItems.push({ ...qrEntries[1], dialog: 'study-support' });
+}
 ---
 
 <footer role="contentinfo" class:list={['sa-footer', 'fx-footer', variant]}>
-  <nav aria-label={title} hidden={links.length === 0 && !supportLang} class:list={[supportLang && 'with-support']}>
+  <nav aria-label={title} hidden={footerItems.length === 0} class:list={[supportLang && 'with-support']}>
     {
-      links.map((link) => (
+      footerItems.map((link) => (
         <a
           class="footer-link"
           href={link.href}
           aria-label={link.label}
+          data-qr-dialog={link.dialog}
+          data-support-open={link.dialog === 'study-support' ? '' : undefined}
+          data-personal-wechat={link.dialog === 'study-wechat' ? '' : undefined}
+          aria-haspopup={link.dialog ? 'dialog' : undefined}
           target={link.external ? '_blank' : undefined}
           rel={link.external ? 'noopener noreferrer' : undefined}
         >
@@ -38,41 +72,22 @@ const supportQr = '/assets/contacts/wechat-support.svg';
         </a>
       ))
     }
-    {
-      supportLang && (
-        <a class="footer-link" href={supportQr} data-support-open aria-label={supportLabel} aria-haspopup="dialog">
-          <ContactIcon icon="support" />
-          <span>{supportLabel}</span>
-        </a>
-      )
-    }
   </nav>
   {
-    supportLang && (
-      <dialog class="support-dialog" id="study-support" aria-labelledby="study-support-title">
+    qrEntries.map((entry) => (
+      <dialog class="support-dialog" id={entry.id} aria-labelledby={entry.id + '-title'}>
         <form method="dialog">
           <button class="support-close" aria-label={supportZh ? '关闭' : 'Close'}>×</button>
         </form>
-        <h2 id="study-support-title">{supportLabel}</h2>
-        <p>
-          {
-            supportZh
-              ? '如果这些资料对你有所帮助，欢迎自愿支持。资料始终可免费获取。'
-              : 'If these materials are useful, voluntary support is welcome. Access remains free.'
-          }
-        </p>
-        <img
-          src={supportQr}
-          alt={supportZh ? '微信支付收款二维码' : 'WeChat Pay support QR code'}
-          width="410"
-          height="410"
-        />
+        <h2 id={entry.id + '-title'}>{entry.label}</h2>
+        <p>{entry.intro}</p>
+        <img src={entry.href} alt={entry.alt} width={entry.size} height={entry.size} />
         <p>{supportZh ? '微信扫一扫，或长按识别二维码。' : 'Scan or long-press the code in WeChat.'}</p>
-        <a href={supportQr} target="_blank" rel="noopener noreferrer">
-          {supportZh ? '查看原图' : 'Open QR code'}
+        <a href={entry.href} target="_blank" rel="noopener noreferrer">
+          {supportZh ? '查看二维码' : 'Open QR code'}
         </a>
       </dialog>
-    )
+    ))
   }
   <div class="footer-intro">
     <div class="footer-identity">
@@ -85,24 +100,25 @@ const supportQr = '/assets/contacts/wechat-support.svg';
   import { mountOnPage } from '../../lib/pageLifecycle';
 
   mountOnPage((signal) => {
-    const dialog = document.querySelector<HTMLDialogElement>('#study-support');
-    const trigger = document.querySelector<HTMLAnchorElement>('[data-support-open]');
-    if (!dialog || !trigger) return;
-    trigger.addEventListener(
-      'click',
-      (event) => {
-        event.preventDefault();
-        if (!dialog.open) dialog.showModal();
-      },
-      { signal },
-    );
-    dialog.addEventListener(
-      'click',
-      (event) => {
-        if (event.target === dialog) dialog.close();
-      },
-      { signal },
-    );
+    document.querySelectorAll<HTMLAnchorElement>('[data-qr-dialog]').forEach((trigger) => {
+      const dialog = document.getElementById(trigger.dataset.qrDialog ?? '');
+      if (!(dialog instanceof HTMLDialogElement)) return;
+      trigger.addEventListener(
+        'click',
+        (event) => {
+          event.preventDefault();
+          if (!dialog.open) dialog.showModal();
+        },
+        { signal },
+      );
+      dialog.addEventListener(
+        'click',
+        (event) => {
+          if (event.target === dialog) dialog.close();
+        },
+        { signal },
+      );
+    });
   });
 </script>
 
@@ -338,7 +354,15 @@ const supportQr = '/assets/contacts/wechat-support.svg';
     }
 
     .default nav.with-support {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .default nav.with-support .footer-link {
+      grid-column: span 4;
+    }
+
+    .default nav.with-support .footer-link:nth-child(-n + 4) {
+      grid-column: span 3;
     }
 
     .default .footer-link {
