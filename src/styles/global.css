@@ -959,10 +959,6 @@ body.resume-site {
 }
 
 /* Persistent display preferences; keep the document and its native scroll accessible. */
-html[data-gravity='off'] .gravity-background {
-  display: none;
-}
-
 html[data-motion='off'] *,
 html[data-motion='off'] *::before,
 html[data-motion='off'] *::after {
@@ -995,6 +991,3 @@ html[data-reading-size='large'] :is(.article-page .prose, .course-prose) {
   font-size: 1.2rem;
 }
 
-html[data-reading-focus='true'] body:has(.article-page .prose, .course-prose) :is(.gravity-background, .ember-stage) {
-  display: none;
-}
