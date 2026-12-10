@@ -1,0 +1,45 @@
+---
+import EmberField from './silicon-embers/EmberField.astro';
+import { gravityProfiles, type GravityProfile } from '../lib/gravityProfiles';
+import '../styles/gravity.css';
+
+interface Props {
+  profile: GravityProfile;
+}
+
+const { profile } = Astro.props;
+---
+
+<div
+  class="gravity-background"
+  data-gravity-profile={profile}
+  style={`--gravity-profile-strength: ${gravityProfiles[profile]}`}
+  aria-hidden="true"
+>
+  <EmberField backdrop />
+</div>
+
+<script>
+  const root = document.documentElement;
+  const background = document.querySelector<HTMLElement>('.gravity-background');
+  if (background) {
+    let suspended = false;
+    const sync = () => {
+      const dialogOpen = document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])') !== null;
+      const hidden = root.dataset.gravity === 'off' ||
+        (root.dataset.readingFocus === 'true' &&
+          document.querySelector('.article-page .prose, .course-prose') !== null);
+      const next = dialogOpen || hidden;
+      if (next === suspended) return;
+      suspended = next;
+      root.dataset.gravitySuspended = String(next);
+      window.dispatchEvent(new Event('fluxian:gravity-visibility'));
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open', 'hidden', 'aria-modal'] });
+    observer.observe(root, { attributes: true, attributeFilter: ['data-gravity', 'data-reading-focus'] });
+    window.addEventListener('fluxian:preferences', sync);
+    window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+    sync();
+  }
+</script>
