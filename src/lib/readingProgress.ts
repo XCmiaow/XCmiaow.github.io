@@ -30,10 +30,14 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
     };
     save.hidden = false;
     syncSave();
-    save.addEventListener('click', () => {
-      if (setFavorite(href, title, !bookmarked)) bookmarked = isFavorite(href);
-      syncSave();
-    }, { signal });
+    save.addEventListener(
+      'click',
+      () => {
+        if (setFavorite(href, title, !bookmarked)) bookmarked = isFavorite(href);
+        syncSave();
+      },
+      { signal },
+    );
     const refreshBookmark = () => {
       bookmarked = isFavorite(href);
       syncSave();
@@ -122,10 +126,14 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
   addEventListener('scroll', scroll, { passive: true, signal });
   addEventListener('resize', update, { signal });
   addEventListener('pagehide', persist, { signal });
-  signal.addEventListener('abort', () => {
-    persist();
-    clearTimeout(timer);
-    cancelAnimationFrame(frame);
-  }, { once: true });
+  signal.addEventListener(
+    'abort',
+    () => {
+      persist();
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    },
+    { once: true },
+  );
   update();
 }
