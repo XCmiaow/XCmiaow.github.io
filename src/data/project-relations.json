@@ -1,0 +1,26 @@
+[
+  {
+    "a": "bioisosteres",
+    "b": "cellulose-cof",
+    "zh": "分子建模与计算化学",
+    "en": "Molecular modeling and computational chemistry"
+  },
+  {
+    "a": "bioisosteres",
+    "b": "engiflow",
+    "zh": "RDKit、xTB 与 Gaussian 计算工作流",
+    "en": "RDKit, xTB and Gaussian workflows"
+  },
+  {
+    "a": "engiflow",
+    "b": "wood-architecture",
+    "zh": "Agent 辅助工程建模",
+    "en": "Agent-assisted engineering modeling"
+  },
+  {
+    "a": "wood-architecture",
+    "b": "momo",
+    "zh": "空间设计与三维建模",
+    "en": "Spatial design and 3D modeling"
+  }
+]
