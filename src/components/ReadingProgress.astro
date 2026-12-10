@@ -15,7 +15,9 @@ const { lang } = Astro.props;
     data-save-label={lang === 'zh' ? '收藏文章' : 'Save article'}
     data-saved-label={lang === 'zh' ? '已收藏' : 'Saved'}
     hidden
-  >{lang === 'zh' ? '收藏文章' : 'Save article'}</button>
+  >
+    {lang === 'zh' ? '收藏文章' : 'Save article'}
+  </button>
   <button type="button" data-reading-resume hidden>{lang === 'zh' ? '继续上次阅读' : 'Resume reading'}</button>
   <details data-reading-outline hidden>
     <summary>{lang === 'zh' ? '目录' : 'Contents'}</summary>
