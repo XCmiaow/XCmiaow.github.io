@@ -319,21 +319,6 @@
   border-bottom: 1px solid var(--line);
 }
 
-.fx-masthead::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  inset-inline-start: 0;
-  width: 2rem;
-  height: 1px;
-  background: var(--accent);
-  pointer-events: none;
-}
-
-.resume-site .fx-masthead::after {
-  inset-inline-start: 0;
-}
-
 .fx-masthead :is(.nav-links, nav) a {
   font-family: var(--font-body);
 }
