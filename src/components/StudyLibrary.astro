@@ -1,5 +1,6 @@
 ---
 import { getStudyMaterials } from '../lib/studyMaterials';
+import StudyOfflinePanel from './StudyOfflinePanel.astro';
 
 interface Props {
   lang: 'zh' | 'en';
@@ -86,6 +87,7 @@ const copy = isZh
   </div>
 
   <p class="share-status" data-study-share-status role="status"></p>
+  <StudyOfflinePanel {lang} />
   <div class="study-layout">
     <aside class="study-filters" data-study-controls hidden aria-label={copy.subject}>
       <label class="filter-field">
@@ -170,6 +172,9 @@ const copy = isZh
                     >
                       {copy.download} ↓
                     </a>
+                    <button type="button" data-study-save={item.href} hidden>
+                      {isZh ? '离线保存' : 'Save offline'}
+                    </button>
                   </div>
                 </article>
               ))}
@@ -405,7 +410,13 @@ const copy = isZh
   .study-actions {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .study-actions button {
+    font-size: var(--text-small);
+    white-space: nowrap;
   }
 
   .study-actions a {
