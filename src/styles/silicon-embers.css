@@ -18,17 +18,17 @@ body.silicon-embers-document {
 
 .sa-shell {
   --paper: var(--ink);
-  --ember: #8e4f35;
+  --ember: #3c627e;
   --ember-strong: var(--accent);
-  --amber: #f0b35a;
-  --rust: #8e4f35;
-  --steel: #26343d;
-  --moss: #8e4f35;
+  --amber: #6f91ad;
+  --rust: #3c627e;
+  --steel: #202c38;
+  --moss: #3c627e;
   --coal: var(--bg);
   --coal-2: var(--brand-secondary-bg);
   --surface: var(--brand-glass);
   --surface-strong: var(--brand-glass-strong);
-  --primary-ink: #fff8ec;
+  --primary-ink: #fafcfe;
   --display-section-max: 3.4rem;
   --space-section: var(--section-space);
   --rule-fine: color-mix(in srgb, var(--paper) 13%, transparent);
@@ -269,7 +269,8 @@ body.silicon-embers-document {
 :root:not([data-theme='dark']) .sa-shell .wechat-panel,
 :root:not([data-theme='dark']) .sa-shell .wechat-mark img {
   border-color: var(--line);
-  background: rgba(255, 252, 245, 0.55);
+  background: var(--brand-glass);
+  backdrop-filter: blur(16px);
   box-shadow: none;
 }
 
@@ -277,7 +278,7 @@ body.silicon-embers-document {
 :root:not([data-theme='dark']) .sa-shell .template-card:hover,
 :root:not([data-theme='dark']) .sa-shell .resource-card:hover,
 :root:not([data-theme='dark']) .sa-shell .course-card:hover {
-  border-color: rgba(123, 66, 31, 0.35);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   box-shadow: none;
 }
 
