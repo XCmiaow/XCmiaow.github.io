@@ -17,7 +17,14 @@ const zh = lang === 'zh';
     }
   </p>
   <p data-offline-count></p>
+  <p data-offline-usage></p>
+  <label class="offline-search">
+    {zh ? '搜索已保存资料' : 'Search saved files'}
+    <input type="search" data-offline-query autocomplete="off" />
+  </label>
+  <p data-offline-empty hidden>{zh ? '没有匹配的离线资料。' : 'No matching offline files.'}</p>
   <ul data-offline-list></ul>
+  <button type="button" data-offline-clear-runtime>{zh ? '清理临时浏览缓存' : 'Clear temporary browsing cache'}</button>
   <p data-offline-status role="status"></p>
 </details>
 
@@ -71,6 +78,15 @@ const zh = lang === 'zh';
     color: var(--ink);
   }
 
+  .offline-search {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  input,
+  .offline-study > button,
   .offline-study :global(li button) {
     min-height: 44px;
     padding-inline: 12px;
@@ -79,5 +95,14 @@ const zh = lang === 'zh';
     background: transparent;
     color: var(--ink);
     font: inherit;
+  }
+
+  input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  [hidden] {
+    display: none !important;
   }
 </style>
