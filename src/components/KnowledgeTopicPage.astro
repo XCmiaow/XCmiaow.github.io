@@ -12,9 +12,7 @@ const zh = lang === 'zh';
 const prefix = zh ? '' : '/en';
 const title = topic ? topic[lang] : zh ? '知识主题' : 'Knowledge topics';
 const path = topic ? topicPath(topic.id, lang) : prefix + '/topics/';
-const alternate = topic
-  ? topicPath(topic.id, zh ? 'en' : 'zh')
-  : (zh ? '/en' : '') + '/topics/';
+const alternate = topic ? topicPath(topic.id, zh ? 'en' : 'zh') : (zh ? '/en' : '') + '/topics/';
 const entries = topic ? await topicEntries(topic, lang) : [];
 const groups = [
   { id: 'project', title: zh ? '科研与工程项目' : 'Research and engineering' },
@@ -38,31 +36,43 @@ const catalog = topic
     <header>
       <p class="topic-kicker">FLUXIAN / KNOWLEDGE</p>
       <h1>{title}</h1>
-      <p>{zh ? '通过真实的内容关联，探索项目、课程与复习资料。' : 'Explore projects, courses and study materials through curated connections.'}</p>
+      <p>
+        {
+          zh
+            ? '通过真实的内容关联，探索项目、课程与复习资料。'
+            : 'Explore projects, courses and study materials through curated connections.'
+        }
+      </p>
     </header>
     {
       topic ? (
-        groups.filter((group) => group.entries.length > 0).map((group) => (
-          <section class="topic-group">
-            <h2>{group.title}</h2>
-            <ul>
-              {group.entries.map((entry) => (
-                <li>
-                  <a href={entry.href}>{entry.title}</a>
-                  <p>{entry.description}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
+        groups
+          .filter((group) => group.entries.length > 0)
+          .map((group) => (
+            <section class="topic-group">
+              <h2>{group.title}</h2>
+              <ul>
+                {group.entries.map((entry) => (
+                  <li>
+                    <a href={entry.href}>{entry.title}</a>
+                    <p>{entry.description}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
       ) : (
         <ul class="topic-catalog">
-          {catalog.filter((item) => item.count > 0).map((item) => (
-            <li>
-              <a href={topicPath(item.id, lang)}>{item[lang]}</a>
-              <p>{item.count} {zh ? '项内容' : 'items'}</p>
-            </li>
-          ))}
+          {catalog
+            .filter((item) => item.count > 0)
+            .map((item) => (
+              <li>
+                <a href={topicPath(item.id, lang)}>{item[lang]}</a>
+                <p>
+                  {item.count} {zh ? '项内容' : 'items'}
+                </p>
+              </li>
+            ))}
         </ul>
       )
     }
