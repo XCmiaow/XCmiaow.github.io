@@ -887,11 +887,15 @@ try {
   await page.goto(`${base}/en/projects#ai-km`, { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   await waitForSettledPage(page);
-  await page.locator('#menuToggle').click();
-  const mobileMenuOpen = await page.locator('#navLinks').evaluate((el) => getComputedStyle(el).display === 'flex');
-  if (!mobileMenuOpen) fail('/en/projects#ai-km mobile menu did not open in dark mode');
-  checks.push({ route: '/en/projects#ai-km', viewport: '390x844', mobileMenuOpen });
-  await page.screenshot({ path: path.join(screenshotDir, 'en-ai-km-dark-mobile-menu.png'), fullPage: false });
+  const mobileNav = await page.locator('.sa-nav').evaluate((el) => ({
+    links: el.querySelectorAll('.primary-nav .primary-link').length,
+    legacy: el.querySelectorAll('.secondary-toggle, .secondary-nav').length,
+    grid: getComputedStyle(el).display,
+  }));
+  if (mobileNav.links !== 4 || mobileNav.legacy || mobileNav.grid !== 'grid')
+    fail('/en/projects#ai-km does not use the homepage mobile masthead');
+  checks.push({ route: '/en/projects#ai-km', viewport: '390x844', mobileNav });
+  await page.screenshot({ path: path.join(screenshotDir, 'en-ai-km-dark-mobile-nav.png'), fullPage: false });
 
   await page.goto(`${base}/materials`, { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
