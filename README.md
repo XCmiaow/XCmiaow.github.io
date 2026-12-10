@@ -124,3 +124,9 @@ npm run build
 ```
 
 更详细的维护规则见 `docs/content-workflow.md` 与 `docs/silicon-embers-development.md`。
+
+## Internal design system
+
+Run `npm run dev` and open `/_internal/design-system` to inspect the shared typography, theme tokens, controls, project cards and scientific media in the actual site shell. The route is excluded from production static paths. Use the existing theme and display settings to inspect both appearances and motion preferences.
+
+Continuous gravity navigation is initially enabled for the bilingual homepage, profile, project archive and six project details. Other public pages keep the shared background but use normal document navigation until their interactive lifecycle is verified. The browser QA checks identity of the persisted scene and its canvas nodes; it also checks search and display settings after navigation.
