@@ -130,8 +130,15 @@ for (const removedHomeDependency of [
     failures.push(`brand home still depends on ${removedHomeDependency}`);
   }
 }
-if ((homeSource.match(/<EmberField\b/g) ?? []).length !== 1 || !homeSource.includes('editorial-home')) {
-  failures.push('brand home must render one central gravity background and editorial content');
+const gravitySource = read('src/components/GravityBackground.astro');
+const documentSource = read('src/layouts/DocumentLayout.astro');
+if (
+  (gravitySource.match(/<EmberField\b/g) ?? []).length !== 1 ||
+  (documentSource.match(/<GravityBackground\b/g) ?? []).length !== 1 ||
+  homeSource.includes('<EmberField') ||
+  !homeSource.includes('editorial-home')
+) {
+  failures.push('All public pages must use one centrally managed gravity scene');
 }
 for (const [relative, destination] of [
   ['src/pages/observatory.astro', '/'],
@@ -147,7 +154,7 @@ if (homeSource.includes("routePath('observatory'")) {
 }
 
 const editorialComponents = [
-  ['src/components/silicon-embers/BrandNav.astro', 'aperture'],
+  ['src/components/BrandThemeGlyph.astro', 'aperture'],
   ['src/components/silicon-embers/SiliconEmbersFooter.astro', 'footer-link'],
 ];
 for (const [relative, className] of editorialComponents) {
@@ -246,6 +253,7 @@ for (const route of routes.filter((entry) => entry.domain === 'compatibility')) 
 }
 
 const sharedControlCss = read('src/styles/silicon-embers.css');
+const gravityCss = read('src/styles/gravity.css');
 const emberHeroSource = read('src/components/silicon-embers/EmberHero.astro');
 if (!/\.sa-shell \.sa-control\s*\{/.test(sharedControlCss) || !/\.sa-control:focus-visible/.test(sharedControlCss)) {
   failures.push('ActionButton and CopyButton must share themed control and visible focus styles');
@@ -285,7 +293,7 @@ for (const relative of new Set(brandTypefaceFiles)) {
     failures.push(`${relative}: declares an unavailable brand font`);
   }
 }
-if (!/\.event-horizon::after\s*\{[^}]*background:\s*#0d0b09/s.test(sharedControlCss)) {
+if (!/\.event-horizon::after\s*\{[^}]*background:\s*#0d0b09/s.test(gravityCss)) {
   failures.push('Light-mode event horizon must remain one flat near-black plane');
 }
 
