@@ -800,6 +800,25 @@ async function checkResumeAlignment(page) {
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
+async function checkTopics(page) {
+  for (const prefix of ['', '/en']) {
+    await page.goto(previewBase + prefix + '/research/bioisosteres', { waitUntil: 'load' });
+    const link = page.locator('.topic-links a[href="' + prefix + '/topics/computational-chemistry/"]');
+    await link.click();
+    await page.locator('.topic-page h1').waitFor({ state: 'visible' });
+    if ((await page.locator('.topic-group a[href="' + prefix + '/research/cellulose-cof"]').count()) !== 1)
+      fail('Computational chemistry topic missing related project');
+    await checkLinks(page, prefix + '/topics/computational-chemistry/');
+    const other = prefix ? '/topics/computational-chemistry/' : '/en/topics/computational-chemistry/';
+    if (!(await page.locator('link[rel="alternate"]').getAttribute('href'))?.endsWith(other))
+      fail('Topic alternate language metadata missing');
+    await page.setViewportSize({ width: 320, height: 720 });
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
+      fail('Topic page overflows mobile viewport');
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+}
+
 async function checkCommandPalette(page) {
   const response = await page.request.get(previewBase + '/search-index.json');
   if (!response.ok()) fail('Public search index is unavailable');
@@ -930,6 +949,7 @@ await withPreview(async () => {
     await checkPersistentNavigation(page);
     await checkWebsiteQr(page);
     await checkResumeAlignment(page);
+    await checkTopics(page);
     await checkCommandPalette(page);
     await checkReadingAndCases(page);
     await checkPrint(page);
