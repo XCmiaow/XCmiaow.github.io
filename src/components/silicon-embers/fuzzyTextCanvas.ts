@@ -392,7 +392,7 @@ const mountFuzzyText = (canvas: FuzzyCanvasElement) => {
 
   const setup = () => {
     runCleanup();
-    if (reducedMotion.matches) return;
+    if (reducedMotion.matches || document.documentElement.dataset.motion !== 'full' && document.documentElement.dataset.motion) return;
     cleanupRuntime = setupCanvas(canvas, config);
   };
 
@@ -407,12 +407,14 @@ const mountFuzzyText = (canvas: FuzzyCanvasElement) => {
   const themeObserver = new MutationObserver(scheduleSetup);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
   reducedMotion.addEventListener('change', scheduleSetup);
+  window.addEventListener('fluxian:preferences', scheduleSetup);
   window.addEventListener('resize', scheduleSetup, { passive: true });
 
   const cleanup = () => {
     window.cancelAnimationFrame(resizeFrame);
     window.removeEventListener('resize', scheduleSetup);
     reducedMotion.removeEventListener('change', scheduleSetup);
+    window.removeEventListener('fluxian:preferences', scheduleSetup);
     themeObserver.disconnect();
     sizeObserver.disconnect();
     runCleanup();
