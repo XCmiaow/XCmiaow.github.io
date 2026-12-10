@@ -34,7 +34,12 @@ export const GET: APIRoute = async () => {
         title: project[lang].title,
         href: (isZh ? '' : '/en') + project.path,
         kind: labels.project,
-        description: [project[lang].summary, project[lang].method, project[lang].status, topicKeywords(project.id)].join(' · '),
+        description: [
+          project[lang].summary,
+          project[lang].method,
+          project[lang].status,
+          topicKeywords(project.id),
+        ].join(' · '),
       })),
       {
         lang,
