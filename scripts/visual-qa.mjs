@@ -844,8 +844,12 @@ try {
             const lines = range.getClientRects();
             const quoteRect = quote.getBoundingClientRect();
             const signatureRect = signature.getBoundingClientRect();
+            const signatureRange = document.createRange();
+            signatureRange.selectNodeContents(signature);
+            const signatureText = signatureRange.getBoundingClientRect();
             return lines.length === 1 && lines[0].width <= quoteRect.width + 1 &&
-              signatureRect.top >= quoteRect.bottom && getComputedStyle(signature).textAlign === 'right';
+              signatureRect.top >= quoteRect.bottom && getComputedStyle(signature).textAlign === 'right' &&
+              Math.abs(signatureText.right - frame.right) <= 2;
           })(),
           contactOrder: contacts.map((el) => el.getAttribute('aria-label')).join(','),
           oneRow: new Set(rects.map((r) => Math.round(r.top))).size === 1,
@@ -854,7 +858,7 @@ try {
           noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
         };
       });
-      if (!mobile.motto || mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 4 || !mobile.noOverflow || !mobile.labelsBelow || mobile.contactOrder !== (route === '/' ? '个人信息,企业微信,邮箱,GitHub,微信公众号' : 'Personal info,WeCom,Email,GitHub,WeChat official account') || !mobile.equalContacts || !mobile.equalTabs || !mobile.alignedFrame || !mobile.contactEdges) {
+      if (!mobile.motto || mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 3 || !mobile.noOverflow || !mobile.labelsBelow || mobile.contactOrder !== (route === '/' ? '个人信息,企业微信,邮箱,GitHub,微信公众号' : 'Personal info,WeCom,Email,GitHub,WeChat official account') || !mobile.equalContacts || !mobile.equalTabs || !mobile.alignedFrame || !mobile.contactEdges) {
         fail(`${route} mobile app layout at ${width}px: ${JSON.stringify(mobile)}`);
       }
       await page.locator('.sidebar-contact [data-contact-dialog="wecom"]').click();
@@ -892,7 +896,7 @@ try {
     legacy: el.querySelectorAll('.secondary-toggle, .secondary-nav').length,
     grid: getComputedStyle(el).display,
   }));
-  if (mobileNav.links !== 4 || mobileNav.legacy || mobileNav.grid !== 'grid')
+  if (mobileNav.links !== 3 || mobileNav.legacy || mobileNav.grid !== 'grid')
     fail('/en/projects#ai-km does not use the homepage mobile masthead');
   checks.push({ route: '/en/projects#ai-km', viewport: '390x844', mobileNav });
   await page.screenshot({ path: path.join(screenshotDir, 'en-ai-km-dark-mobile-nav.png'), fullPage: false });

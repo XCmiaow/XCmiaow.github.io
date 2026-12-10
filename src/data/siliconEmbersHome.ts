@@ -15,8 +15,9 @@ export const siliconEmbersHomeCopy = {
     switchHref: '/en/',
     switchLabel: 'EN',
     nav: [
+      { label: '主站', href: '/' },
       { label: '资源', href: '/resources/' },
-      { label: '关于', href: '/#contact' },
+      { label: '作品', href: '#works' },
     ],
     hero: {
       eyebrow: '',
@@ -143,8 +144,9 @@ export const siliconEmbersHomeCopy = {
     switchHref: '/',
     switchLabel: '中文',
     nav: [
+      { label: 'Home', href: '/en/' },
       { label: 'Resources', href: '/en/resources/' },
-      { label: 'About', href: '/en/#contact' },
+      { label: 'Projects', href: '#works' },
     ],
     hero: {
       eyebrow: '',

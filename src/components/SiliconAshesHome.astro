@@ -34,7 +34,6 @@ const featuredIds = ['bioisosteres', 'engiflow', 'chemexam'];
 const featuredProjects = featuredIds.flatMap((id) => projects.filter((project) => project.id === id));
 const otherProjects = projects.filter((project) => !featuredIds.includes(project.id));
 const sections = [
-  { id: 'about', title: isZh ? '关于' : 'About' },
   { id: 'works', title: isZh ? '作品' : 'Projects' },
   { id: 'experience', title: isZh ? '经历' : 'Experience' },
   { id: 'learning', title: isZh ? '资源' : 'Resources' },
@@ -75,31 +74,8 @@ const sections = [
     </div>
   </aside>
   <div class="editorial-content">
-    <section id="about">
-      <CrystalHeading title={sections[0].title} index="01 / ABOUT" />
-      <p class="brand-manifesto">
-        {
-          isZh
-            ? '以理性理解世界，以创造拓展可能，以知识连接彼此。'
-            : 'Understand through reason. Expand through creation. Connect through knowledge.'
-        }
-      </p>
-      <p class="intro">{profile.person.name} · {profile.education.school} · {profile.education.major}</p>
-      <p>{profile.research.summary}</p>
-      <p>
-        {
-          isZh
-            ? '我将分子计算、数学建模与软件工程结合，通过可核查的计算工作流和实际软件作品探索科研问题。'
-            : 'I connect molecular computation, mathematical modeling and software engineering through verifiable workflows and practical software.'
-        }
-      </p>
-      <a class="text-link fx-action" href={routePath('profile', lang)}>
-        {isZh ? '完整学术档案' : 'Full academic profile'} ↗
-      </a>
-    </section>
     <section id="works">
-      <CrystalDivider />
-      <CrystalHeading title={sections[1].title} index="02 / WORKS" />
+      <CrystalHeading title={sections[0].title} index="01 / WORKS" />
       <div class="entry-list project-list featured-projects">
         {featuredProjects.map((project) => <ProjectEntry {project} {lang} home featured />)}
       </div>
@@ -113,7 +89,7 @@ const sections = [
     </section>
     <section id="experience">
       <CrystalDivider />
-      <CrystalHeading title={sections[2].title} index="03 / EXPERIENCE" />
+      <CrystalHeading title={sections[1].title} index="02 / EXPERIENCE" />
       <div class="entry-list fx-timeline">
         {
           timeline.map((item) => (
@@ -133,7 +109,7 @@ const sections = [
     </section>
     <section id="learning">
       <CrystalDivider />
-      <CrystalHeading title={sections[3].title} index="04 / RESOURCES" />
+      <CrystalHeading title={sections[2].title} index="03 / RESOURCES" />
       <div class="entry-list">
         <a class="editorial-entry" href={routePath('resources', lang)}>
           <h3>{isZh ? '复习资料库' : 'Study archive'} ↗</h3>
@@ -319,20 +295,6 @@ const sections = [
     overflow-wrap: anywhere;
   }
 
-  .brand-manifesto {
-    margin: 0 0 20px;
-    color: var(--paper);
-    font-size: clamp(1.25rem, 2vw, 1.65rem);
-    font-weight: 500;
-    line-height: 1.65;
-    text-wrap: balance;
-  }
-
-  .intro {
-    color: var(--paper);
-    font-weight: 600;
-  }
-
   .entry-list {
     border-top: 0;
   }
@@ -429,7 +391,7 @@ const sections = [
 
     .section-links {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 2px;
       margin: 0;
       padding: 3px;
