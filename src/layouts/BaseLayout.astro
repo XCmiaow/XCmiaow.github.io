@@ -4,7 +4,6 @@ import { siliconEmbersHomeCopy } from '../data/siliconEmbersHome';
 import SiliconEmbersFooter from '../components/silicon-embers/SiliconEmbersFooter.astro';
 import ClientBehaviors from '../components/ClientBehaviors.astro';
 import DocumentLayout from './DocumentLayout.astro';
-import i18n from '../data/i18n.json';
 import common from '../data/common.json';
 import { routePath } from '../lib/siteRoutes';
 import { brandNavigation } from '../lib/brandNavigation';
@@ -19,7 +18,6 @@ export interface Props {
 
 const { title, description = '', lang, alternateZhUrl, alternateEnUrl } = Astro.props;
 const isZh = lang === 'zh';
-const labels = i18n.nav[lang];
 const pathWithoutLocale = Astro.url.pathname.replace(/^\/en(?:\/|$)/, '/').replace(/\/+$/, '');
 const currentPage = pathWithoutLocale.replace(/^\/+/, '');
 const pageKey = currentPage === '' || currentPage === 'index' ? '' : currentPage;
@@ -32,10 +30,6 @@ const navCopy = {
   nav: brandNavigation(lang),
   switchHref: isZh ? enUrl : zhUrl,
 };
-const secondaryLinks = [
-  { label: labels.onepage, href: routePath('resume-onepage', lang) },
-  { label: labels.contact, href: '#contact-profile', dialog: 'contact-profile' },
-];
 ---
 
 <DocumentLayout
@@ -49,7 +43,7 @@ const secondaryLinks = [
   bodyClass="resume-site"
 >
   <a href="#main" class="skip-link">{isZh ? '跳到主要内容' : 'Skip to content'}</a>
-  <BrandNav copy={navCopy} {secondaryLinks} />
+  <BrandNav copy={navCopy} />
 
   <main id="main" tabindex="-1"><slot /></main>
 
