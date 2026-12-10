@@ -572,7 +572,7 @@ async function checkFooterVariants(page) {
         height: footer?.getBoundingClientRect().height || 0,
         viewportHeight: innerHeight,
         sidebarLinks: sidebar?.querySelectorAll('.contact-button').length || 0,
-        linkCount: footer?.querySelectorAll('a').length || 0,
+        linkCount: footer?.querySelectorAll('.footer-link').length || 0,
       };
     });
     if (!state.className.split(/\s+/).includes(expected)) fail(`${route} footer must use the ${expected} variant`);
@@ -857,7 +857,7 @@ try {
       if (!mobile.motto || mobile.contactCount !== 5 || !mobile.oneRow || !mobile.touchTargets || mobile.tabs !== 4 || !mobile.noOverflow || !mobile.labelsBelow || mobile.contactOrder !== (route === '/' ? '个人信息,企业微信,邮箱,GitHub,微信公众号' : 'Personal info,WeCom,Email,GitHub,WeChat official account') || !mobile.equalContacts || !mobile.equalTabs || !mobile.alignedFrame || !mobile.contactEdges) {
         fail(`${route} mobile app layout at ${width}px: ${JSON.stringify(mobile)}`);
       }
-      await page.locator('.sidebar-contact a[href="#wecom"]').click();
+      await page.locator('.sidebar-contact [data-contact-dialog="wecom"]').click();
       await page.waitForSelector('#wecom[open]');
       await page.keyboard.press('Escape');
       await page.waitForSelector('#wecom', { state: 'hidden' });
