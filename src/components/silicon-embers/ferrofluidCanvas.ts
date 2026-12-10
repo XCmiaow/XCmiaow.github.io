@@ -363,9 +363,7 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
   try {
     renderer = new Renderer({
       dpr: Math.min(
-        sharedBackground && sharedBackground.getAttribute('data-gravity-profile') !== 'home' && window.innerWidth <= 720
-          ? 0.65
-          : 1.5,
+        sharedBackground && window.innerWidth <= 720 ? 0.65 : 1.5,
         Math.max(0.5, config.dpr || window.devicePixelRatio || 1),
       ),
       alpha: true,
