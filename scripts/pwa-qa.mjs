@@ -137,6 +137,11 @@ async function waitForPreview(child) {
 }
 
 async function runBrowserChecks() {
+  const fixtureUrl = '/study-materials/__pwa_qa_fixture.txt';
+  const fixturePath = path.join(root, 'dist', fixtureUrl.slice(1));
+  fs.mkdirSync(path.dirname(fixturePath), { recursive: true });
+  if (fs.existsSync(fixturePath)) throw new Error('PWA fixture path already exists');
+  fs.writeFileSync(fixturePath, 'fluxian-offline-fixture');
   const child = startPreview();
   try {
     await waitForPreview(child);
@@ -206,8 +211,43 @@ async function runBrowserChecks() {
       if (!cached) fail(`service worker cache is missing ${route}`);
     }
 
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await page.goto('/resources/', { waitUntil: 'load' });
+    await page.locator('[data-offline-study]').waitFor({ state: 'visible' });
+    const saved = await page.evaluate(async (href) => {
+      const response = await fetch(href);
+      const text = await response.text();
+      const autoCached = !!(await caches.match(href));
+      const request = (type, value) => new Promise((resolve) => {
+        const channel = new MessageChannel();
+        const timer = setTimeout(() => resolve(false), 5000);
+        channel.port1.onmessage = (event) => {
+          clearTimeout(timer);
+          channel.port1.close();
+          resolve(event.data?.ok === true);
+        };
+        navigator.serviceWorker.controller.postMessage({ type, href: value }, [channel.port2]);
+      });
+      const invalid = await request('FLUXIAN_SAVE_STUDY', '/admin/resources/');
+      const ok = await request('FLUXIAN_SAVE_STUDY', href);
+      const savedCache = await caches.open('fluxian-saved-study-v1');
+      return { text, autoCached, invalid, ok, cached: !!(await savedCache.match(href)) };
+    }, fixtureUrl);
+    if (saved.text !== 'fluxian-offline-fixture' || saved.autoCached || saved.invalid || !saved.ok || !saved.cached)
+      fail('Explicit study save or automatic-cache exclusion failed: ' + JSON.stringify(saved));
+
     offlineProbe = true;
     await context.setOffline(true);
+    const bytes = await page.evaluate(async (href) => {
+      const full = await fetch(href);
+      const range = await fetch(href, { headers: { Range: 'bytes=0-6' } });
+      return { full: await full.text(), range: await range.text(), status: range.status };
+    }, fixtureUrl);
+    if (bytes.full !== 'fluxian-offline-fixture' || bytes.range !== 'fluxian' || bytes.status !== 206)
+      fail('Offline saved file or range request failed: ' + JSON.stringify(bytes));
+    await page.goto('/__pwa_qa_missing_offline_page', { waitUntil: 'domcontentloaded' });
+    if (!(await page.locator('h2').first().textContent())?.includes('Offline')) fail('Missing branded offline fallback');
+
     await page.goto('/profile', { waitUntil: 'domcontentloaded' });
     const offlineH1 = await page
       .locator('h1')
@@ -215,6 +255,21 @@ async function runBrowserChecks() {
       .textContent()
       .catch(() => '');
     if (offlineH1?.trim() !== '方绪杰') fail(`offline /profile rendered unexpected h1: ${offlineH1}`);
+    const removed = await page.evaluate(async (href) => {
+      const channel = new MessageChannel();
+      const ok = await new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(false), 5000);
+        channel.port1.onmessage = (event) => {
+          clearTimeout(timer);
+          channel.port1.close();
+          resolve(event.data?.ok === true);
+        };
+        navigator.serviceWorker.controller.postMessage({ type: 'FLUXIAN_REMOVE_STUDY', href }, [channel.port2]);
+      });
+      const cache = await caches.open('fluxian-saved-study-v1');
+      return ok && !(await cache.match(href));
+    }, fixtureUrl);
+    if (!removed) fail('Removing an offline copy failed');
     await context.setOffline(false);
     await wait(100);
     offlineProbe = false;
@@ -223,6 +278,7 @@ async function runBrowserChecks() {
     await browser.close();
   } finally {
     stopPreview(child);
+    fs.rmSync(fixturePath, { force: true });
   }
 }
 
