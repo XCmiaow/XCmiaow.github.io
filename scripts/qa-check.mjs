@@ -113,7 +113,7 @@ async function checkMetadataAndShell(page, route) {
     return;
   }
   const brandShell = route.domain !== 'resume';
-  const navSelector = brandShell ? '.sa-nav' : '.site-header';
+  const navSelector = '.sa-nav';
   const footerSelector = brandShell ? '.sa-footer' : 'footer[role="contentinfo"]';
   if ((await page.locator('.gravity-background').count()) !== 1) fail(`${route.path}: expected one shared gravity scene`);
   const navCount = await page.locator(navSelector).count();
