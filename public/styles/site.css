@@ -1919,7 +1919,7 @@ html[data-reading-size='large'] :is(.article-page .prose, .course-prose) {
 }
 
 .fx-footer {
-  text-align: start;
+  text-align: center;
   background: none;
 }
 
@@ -1954,6 +1954,7 @@ html[data-reading-size='large'] :is(.article-page .prose, .course-prose) {
   --fx-glass-01: 6px;
   --fx-glass-02: 12px;
   --fx-glass-03: 20px;
+  --fx-header-height: var(--brand-masthead-height);
 }
 
 .fx-masthead {
@@ -2031,5 +2032,19 @@ html[data-motion='off']::view-transition-new(*) {
     max-width: 100%;
     overflow-x: auto;
   }
+}
+
+/* The main site's frame and motion vocabulary applies to both public shells. */
+.fx-masthead :is(.primary-link, .nav-links a, .language-link) {
+  white-space: nowrap;
+}
+
+.fx-header-tools :is(.fx-theme-toggle, .search-trigger) {
+  flex: 0 0 44px;
+  transition: color var(--fx-motion-hover) var(--fx-ease);
+}
+
+.fx-footer .footer-note {
+  text-align: center;
 }
 
