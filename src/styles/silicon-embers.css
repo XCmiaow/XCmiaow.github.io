@@ -1,7 +1,7 @@
 .sa-shell {
-  --font-sans: var(--font-serif);
+  --font-sans: var(--font-body);
   --font-display: var(--font-serif);
-  --font-mono: 'IBM Plex Mono', 'Fluxian Glow', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --font-mono: inherit;
 }
 
 html:has(.silicon-embers-document) {
@@ -44,19 +44,17 @@ html[data-theme='dark'] body.silicon-embers-document {
 }
 
 .sa-shell {
-  --paper: #161a1d;
-  --muted: #686963;
-  --line: #d2cec5;
+  --paper: var(--ink);
   --ember: #8e4f35;
-  --ember-strong: #8b663a;
+  --ember-strong: var(--accent);
   --amber: #f0b35a;
   --rust: #8e4f35;
   --steel: #26343d;
   --moss: #8e4f35;
-  --coal: #f4f1ea;
-  --coal-2: #ede9e1;
-  --surface: rgba(255, 248, 236, 0.52);
-  --surface-strong: rgba(255, 248, 236, 0.88);
+  --coal: var(--bg);
+  --coal-2: var(--brand-secondary-bg);
+  --surface: var(--brand-glass);
+  --surface-strong: var(--brand-glass-strong);
   --primary-ink: #fff8ec;
   --display-section-max: 3.4rem;
   --space-section: var(--section-space);
@@ -74,19 +72,17 @@ html[data-theme='dark'] body.silicon-embers-document {
 
 :root[data-theme='dark'] .sa-shell,
 :root.dark .sa-shell {
-  --paper: #e6e1d7;
-  --muted: #a4a5a0;
-  --line: #34383a;
+  --paper: var(--ink);
   --ember: #c89b52;
-  --ember-strong: #b79562;
+  --ember-strong: var(--accent);
   --amber: #f0b35a;
   --rust: #8e4f35;
   --steel: #26343d;
   --moss: #c89b52;
-  --coal: #080a0b;
-  --coal-2: #141719;
-  --surface: rgba(230, 216, 188, 0.035);
-  --surface-strong: rgba(230, 216, 188, 0.075);
+  --coal: var(--bg);
+  --coal-2: var(--brand-secondary-bg);
+  --surface: var(--brand-glass);
+  --surface-strong: var(--brand-glass-strong);
   --primary-ink: #080a0b;
   --display-section-max: 3.4rem;
   --space-section: var(--section-space);
@@ -472,7 +468,7 @@ html[data-theme='dark'] body.silicon-embers-document {
 
 /* Editorial interiors: the immersive scene belongs to the brand home. */
 .sa-shell:not([data-page='home']) {
-  background: var(--coal);
+  background: var(--brand-background);
 }
 
 .sa-shell:not([data-page='home'])::before,
