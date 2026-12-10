@@ -48,6 +48,7 @@ const { title, note, links, variant = 'default' } = Astro.props;
     position: relative;
     z-index: 2;
     width: var(--frame-width);
+    max-width: var(--brand-footer-max, 1320px);
     margin: 0 auto;
     color: var(--muted);
   }
@@ -109,6 +110,10 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
   nav[hidden] {
     display: none;
+  }
+
+  .default nav:has(.footer-link:only-child) {
+    display: flex;
   }
 
   .contact nav:not([hidden]) {
