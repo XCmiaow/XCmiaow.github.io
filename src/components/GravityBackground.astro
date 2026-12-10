@@ -66,6 +66,7 @@ const { profile } = Astro.props;
       transition?.cancel();
       if (reducedMotion.matches || root.dataset.motion !== 'full') return;
       const targetOpacity = Number(getComputedStyle(background).opacity);
+      if (Math.abs(previousOpacity - targetOpacity) < 0.001) return;
       transition = background.animate([{ opacity: previousOpacity }, { opacity: targetOpacity }], {
         duration: 720,
         easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
