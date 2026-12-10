@@ -25,6 +25,7 @@ const { lang, footerLinks, alternateHref } = Astro.props;
 const copy = siliconEmbersHomeCopy[lang];
 const normalizePath = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 const isHome = normalizePath(Astro.url.pathname) === normalizePath(routePath('brand-home', lang));
+const isStudyArchive = normalizePath(Astro.url.pathname) === normalizePath(routePath('resources', lang));
 const navCopy: SiliconEmbersNavCopy = {
   ...copy,
   brand: 'FLUXIAN',
@@ -59,6 +60,7 @@ const links = footerLinks ?? [
     note={copy.footer.note}
     title={copy.footer.contact}
     links={isHome ? [] : links}
+    supportLang={isStudyArchive ? lang : undefined}
     variant={isHome ? 'contact' : 'default'}
   />
 </div>
