@@ -810,7 +810,7 @@ async function checkTopics(page) {
       fail('Computational chemistry topic missing related project');
     await checkLinks(page, prefix + '/topics/computational-chemistry/');
     const other = prefix ? '/topics/computational-chemistry/' : '/en/topics/computational-chemistry/';
-    if (!(await page.locator('link[rel="alternate"]').getAttribute('href'))?.endsWith(other))
+    if (!(await page.locator('link[rel="alternate"][hreflang="' + (prefix ? 'zh' : 'en') + '"]').getAttribute('href'))?.endsWith(other))
       fail('Topic alternate language metadata missing');
     await page.setViewportSize({ width: 320, height: 720 });
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
