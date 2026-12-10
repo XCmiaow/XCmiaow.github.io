@@ -318,6 +318,8 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
   let isIntersecting = true;
   let lastTime = 0;
   let animationTime = 0;
+  const sharedBackground = root.closest('.gravity-background');
+  const suspended = () => sharedBackground !== null && document.documentElement.dataset.gravitySuspended === 'true';
   const motionMode = () => document.documentElement.dataset.motion;
   const motionDisabled = () => reducedMotion.matches || motionMode() === 'off';
   let hasPointer = false;
@@ -360,7 +362,12 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
 
   try {
     renderer = new Renderer({
-      dpr: Math.min(1.5, Math.max(0.5, config.dpr || window.devicePixelRatio || 1)),
+      dpr: Math.min(
+        sharedBackground && sharedBackground.getAttribute('data-gravity-profile') !== 'home' && window.innerWidth <= 720
+          ? 0.65
+          : 1.5,
+        Math.max(0.5, config.dpr || window.devicePixelRatio || 1),
+      ),
       alpha: true,
       depth: false,
       stencil: false,
@@ -410,7 +417,7 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
     if (!hasPointer) setMouseCenter();
   };
 
-  const shouldAnimate = () => !config.paused && !motionDisabled() && !document.hidden && isIntersecting;
+  const shouldAnimate = () => !config.paused && !motionDisabled() && !suspended() && !document.hidden && isIntersecting;
 
   const renderFrame = (time: number) => {
     if (!renderer || !mesh) return;
@@ -436,7 +443,7 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
   const syncLoop = () => {
     window.cancelAnimationFrame(frame);
     frame = 0;
-    if (destroyed) return;
+    if (destroyed || suspended()) return;
 
     if (!shouldAnimate()) {
       renderFrame(performance.now());
@@ -446,7 +453,7 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
     lastTime = performance.now();
     const tick = (time: number) => {
       frame = 0;
-      if (destroyed) return;
+      if (destroyed || suspended()) return;
       renderFrame(time);
       if (shouldAnimate()) frame = window.requestAnimationFrame(tick);
     };
@@ -483,6 +490,8 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
     window.removeEventListener('resize', syncLoop);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     window.removeEventListener('fluxian:preferences', syncLoop);
+    window.removeEventListener('fluxian:gravity-visibility', syncLoop);
+    window.removeEventListener('pageshow', syncLoop);
     reducedMotion.removeEventListener('change', syncLoop);
     resizeObserver.disconnect();
     intersectionObserver?.disconnect();
@@ -501,9 +510,14 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
   window.addEventListener('resize', syncLoop, { passive: true });
   document.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('fluxian:preferences', syncLoop);
+  window.addEventListener('fluxian:gravity-visibility', syncLoop);
+  window.addEventListener('pageshow', syncLoop);
   reducedMotion.addEventListener('change', syncLoop);
   document.addEventListener('astro:before-swap', cleanup, { once: true });
-  window.addEventListener('pagehide', cleanup, { once: true });
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) cleanup();
+    else window.cancelAnimationFrame(frame);
+  });
 
   resize();
   root.dataset.ferrofluidReady = 'true';
