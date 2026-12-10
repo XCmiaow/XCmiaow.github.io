@@ -20,7 +20,7 @@ for (const { name, sheets } of families) {
     fs.copyFileSync(path.join(source, sheet), path.join(dest, sheet));
   }
   fs.cpSync(path.join(source, 'files'), path.join(dest, 'files'), { recursive: true });
-  for (const filename of ['LICENSE', 'LICENSE.txt', 'OFL.txt', 'README.md']) {
+  for (const filename of ['LICENSE', 'LICENSE.txt', 'LICENSE.md', 'OFL.txt', 'README.md']) {
     const license = path.join(source, filename);
     if (fs.existsSync(license)) fs.copyFileSync(license, path.join(dest, filename));
   }
