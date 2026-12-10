@@ -1,6 +1,6 @@
 ---
 import EmberField from './silicon-embers/EmberField.astro';
-import { gravityProfiles, type GravityProfile } from '../lib/gravityProfiles';
+import type { GravityProfile } from '../lib/gravityProfiles';
 import '../styles/gravity.css';
 
 interface Props {
@@ -13,7 +13,8 @@ const { profile } = Astro.props;
 <div
   class="gravity-background"
   data-gravity-profile={profile}
-  style={`--gravity-profile-strength: ${gravityProfiles[profile]}`}
+  transition:persist="fluxian-gravity"
+  transition:animate="none"
   aria-hidden="true"
 >
   <EmberField backdrop />
@@ -25,6 +26,7 @@ const { profile } = Astro.props;
   if (background) {
     let suspended = false;
     const sync = () => {
+      background.dataset.gravityProfile = document.body.dataset.siteGravity;
       const dialogOpen = document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])') !== null;
       const hidden =
         root.dataset.gravity === 'off' ||
@@ -37,7 +39,7 @@ const { profile } = Astro.props;
       window.dispatchEvent(new Event('fluxian:gravity-visibility'));
     };
     const observer = new MutationObserver(sync);
-    observer.observe(document.body, {
+    observer.observe(root, {
       subtree: true,
       attributes: true,
       attributeFilter: ['open', 'hidden', 'aria-modal'],
@@ -49,6 +51,8 @@ const { profile } = Astro.props;
       if (!event.persisted) observer.disconnect();
     });
     window.addEventListener('pageshow', sync);
+    document.addEventListener('astro:after-swap', sync);
+    document.addEventListener('astro:page-load', sync);
     sync();
   }
 </script>
