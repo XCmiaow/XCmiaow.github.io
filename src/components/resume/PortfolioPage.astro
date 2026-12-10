@@ -21,7 +21,7 @@ const detail = project?.[lang];
 const isIndex = page === 'projects';
 const featuredId = page === 'bioisosteres' || page === 'engiflow' ? page : undefined;
 const title = isIndex ? (isZh ? '科研与工程作品集' : 'Research & Engineering Portfolio') : (detail?.title ?? '');
-const sections = detail
+const sections: [string, string][] = detail
   ? [
       [isZh ? '技术路线' : 'Approach', detail.method],
       [isZh ? '个人贡献' : 'Contribution', detail.role],
