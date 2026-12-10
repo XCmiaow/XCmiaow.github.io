@@ -62,8 +62,8 @@ const copy = isZh
       <p class="subtitle">{data.education.school} · {data.education.major}</p>
       <p class="profile-focus">{isZh ? '计算化学 × AI 工程' : 'Computational chemistry × AI engineering'}</p>
       <div class="profile-card-copy" id="contact">
-        <a href={`mailto:${data.person.email}`}>{data.person.email}</a>
-        <a href={`https://${data.person.github}`}>GitHub ↗</a>
+        <button type="button" data-contact-dialog="contact-email" aria-haspopup="dialog">{data.person.email}</button>
+        <button type="button" data-contact-dialog="contact-github" aria-haspopup="dialog">GitHub ↗</button>
       </div>
       <div class="profile-actions no-print">
         <a href={`${base}/resume-academic`}>{isZh ? '科研简历' : 'Curriculum vitae'} ↗</a>
@@ -280,7 +280,7 @@ const copy = isZh
     min-width: 0;
   }
 
-  .profile-card-copy a,
+  .profile-card-copy button,
   .profile-actions a,
   .section-line > a,
   .service-list a {
@@ -292,7 +292,7 @@ const copy = isZh
     overflow-wrap: anywhere;
   }
 
-  .profile-card-copy a:hover,
+  .profile-card-copy button:hover,
   .profile-actions a:hover,
   .section-line > a:hover,
   .service-list a:hover {
