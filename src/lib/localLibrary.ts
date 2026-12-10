@@ -5,9 +5,7 @@ const HISTORY = 'fluxian-library-history-v1';
 
 export type Entry = { href: string; title: string; time: number };
 
-const paths = new Set(
-  siteRoutes.filter((route) => route.canonical).flatMap((route) => [route.zh.path, route.en.path]),
-);
+const paths = new Set(siteRoutes.filter((route) => route.canonical).flatMap((route) => [route.zh.path, route.en.path]));
 
 export function publicHref(value: string): string | undefined {
   if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return;
@@ -64,11 +62,16 @@ export function getFavorites() {
   const entries = read(FAVORITES);
   // Existing article bookmarks remain the source of truth for the article button.
   try {
-    return entries.filter(
-      (item) =>
-        !localStorage.getItem('fluxian-saved:' + key(item.href)) ||
-        localStorage.getItem('fluxian-saved:' + key(item.href)) === 'true',
-    );
+    const result = entries.filter((item) => localStorage.getItem('fluxian-saved:' + key(item.href)) !== 'false');
+    // Recover older article bookmarks even before the article is revisited.
+    for (let i = 0; i < localStorage.length && result.length < 200; i++) {
+      const stored = localStorage.key(i);
+      if (!stored?.startsWith('fluxian-saved:') || localStorage.getItem(stored) !== 'true') continue;
+      const href = publicHref(stored.slice('fluxian-saved:'.length));
+      if (!href || result.some((item) => key(item.href) === key(href))) continue;
+      result.push({ href, title: href.split('/').filter(Boolean).at(-1) || 'FLUXIAN', time: 0 });
+    }
+    return result;
   } catch {
     return entries;
   }
@@ -77,7 +80,13 @@ export function getFavorites() {
 export function visit(href: string, title: string) {
   const path = publicHref(href);
   if (!path || !title.trim()) return;
-  write(HISTORY, [{ href: path, title: title.trim().slice(0, 300), time: Date.now() }, ...getHistory().filter((item) => key(item.href) !== key(path))].slice(0, 50));
+  write(
+    HISTORY,
+    [
+      { href: path, title: title.trim().slice(0, 300), time: Date.now() },
+      ...getHistory().filter((item) => key(item.href) !== key(path)),
+    ].slice(0, 50),
+  );
 }
 
 export function isFavorite(href: string) {
