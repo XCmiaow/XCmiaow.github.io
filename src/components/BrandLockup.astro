@@ -1,0 +1,43 @@
+---
+import FluxianMark from './FluxianMark.astro';
+
+interface Props {
+  name?: string;
+}
+const { name = 'FLUXIAN' } = Astro.props;
+---
+
+<span class="brand-mark"><FluxianMark size={30} /></span>
+<span class="brand-name">{name}</span>
+
+<style>
+  .brand-mark {
+    display: grid;
+    width: var(--brand-mark-size, 38px);
+    height: var(--brand-mark-size, 38px);
+    place-items: center;
+    flex-shrink: 0;
+    color: var(--ink);
+  }
+
+  .brand-name {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--brand-name-size, 1rem);
+    font-weight: 400;
+    letter-spacing: var(--brand-name-tracking, 0.15em);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+    }
+
+    .brand-name {
+      font-size: 0.84rem;
+      letter-spacing: 0.085em;
+    }
+  }
+</style>
