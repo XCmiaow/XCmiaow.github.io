@@ -377,6 +377,12 @@ async function checkStudyManager(browser) {
 
 async function checkLearningSpace(page) {
   await page.goto(previewBase + '/research/bioisosteres', { waitUntil: 'load' });
+  if ((await page.locator('.related-projects a[href="/research/cellulose-cof"]').count()) !== 1)
+    fail('Expected curated project relationship');
+  await page.goto(previewBase + '/research/cellulose-cof', { waitUntil: 'load' });
+  if ((await page.locator('.related-projects a[href="/research/bioisosteres"]').count()) !== 1)
+    fail('Expected reciprocal project relationship');
+  await page.goto(previewBase + '/research/bioisosteres', { waitUntil: 'load' });
   await page.locator('[data-display-open]').first().click();
   await page.locator('[data-local-library] summary').click();
   const favorite = page.locator('[data-library-current]');
@@ -394,7 +400,7 @@ async function checkLearningSpace(page) {
   await page.locator('[data-library-clear]').click();
   if (await page.locator('[data-library-history] a').count()) fail('Recent visits did not clear');
   if ((await saved.count()) !== 1) fail('Clearing history removed favorites');
-  await saved.locator('..').locator('button').click();
+  await page.locator('[data-library-favorites] li').filter({ has: saved }).locator('button').click();
   if (await saved.count()) fail('Favorite removal failed');
   await page.locator('[data-pwa-install] summary').click();
   if (!(await page.locator('[data-pwa-install-status]').isVisible())) fail('Install guidance unavailable');
