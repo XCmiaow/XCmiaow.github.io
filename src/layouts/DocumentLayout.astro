@@ -6,7 +6,10 @@ import DisplaySettings from '../components/DisplaySettings.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
 import GravityBackground from '../components/GravityBackground.astro';
-import { resolveGravityProfile } from '../lib/gravityProfiles';
+import SiteNavigationRuntime from '../components/SiteNavigationRuntime.astro';
+import { ClientRouter } from 'astro:transitions';
+import { supportsContinuousGravity } from '../lib/continuousRoutes';
+import { gravityProfiles, resolveGravityProfile } from '../lib/gravityProfiles';
 import { absoluteUrl } from '../data/siteConfig';
 
 export interface Props {
@@ -62,6 +65,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
       })();
     </script>
     <SecurityMeta />
+    {gravityProfile && supportsContinuousGravity(Astro.url.pathname) && <ClientRouter fallback="swap" />}
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={themeColor} />
@@ -109,12 +113,17 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
     <link rel="stylesheet" href="/assets/fonts/serif/noto-serif-sc/wght.css" />
     <PwaRuntime />
   </head>
-  <body class={bodyClass} data-site-gravity={gravityProfile}>
+  <body
+    class={bodyClass}
+    data-site-gravity={gravityProfile}
+    style={gravityProfile ? `--gravity-profile-strength: ${gravityProfiles[gravityProfile]}` : undefined}
+  >
     {gravityProfile && <GravityBackground profile={gravityProfile} />}
     <slot />
     <CommandPalette {lang} />
     <ReadingProgress {lang} />
     <ThemeRuntime />
     <DisplaySettings {lang} />
+    <SiteNavigationRuntime />
   </body>
 </html>
