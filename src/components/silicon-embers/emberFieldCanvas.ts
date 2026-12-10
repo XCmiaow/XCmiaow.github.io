@@ -130,7 +130,9 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     const speed = distance / Math.max(16, now - lastScrollTime);
     lastScrollY = window.scrollY;
     lastScrollTime = now;
-    if (!motionDisabled() && motionMode() !== 'simple') scrollEnergy = Math.min(1, Math.max(scrollEnergy, speed / 1.8));
+    if (!motionDisabled() && motionMode() !== 'simple') {
+      scrollEnergy = Math.min(1, Math.max(scrollEnergy, speed / 1.8));
+    }
   };
   let destroyed = false;
   let resizeFrame = 0;
