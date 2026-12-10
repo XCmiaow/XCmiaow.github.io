@@ -1,3 +1,5 @@
+import { createAtmosphere } from './atmosphereParticles';
+
 interface GravityField {
   x: number;
   y: number;
@@ -108,9 +110,12 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
   const scene = host.querySelector<HTMLElement>('.black-hole-scene');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const particles: OrbitParticle[] = [];
+  const atmosphere = createAtmosphere(context);
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
   const glowSprites = {
     warm: createGlowSprite('rgba(255, 220, 160, 0.34)', 'rgba(224, 139, 66, 0.1)'),
     cool: createGlowSprite('rgba(255, 244, 220, 0.28)', 'rgba(238, 219, 187, 0.08)'),
+    silver: createGlowSprite('rgba(181, 203, 221, 0.34)', 'rgba(82, 106, 125, 0.1)'),
   };
   let width = 0;
   let height = 0;
@@ -171,6 +176,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    atmosphere.resize(width, height);
   };
 
   const createParticle = (random: RandomSource = Math.random): OrbitParticle => {
@@ -211,7 +217,8 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     const warm = particle.angle % 1.8 > 0.46;
     const depth = particle.band === 'far' ? 0.7 : particle.band === 'near' ? 1.18 : 1;
     const trailAlpha = opacity * (warm ? 0.28 : 0.16) * depth;
-    const trailColor = warm ? 'rgb(211, 125, 60)' : 'rgb(232, 215, 186)';
+    const dark = isDark();
+    const trailColor = dark ? (warm ? 'rgb(211, 125, 60)' : 'rgb(232, 215, 186)') : 'rgb(111, 145, 173)';
     const trailWidth = Math.max(0.4, particle.size * (0.58 + pull * 0.42));
     context.strokeStyle = trailColor;
     context.globalAlpha = trailAlpha * 0.42;
@@ -232,7 +239,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     const glowRadius = radius * (particle.band === 'near' ? 3.35 : particle.band === 'mid' ? 2.95 : 2.55);
     context.globalAlpha = opacity * depth * (warm ? 0.64 : 0.54);
     context.drawImage(
-      warm ? glowSprites.warm : glowSprites.cool,
+      dark ? (warm ? glowSprites.warm : glowSprites.cool) : glowSprites.silver,
       particle.x - glowRadius,
       particle.y - glowRadius,
       glowRadius * 2,
@@ -240,7 +247,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     );
 
     context.globalAlpha = opacity * (warm ? 0.94 : 0.68);
-    context.fillStyle = warm ? 'rgb(239, 169, 91)' : 'rgb(239, 224, 197)';
+    context.fillStyle = dark ? (warm ? 'rgb(239, 169, 91)' : 'rgb(239, 224, 197)') : 'rgb(111, 145, 173)';
     context.beginPath();
     context.arc(particle.x, particle.y, radius, 0, TAU);
     context.fill();
@@ -251,7 +258,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     const gravity = gravityField;
     context.clearRect(0, 0, width, height);
     context.save();
-    context.globalCompositeOperation = 'lighter';
+    context.globalCompositeOperation = isDark() ? 'lighter' : 'source-over';
     context.lineCap = 'round';
     // The foreground Canvas must not let distant particles shine through the shadow.
     context.beginPath();
@@ -294,9 +301,18 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
       const inwardFade = Math.pow(remaining, 0.34);
       const flicker = 0.82 + Math.sin(time * 0.002 + particle.angle * 3) * 0.12;
       const opacity = Math.min(1, particle.alpha * fadeIn * fadeOut * inwardFade * flicker * PARTICLE_GAIN);
-      drawParticle(particle, opacity, pull);
+      drawParticle(particle, opacity * (isDark() ? 1 : 0.65), pull);
     }
 
+    if (shouldEmit && sharedBackground) {
+      atmosphere.draw(delta, gravity, isDark(), motionMode() === 'simple', document.body.dataset.siteGravity === 'home');
+      const count = String(atmosphere.count());
+      if (canvas.dataset.atmosphereCount !== count) canvas.dataset.atmosphereCount = count;
+      const material = isDark() ? 'ember' : 'snow';
+      if (canvas.dataset.atmosphereMaterial !== material) canvas.dataset.atmosphereMaterial = material;
+    } else {
+      canvas.dataset.atmosphereCount = '0';
+    }
     context.restore();
   };
 
@@ -357,7 +373,10 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     window.clearTimeout(frameFallback);
     frame = 0;
     frameFallback = 0;
-    if (destroyed || suspended()) return;
+    if (destroyed || suspended()) {
+      canvas.dataset.atmosphereCount = '0';
+      return;
+    }
 
     if (motionDisabled()) {
       scrollEnergy = 0;
@@ -437,6 +456,8 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     intersectionObserver?.disconnect();
     resizeObserver?.disconnect();
     canvas.removeAttribute('data-ember-ready');
+    canvas.removeAttribute('data-atmosphere-count');
+    canvas.removeAttribute('data-atmosphere-material');
   };
 
   intersectionObserver?.observe(host);
