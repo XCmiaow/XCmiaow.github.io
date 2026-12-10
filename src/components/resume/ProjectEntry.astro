@@ -23,6 +23,14 @@ const tags: Record<string, string[]> = {
   'wood-architecture': ['Spatial design', '3D modeling', 'Drawings'],
   momo: ['Blender', 'Rendering', 'Animation'],
 };
+const archiveIds: Record<string, string> = {
+  bioisosteres: 'R–01',
+  'cellulose-cof': 'R–02',
+  engiflow: 'E–01',
+  chemexam: 'E–02',
+  'wood-architecture': 'C–01',
+  momo: 'C–02',
+};
 const href = `${isZh ? '' : '/en'}${project.path}`;
 ---
 
@@ -43,6 +51,7 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
     <span>{isZh ? '技术示意' : 'Illustration'}</span>
   </div>
   <div class="project-copy">
+    {archiveIds[project.id] && <span class="project-number">{archiveIds[project.id]}</span>}
     <Heading class="work-title">{detail.title} <span class="project-arrow" aria-hidden="true">↗</span></Heading>
     <p>{detail.summary}</p>
     {featured && <p class="featured-contribution">{detail.role}</p>}
@@ -98,6 +107,15 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
 
   .project-copy {
     min-width: 0;
+  }
+
+  .project-number {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
   }
 
   .work-title {
