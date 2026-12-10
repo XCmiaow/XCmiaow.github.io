@@ -1,0 +1,11 @@
+---
+import KnowledgeTopicPage from '../../components/KnowledgeTopicPage.astro';
+import { knowledgeTopics } from '../../lib/knowledgeTopics';
+
+export function getStaticPaths() {
+  return knowledgeTopics.map((topic) => ({ params: { slug: topic.id }, props: { topic } }));
+}
+const { topic } = Astro.props;
+---
+
+<KnowledgeTopicPage lang="zh" {topic} />
