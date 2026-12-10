@@ -41,7 +41,12 @@ const tracks = [
       sessionStorage.setItem('fluxian-intro-seen', '1');
     } catch {}
     overlays.forEach((loader) => {
-      if (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (
+        seen ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.documentElement.dataset.motion === 'off' ||
+        document.documentElement.dataset.motion === 'simple'
+      ) {
         loader.remove();
         return;
       }
