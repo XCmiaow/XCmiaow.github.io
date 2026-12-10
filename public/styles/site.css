@@ -650,15 +650,18 @@ main:focus {
 
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html *,
+  html *::before,
+  html *::after,
+  html::view-transition-group(*),
+  html::view-transition-old(*),
+  html::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
   }
+
   html {
-    scroll-behavior: auto;
+    scroll-behavior: auto !important;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -966,9 +969,8 @@ body.resume-site {
 html[data-motion='off'] *,
 html[data-motion='off'] *::before,
 html[data-motion='off'] *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  animation: none !important;
+  transition: none !important;
 }
 
 html[data-motion='off'] {
@@ -983,8 +985,10 @@ html:is([data-motion='simple'], [data-motion='off']) .fuzzy-text .fuzzy-text__fa
   opacity: 1;
 }
 
-html[data-motion='simple'] .ember-stage * {
-  animation-play-state: paused;
+html[data-motion='simple'] .ember-stage *,
+html[data-motion='simple'] .ember-stage *::before,
+html[data-motion='simple'] .ember-stage *::after {
+  animation: none !important;
 }
 
 html[data-reading-size='small'] :is(.article-page .prose, .course-prose) {
