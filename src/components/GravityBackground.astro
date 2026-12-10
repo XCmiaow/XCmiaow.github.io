@@ -57,9 +57,10 @@ const { profile } = Astro.props;
     });
     document.addEventListener('astro:after-swap', () => {
       sync();
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion !== 'full') return;
-      const targetOpacity = Number(getComputedStyle(background).opacity);
       transition?.cancel();
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'off') return;
+      if (root.dataset.motion === 'simple') return;
+      const targetOpacity = Number(getComputedStyle(background).opacity);
       transition = background.animate([{ opacity: previousOpacity }, { opacity: targetOpacity }], {
         duration: 720,
         easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
