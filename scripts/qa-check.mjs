@@ -106,10 +106,16 @@ async function checkMetadataAndShell(page, route) {
     if (count !== 1) fail(`${route.path}: expected one ${label}, found ${count}`);
   }
 
-  if (printRouteIds.has(route.id)) return;
+  if (printRouteIds.has(route.id)) {
+    if ((await page.locator('.gravity-background[data-gravity-profile="resume"]').count()) !== 1) {
+      fail(`${route.path}: expected a shared background for the screen preview`);
+    }
+    return;
+  }
   const brandShell = route.domain !== 'resume';
   const navSelector = brandShell ? '.sa-nav' : '.site-header';
   const footerSelector = brandShell ? '.sa-footer' : 'footer[role="contentinfo"]';
+  if ((await page.locator('.gravity-background').count()) !== 1) fail(`${route.path}: expected one shared gravity scene`);
   const navCount = await page.locator(navSelector).count();
   const footerCount = await page.locator(footerSelector).count();
   if (footerCount === 1 && /silicon[-\s]?embers|硅基余烬/i.test(await page.locator(footerSelector).innerText())) {
@@ -495,7 +501,7 @@ async function checkInteractions(page) {
   await page.keyboard.press('Escape');
   await page.waitForSelector('#wechat', { state: 'hidden' });
   await page.goto(`${previewBase}/`, { waitUntil: 'load' });
-  if ((await page.locator('.editorial-home .black-hole-scene').count()) !== 1)
+  if ((await page.locator('.gravity-background .black-hole-scene').count()) !== 1)
     fail('Brand home lost its black-hole visual');
   if ((await page.locator('canvas[data-ember-canvas]').count()) !== 1) fail('Brand home lost its ember canvas');
   const homeChildren = page.locator('#main > :not(script)');
