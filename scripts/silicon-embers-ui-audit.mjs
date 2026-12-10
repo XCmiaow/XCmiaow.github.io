@@ -420,10 +420,13 @@ for (const collection of ['data.achievements.map', 'data.skills.map', 'data.rese
 if (!profileSource.includes('href={`${base}/projects`}')) failures.push('ProfilePage must link to the full project archive');
 const baseLayoutSource = read('src/layouts/BaseLayout.astro');
 const navSource = read('src/components/silicon-embers/BrandNav.astro');
-for (const component of ['BrandLockup', 'BrandThemeGlyph']) {
+for (const component of ['BrandLockup', 'HeaderTools']) {
   if (!baseLayoutSource.includes('<' + component) || !navSource.includes('<' + component)) {
     failures.push('Both navigation variants must reuse ' + component);
   }
+}
+if (!read('src/components/HeaderTools.astro').includes('<BrandThemeGlyph') || !read('src/components/HeaderTools.astro').includes('<SearchTrigger')) {
+  failures.push('Header tools must reuse the common theme and search components');
 }
 if (!baseLayoutSource.includes('<SiliconEmbersFooter') || !baseLayoutSource.includes('brandNavigation(lang)')) {
   failures.push('Profile and portfolio pages must reuse the shared footer and navigation data');
