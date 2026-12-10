@@ -29,14 +29,18 @@ const copiedLabel = zh ? '已复制' : 'Copied';
   ids.map((id) => (
     <dialog id={id} class="contact-dialog" data-contact-modal aria-labelledby={id + '-title'}>
       <form method="dialog">
-        <button class="close-dialog" aria-label={zh ? '关闭' : 'Close'}>×</button>
+        <button class="close-dialog" aria-label={zh ? '关闭' : 'Close'}>
+          ×
+        </button>
       </form>
       <h2 id={id + '-title'}>{labels[id]}</h2>
       {id === 'contact-profile' && (
         <>
           <p class="contact-name">{profile.person.name} · 浔川</p>
           <p>{profile.education.school}</p>
-          <p>{profile.education.major} · {profile.education.degree}</p>
+          <p>
+            {profile.education.major} · {profile.education.degree}
+          </p>
           <a href={routePath('profile', lang)} target="_blank" rel="noopener noreferrer">
             {zh ? '查看完整个人档案 ↗' : 'Open full profile ↗'}
           </a>
@@ -82,7 +86,9 @@ const copiedLabel = zh ? '已复制' : 'Copied';
           />
           <p>{zh ? '微信扫一扫，或长按识别二维码。' : 'Scan or long-press the code in WeChat.'}</p>
           <a
-            href={id === 'study-wechat' ? '/assets/contacts/wechat-personal.svg' : '/assets/contacts/wechat-support.svg'}
+            href={
+              id === 'study-wechat' ? '/assets/contacts/wechat-personal.svg' : '/assets/contacts/wechat-support.svg'
+            }
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -185,8 +191,8 @@ const copiedLabel = zh ? '已复制' : 'Copied';
     overflow: auto;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: var(--coal);
-    color: var(--paper);
+    background: var(--bg);
+    color: var(--ink);
     text-align: center;
   }
 
@@ -234,6 +240,15 @@ const copiedLabel = zh ? '已复制' : 'Copied';
     color: inherit;
     text-decoration: underline;
     font-size: var(--text-small);
+  }
+
+  .contact-dialog :global(.copy-control) {
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink);
   }
 
   .close-dialog {
