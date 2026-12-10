@@ -172,6 +172,9 @@ const copy = isZh
                     >
                       {copy.download} ↓
                     </a>
+                    <button type="button" data-study-favorite={item.href} aria-pressed="false" hidden>
+                      {isZh ? '收藏' : 'Save'}
+                    </button>
                     <button type="button" data-study-save={item.href} hidden>
                       {isZh ? '离线保存' : 'Save offline'}
                     </button>
