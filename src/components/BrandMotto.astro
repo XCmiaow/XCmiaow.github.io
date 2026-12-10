@@ -1,10 +1,12 @@
 <figure class="motto">
-  <blockquote lang="en">We must know.<br />We shall know.</blockquote>
+  <blockquote lang="en">We must know. We shall know.</blockquote>
   <figcaption lang="en">— David Hilbert</figcaption>
 </figure>
 
 <style>
   .motto {
+    width: fit-content;
+    max-width: 100%;
     margin: 0;
     color: var(--muted);
     font-family: var(--font-serif);
@@ -18,18 +20,20 @@
     border: 0;
     background: none;
     font-style: italic;
+    white-space: nowrap;
   }
 
   figcaption {
     margin-top: 4px;
     font-size: 0.82em;
     font-style: normal;
+    text-align: right;
   }
 
   @media (max-width: 480px) {
     .motto {
       margin: 0 0 10px;
-      font-size: 0.9rem;
+      font-size: clamp(0.75rem, 3.45vw, 0.95rem);
       line-height: 1.6;
     }
   }
