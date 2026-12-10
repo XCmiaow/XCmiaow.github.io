@@ -1,5 +1,5 @@
 ---
-import FluxianMark from '../FluxianMark.astro';
+import BrandLockup from '../BrandLockup.astro';
 import SearchTrigger from '../SearchTrigger.astro';
 import type { SiliconEmbersNavCopy } from '../../data/siliconEmbersHome';
 
@@ -20,12 +20,9 @@ const isActive = (href: string) => {
 };
 ---
 
-<header class="sa-nav" data-home={isHome} aria-label={copy.htmlLabel}>
+<header class="sa-nav fx-masthead" data-home={isHome} aria-label={copy.htmlLabel}>
   <a class="sa-brand" href={copy.homeHref} aria-label={copy.brand} aria-current={isHome ? 'page' : undefined}>
-    <span class="brand-mark">
-      <FluxianMark size={30} />
-    </span>
-    <span class="brand-name">{copy.brand}</span>
+    <BrandLockup name={copy.brand} />
   </a>
   <nav aria-label={copy.navLabel}>
     {
@@ -64,40 +61,12 @@ const isActive = (href: string) => {
     border-bottom: 1px solid var(--line);
   }
 
-  .sa-nav::after {
-    content: '';
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 2rem;
-    height: 1px;
-    background: var(--ember-strong);
-  }
-
   .sa-brand {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
     gap: var(--space-3);
     text-decoration: none;
-  }
-
-  .brand-mark {
-    display: grid;
-    width: 38px;
-    height: 38px;
-    place-items: center;
-    overflow: hidden;
-    flex-shrink: 0;
-    color: var(--paper);
-  }
-
-  .brand-name {
-    color: var(--paper);
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    font-weight: 400;
-    letter-spacing: 0.15em;
   }
 
   nav {
@@ -275,20 +244,14 @@ const isActive = (href: string) => {
       min-width: 44px;
     }
 
-    .sa-nav[data-home='true'] .brand-mark {
-      width: 28px;
-      height: 28px;
-    }
-
     .sa-nav[data-home='true'] .sa-brand {
+      --brand-mark-size: 28px;
+      --brand-name-size: 0.84rem;
+      --brand-name-tracking: 0.085em;
       min-width: 0;
       gap: 6px;
     }
 
-    .sa-nav[data-home='true'] .brand-name {
-      font-size: 0.84rem;
-      letter-spacing: 0.085em;
-    }
   }
 
   @media (max-width: 360px) {
