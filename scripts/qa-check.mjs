@@ -614,6 +614,11 @@ async function checkPersistentNavigation(page) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(previewBase + '/', { waitUntil: 'load' });
   await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.emberReady === 'true');
+  await page.evaluate(() => scrollTo({ top: 700, behavior: 'instant' }));
+  await page.waitForSelector('.fx-masthead[data-scroll-hidden]', { state: 'attached' });
+  await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+  await page.waitForSelector('.fx-masthead:not([data-scroll-hidden])', { state: 'attached' });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await page.evaluate(() => {
     window.__gravityNode = document.querySelector('.gravity-background');
     window.__gravityCanvas = document.querySelector('[data-ember-canvas]');
@@ -622,6 +627,7 @@ async function checkPersistentNavigation(page) {
   await page.locator('.sidebar-contact a[href*="profile"]').first().click();
   await page.waitForURL(/\/profile\/?$/);
   await page.locator('.profile-layout').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => document.querySelector('[data-command-open]')?.hidden === false);
   if (!await page.evaluate(() =>
     window.__gravityNode === document.querySelector('.gravity-background') &&
     window.__gravityCanvas === document.querySelector('[data-ember-canvas]') &&
