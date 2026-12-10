@@ -97,124 +97,38 @@ async function checkDarkRoute(page, route, options = {}) {
 }
 
 async function checkBrandHomeBounds(page) {
-  const viewports = [
-    { width: 360, height: 800 },
-    { width: 390, height: 844 },
-    { width: 768, height: 1024 },
-    { width: 1024, height: 1000 },
-    { width: 1440, height: 1100 },
-  ];
-  const expectedSceneWidths = new Map([
-    [360, 280.8],
-    [390, 304.2],
-    [768, 384],
-    [1024, 430.08],
-    [1440, 560],
-  ]);
-  const homeRoutes = ['/observatory/', '/en/observatory/'];
-  const intersects = (a, b) =>
-    a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2;
-
-  for (const route of homeRoutes) {
-    for (const { width, height } of viewports) {
-      await page.setViewportSize({ width, height });
-      await page.goto(`${base}${route}`, { waitUntil: 'load' });
+  for (const [retired, home] of [['/observatory/', '/'], ['/en/observatory/', '/en/']]) {
+    await page.goto(base + retired, { waitUntil: 'load' });
+    await page.waitForURL(base + home);
+    if (await page.locator('a[href$="/observatory/"]').count()) fail(home + ': retired observatory is linked');
+  }
+  for (const route of ['/', '/en/']) {
+    for (const width of [360, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(base + route, { waitUntil: 'load' });
       await waitForSettledPage(page);
-      const geometry = await page.evaluate(() => {
-        const readRect = (selector) => {
-          const rect = document.querySelector(selector)?.getBoundingClientRect();
-          return (
-            rect && {
-              left: rect.left,
-              right: rect.right,
-              top: rect.top,
-              bottom: rect.bottom,
-              width: rect.width,
-            }
-          );
-        };
-        return {
-          viewport: innerWidth,
-          scrollWidth: document.documentElement.scrollWidth,
-          hero: readRect('.ember-hero'),
-          stage: readRect('.ember-stage'),
-          scene: readRect('.black-hole-scene'),
-          primary: readRect('.hero-primary'),
-          secondary: readRect('.hero-secondary'),
-          photonRing: readRect('.photon-ring'),
-          horizon: readRect('.event-horizon'),
-          photonMask: getComputedStyle(document.querySelector('.photon-ring')).maskImage,
-          accretionDisc: readRect('.disc-front'),
-        };
-      });
-      if (!geometry.hero || !geometry.stage || !geometry.scene || !geometry.primary || !geometry.secondary) {
-        fail(`${route} ${width}px is missing home-stage geometry`);
-        continue;
-      }
-      if (geometry.scrollWidth > geometry.viewport + 1) fail(`${route} ${width}px has horizontal overflow`);
-      if (geometry.stage.left < geometry.hero.left - 1 || geometry.stage.right > geometry.hero.right + 1) {
-        fail(`${route} ${width}px gravity stage leaves the hero`);
-      }
-      if (geometry.scene.left < geometry.hero.left - 1 || geometry.scene.right > geometry.hero.right + 1) {
-        fail(`${route} ${width}px black-hole scene leaves the hero`);
-      }
-      const heroCenterX = (geometry.hero.left + geometry.hero.right) / 2;
-      const heroCenterY = (geometry.hero.top + geometry.hero.bottom) / 2;
-      const sceneCenterX = (geometry.scene.left + geometry.scene.right) / 2;
-      const sceneCenterY = (geometry.scene.top + geometry.scene.bottom) / 2;
-      if (Math.abs(heroCenterX - sceneCenterX) > 2 || Math.abs(heroCenterY - sceneCenterY) > 2) {
-        fail(`${route} ${width}px black hole is not centered`);
-      }
-      const minimumSceneWidth = width >= 1200 ? 540 : width === 390 ? 285 : 0;
-      if (minimumSceneWidth && geometry.scene.width < minimumSceneWidth) {
-        fail(`${route} ${width}px black hole is too small`);
-      }
-      const expectedSceneWidth = expectedSceneWidths.get(width);
-      if (expectedSceneWidth && Math.abs(geometry.scene.width - expectedSceneWidth) > 2) {
-        fail(`${route} ${width}px changed the black-hole scene width to ${geometry.scene.width.toFixed(1)}px`);
-      }
-      if (!geometry.horizon || Math.abs(geometry.horizon.width / geometry.scene.width - 0.377) > 0.002) {
-        fail(`${route} ${width}px shadow must be 30% larger without resizing the scene or disc`);
-      }
-      if (Math.abs(geometry.hero.bottom - height) > 4) {
-        fail(`${route} ${width}px hero does not end at the first viewport`);
-      }
-      if (
-        geometry.photonRing &&
-        (intersects(geometry.primary, geometry.photonRing) || intersects(geometry.secondary, geometry.photonRing))
-      ) {
-        fail(`${route} ${width}px hero copy overlaps the photon ring`);
-      }
-      if (geometry.accretionDisc) {
-        const visibleDiscWidth =
-          Math.min(geometry.accretionDisc.right, geometry.hero.right) -
-          Math.max(geometry.accretionDisc.left, geometry.hero.left);
-        if (visibleDiscWidth / geometry.accretionDisc.width < 0.96) {
-          fail(`${route} ${width}px accretion disc is visibly clipped`);
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
+        const geometry = await page.evaluate(() => {
+          const background = document.querySelector('.gravity-background');
+          const scene = document.querySelector('.black-hole-scene');
+          const horizon = document.querySelector('.event-horizon');
+          const box = scene?.getBoundingClientRect();
+          return {
+            count: document.querySelectorAll('.black-hole-scene').length,
+            centered: !!box && Math.abs(box.left + box.width / 2 - innerWidth / 2) <= 3 && Math.abs(box.top + box.height / 2 - innerHeight / 2) <= 3,
+            shadowRatio: box ? horizon.getBoundingClientRect().width / box.width : 0,
+            opacity: background ? Number(getComputedStyle(background).opacity) : 0,
+            overflow: document.documentElement.scrollWidth > innerWidth + 1,
+            passThrough: background && getComputedStyle(background).pointerEvents === 'none',
+          };
+        });
+        const expectedOpacity = width <= 900 ? (theme === 'dark' ? 0.53 : 0.25) : (theme === 'dark' ? 0.75 : 0.36);
+        if (geometry.count !== 1 || !geometry.centered || !geometry.passThrough || geometry.overflow || Math.abs(geometry.shadowRatio - 0.377) > 0.002 || Math.abs(geometry.opacity - expectedOpacity) > 0.01) {
+          fail(`${route} ${width}px ${theme} invalid homepage gravity field: ${JSON.stringify(geometry)}`);
         }
+        checks.push({ route, width, theme, gravity: geometry });
       }
-      if (!geometry.photonMask.includes('closest-side')) {
-        fail(`${route} ${width}px photon mask needs an explicit closest-side radius outside the shadow`);
-      }
-      const annulusStart = geometry.photonMask.match(/rgb\(0,\s*0,\s*0\)\s+([\d.]+)%/);
-      if (
-        !annulusStart ||
-        !geometry.photonRing ||
-        !geometry.horizon ||
-        (geometry.photonRing.width * Number(annulusStart[1])) / 100 <= geometry.horizon.width
-      ) {
-        fail(`${route} ${width}px the photon annulus is hidden inside the shadow`);
-      }
-      checks.push({
-        route,
-        width,
-        height,
-        sceneWidth: geometry.scene.width,
-        shadowWidth: geometry.horizon?.width,
-        gravityBounds: 'ok',
-        gravityCenter: 'ok',
-        copyClearance: 'ok',
-      });
     }
   }
 }
@@ -225,11 +139,13 @@ async function checkAccretionOcclusion(browser) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       for (const theme of ['dark', 'light']) {
-        await page.goto(`${base}/observatory/`, { waitUntil: 'load' });
+        await page.goto(`${base}/`, { waitUntil: 'load' });
         await waitForSettledPage(page);
         await page.evaluate((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
         await page.addStyleTag({
           content: `* { transition: none !important; }
+            .gravity-background { opacity: 1 !important; }
+            .editorial-identity, .editorial-content, .sa-nav, .sa-footer { visibility: hidden !important; }
             .depth-far, .depth-fluid, [data-ember-canvas], .depth-near { visibility: hidden !important; }`,
         });
         const scene = page.locator('.black-hole-scene');
@@ -351,7 +267,7 @@ async function checkEmberAnimationHotPath(browser) {
     });
     await probePage.route('https://cloud.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
     await probePage.route('https://gateway.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
-    await probePage.goto(`${base}/observatory/`, { waitUntil: 'load' });
+    await probePage.goto(`${base}/`, { waitUntil: 'load' });
     await waitForSettledPage(probePage);
     await probePage.waitForFunction(
       () => document.querySelector('[data-ember-canvas]')?.getAttribute('data-ember-ready') === 'true',
@@ -400,18 +316,16 @@ async function checkEmberAnimationHotPath(browser) {
     if (visibleFrames < 2) fail('ember canvas does not animate while visible');
 
     await probePage.evaluate(() => {
-      const spacer = document.createElement('div');
-      spacer.dataset.emberTestSpacer = '';
-      spacer.style.height = '120vh';
-      document.body.append(spacer);
-      window.scrollTo(0, document.documentElement.scrollHeight);
+      document.querySelector('.gravity-background').style.transform = 'translateY(-200vh)';
     });
     await probePage.waitForFunction(() => document.querySelector('.ember-stage')?.getBoundingClientRect().bottom <= 0);
     if (!(await waitForCanvasIdle())) fail('ember canvas did not become idle after leaving the viewport');
     const offscreenFrames = await sampleFrameCount();
     if (offscreenFrames !== 0) fail(`ember canvas drew ${offscreenFrames} frames while offscreen`);
 
-    await probePage.evaluate(() => window.scrollTo(0, 0));
+    await probePage.evaluate(() => {
+      document.querySelector('.gravity-background').style.transform = '';
+    });
     await probePage.waitForFunction(() => {
       const rect = document.querySelector('.ember-stage')?.getBoundingClientRect();
       return rect && rect.top < innerHeight && rect.bottom > 0;
@@ -469,7 +383,7 @@ async function checkEmberParticlePresence(browser) {
       { width: 390, height: 844 },
     ]) {
       await particlePage.setViewportSize(viewport);
-      await particlePage.goto(`${base}/observatory/`, { waitUntil: 'load' });
+      await particlePage.goto(`${base}/`, { waitUntil: 'load' });
       await waitForSettledPage(particlePage);
       await particlePage.waitForFunction(
         () => document.querySelector('[data-ember-canvas]')?.getAttribute('data-ember-ready') === 'true',
@@ -560,7 +474,7 @@ async function checkEmberFrameBudget(browser) {
     try {
       await samplePage.route('https://cloud.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
       await samplePage.route('https://gateway.umami.is/**', (route) => route.fulfill({ status: 204, body: '' }));
-      await samplePage.goto(`${base}/observatory/`, { waitUntil: 'load' });
+      await samplePage.goto(`${base}/`, { waitUntil: 'load' });
       await waitForSettledPage(samplePage);
       await samplePage.bringToFront();
       await samplePage.locator('[data-ember-ready]').waitFor();

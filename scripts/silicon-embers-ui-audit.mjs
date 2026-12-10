@@ -133,10 +133,17 @@ for (const removedHomeDependency of [
 if ((homeSource.match(/<EmberField\b/g) ?? []).length !== 1 || !homeSource.includes('editorial-home')) {
   failures.push('brand home must render one central gravity background and editorial content');
 }
-for (const relative of ['src/pages/observatory.astro', 'src/pages/en/observatory.astro']) {
-  if ((read(relative).match(/<EmberHero\b/g) ?? []).length !== 1) {
-    failures.push(`${relative}: full gravity study is missing`);
+for (const [relative, destination] of [
+  ['src/pages/observatory.astro', '/'],
+  ['src/pages/en/observatory.astro', '/en/'],
+]) {
+  const source = read(relative);
+  if (!source.includes(`Astro.redirect('${destination}', 301)`) || source.includes('<EmberHero')) {
+    failures.push(`${relative}: retired observatory must redirect to the localized homepage`);
   }
+}
+if (homeSource.includes("routePath('observatory'")) {
+  failures.push('Home must not advertise the retired observatory');
 }
 
 const editorialComponents = [

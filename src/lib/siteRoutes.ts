@@ -4,7 +4,6 @@ export type SiteLang = 'zh' | 'en';
 
 export const routeIds = [
   'brand-home',
-  'observatory',
   'profile',
   'projects',
   'bioisosteres',

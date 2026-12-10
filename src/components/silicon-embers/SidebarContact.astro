@@ -46,7 +46,9 @@ const items = [
           aria-haspopup={item.icon === 'wecom' || item.icon === 'wechat' ? 'dialog' : undefined}
         >
           <ContactIcon icon={item.icon} />
-          <span class="contact-label" aria-hidden="true">{item.short}</span>
+          <span class="contact-label" aria-hidden="true">
+            {item.short}
+          </span>
         </a>
       ))
     }

@@ -145,9 +145,6 @@ const sections = [
         <a class="editorial-entry" href={`${coursePaths[lang]}/`}>
           <h3>{isZh ? 'AI 编程与科研效率' : 'AI programming and research efficiency'} ↗</h3>
         </a>
-        <a class="editorial-entry" href={routePath('observatory', lang)}>
-          <h3>{isZh ? '视觉实验：引力场' : 'Visual study: gravity field'} ↗</h3>
-        </a>
       </div>
     </section>
   </div>
@@ -207,12 +204,12 @@ const sections = [
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    --gravity-strength: 0.3;
+    --gravity-strength: 0.36;
     opacity: var(--gravity-strength);
   }
 
   :global(html[data-theme='dark']) .gravity-background {
-    --gravity-strength: 0.67;
+    --gravity-strength: 0.75;
   }
 
   .editorial-identity {
@@ -474,11 +471,11 @@ const sections = [
     }
 
     .gravity-background {
-      --gravity-strength: 0.2;
+      --gravity-strength: 0.25;
     }
 
     :global(html[data-theme='dark']) .gravity-background {
-      --gravity-strength: 0.46;
+      --gravity-strength: 0.53;
     }
   }
 
