@@ -46,7 +46,7 @@ const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
       <nav class="nav-links" id="navLinks" aria-label={isZh ? '个人站导航' : 'Profile navigation'}>
         <a href={`${routePath('brand-home', lang)}#about`}>{isZh ? '关于' : 'About'}</a>
         <a href={`${routePath('brand-home', lang)}#works`}>{isZh ? '作品' : 'Projects'}</a>
-        <a href={routePath('resources', lang)}>{isZh ? '复习资料' : 'Study archive'}</a>
+        <a href={routePath('resources', lang)}>{isZh ? '资源' : 'Resources'}</a>
         <a class="mobile-link" href={routePath('resume-onepage', lang)}>{labels.onepage}</a>
         <a class="mobile-link" href={`${routePath('brand-home', lang)}#contact`}>{labels.contact}</a>
       </nav>

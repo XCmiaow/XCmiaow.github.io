@@ -112,6 +112,9 @@ async function checkMetadataAndShell(page, route) {
   const footerSelector = brandShell ? '.sa-footer' : 'footer[role="contentinfo"]';
   const navCount = await page.locator(navSelector).count();
   const footerCount = await page.locator(footerSelector).count();
+  if (footerCount === 1 && /silicon[-\s]?embers|硅基余烬/i.test(await page.locator(footerSelector).innerText())) {
+    fail(`${route.path}: legacy brand remains in public footer`);
+  }
   if (navCount !== 1) fail(`${route.path}: expected one shared navigation, found ${navCount}`);
   if (footerCount !== 1) fail(`${route.path}: expected one shared footer, found ${footerCount}`);
 }

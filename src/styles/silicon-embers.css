@@ -550,15 +550,21 @@ html[data-theme='dark'] body.silicon-embers-document {
   background: transparent;
   background-image: linear-gradient(currentColor, currentColor), linear-gradient(var(--line), var(--line));
   background-repeat: no-repeat;
-  background-position: left bottom, left bottom;
-  background-size: 24% 1px, 100% 1px;
+  background-position:
+    left bottom,
+    left bottom;
+  background-size:
+    24% 1px,
+    100% 1px;
   transform: none;
   color: var(--paper);
 }
 
 .sa-shell a.sa-control.fx-action.primary:hover,
 .sa-shell a.sa-control.fx-action.primary:focus-visible {
-  background-size: 100% 1px, 100% 1px;
+  background-size:
+    100% 1px,
+    100% 1px;
 }
 
 .sa-shell a.sa-control.fx-action.primary::after {
