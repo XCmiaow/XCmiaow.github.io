@@ -27,8 +27,27 @@ mountOnPage((signal) => {
   const count = panel.querySelector<HTMLElement>('[data-offline-count]');
   const list = panel.querySelector<HTMLUListElement>('[data-offline-list]');
   const status = panel.querySelector<HTMLElement>('[data-offline-status]');
-  if (!count || !list || !status) return;
+  const query = panel.querySelector<HTMLInputElement>('[data-offline-query]');
+  const usage = panel.querySelector<HTMLElement>('[data-offline-usage]');
+  const empty = panel.querySelector<HTMLElement>('[data-offline-empty]');
+  if (!count || !list || !status || !query || !usage || !empty) return;
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-study-save]')];
+
+  const formatBytes = (bytes: number) => {
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MiB';
+    if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KiB';
+    return bytes + ' B';
+  };
+  const filter = () => {
+    const term = query.value.normalize('NFKC').trim().toLowerCase();
+    let shown = 0;
+    for (const row of list.querySelectorAll('li')) {
+      row.hidden = !(row.dataset.search ?? '').includes(term);
+      if (!row.hidden) shown++;
+    }
+    empty.hidden = shown > 0;
+  };
+  query.addEventListener('input', filter, { signal });
 
   const init = async () => {
     const registration = await navigator.serviceWorker.ready;
@@ -48,6 +67,8 @@ mountOnPage((signal) => {
       const urls = new Set(keys.map((key) => key.url));
       count.textContent = zh ? `已保存 ${keys.length} 份资料` : `${keys.length} saved files`;
       list.replaceChildren();
+      let total = 0;
+      let unknown = 0;
       for (const request of keys) {
         const row = document.createElement('li');
         const link = document.createElement('a');
@@ -56,6 +77,17 @@ mountOnPage((signal) => {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.textContent = decodeURIComponent(url.pathname.split('/').at(-1) ?? url.pathname);
+        row.dataset.search = decodeURIComponent(url.pathname).normalize('NFKC').toLowerCase();
+        const response = await cache.match(request);
+        const header = response?.headers.get('Content-Length');
+        const encoding = response?.headers.get('Content-Encoding');
+        const length = header && (!encoding || encoding === 'identity') ? Number(header) : NaN;
+        if (Number.isSafeInteger(length) && length >= 0) {
+          total += length;
+          link.textContent += ' · ' + formatBytes(length);
+        } else {
+          unknown++;
+        }
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.textContent = zh ? '删除离线副本' : 'Remove offline copy';
@@ -63,6 +95,10 @@ mountOnPage((signal) => {
         row.append(link, remove);
         list.append(row);
       }
+      usage.textContent = zh
+        ? `文件标称容量 ${formatBytes(total)}${unknown ? `（另有 ${unknown} 份大小未知）` : ''}`
+        : `Reported file size ${formatBytes(total)}${unknown ? ` (${unknown} unknown)` : ''}`;
+      filter();
       for (const button of buttons) {
         const saved = urls.has(new URL(button.dataset.studySave ?? '', location.href).href);
         button.hidden = false;
@@ -107,6 +143,21 @@ mountOnPage((signal) => {
         { signal },
       );
     }
+    panel.querySelector('[data-offline-clear-runtime]')?.addEventListener(
+      'click',
+      async () => {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter((key) => /^fluxian-runtime-v\d+$/.test(key)).map((key) => caches.delete(key)));
+          status.textContent = zh
+            ? '临时缓存已清理，离线资料及收藏保持不变。'
+            : 'Temporary cache cleared. Saved files and favorites are unchanged.';
+        } catch {
+          status.textContent = zh ? '无法清理临时缓存。' : 'Could not clear temporary cache.';
+        }
+      },
+      { signal },
+    );
     await refresh();
   };
   void init().catch(() => {
