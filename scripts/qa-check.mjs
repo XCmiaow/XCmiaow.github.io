@@ -113,7 +113,7 @@ async function checkMetadataAndShell(page, route) {
     return;
   }
   const brandShell = route.domain !== 'resume';
-  const navSelector = brandShell ? '.sa-nav' : '.site-header';
+  const navSelector = '.sa-nav';
   const footerSelector = brandShell ? '.sa-footer' : 'footer[role="contentinfo"]';
   if ((await page.locator('.gravity-background').count()) !== 1) fail(`${route.path}: expected one shared gravity scene`);
   const navCount = await page.locator(navSelector).count();
@@ -122,7 +122,25 @@ async function checkMetadataAndShell(page, route) {
     fail(`${route.path}: legacy brand remains in public footer`);
   }
   if (navCount !== 1) fail(`${route.path}: expected one shared navigation, found ${navCount}`);
+  if (navCount === 1) {
+    const header = page.locator(navSelector);
+    if ((await header.locator('nav a').filter({ hasText: /^\s*(主站|Home)\s*$/ }).count()) !== 1)
+      fail(`${route.path}: expected a labeled home navigation entry`);
+    const controls = await header.locator('.fx-header-tools').evaluate((el) => {
+      const theme = el.querySelector('[data-theme-toggle]');
+      const search = el.querySelector('[data-command-open]');
+      return !!theme && !!search && !!(theme.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    if (!controls) fail(`${route.path}: search must follow the theme switch`);
+  }
   if (footerCount !== 1) fail(`${route.path}: expected one shared footer, found ${footerCount}`);
+  else {
+    const copyright = await page.locator(footerSelector + ' .footer-note').evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { centered: style.textAlign === 'center', size: parseFloat(style.fontSize) };
+    });
+    if (!copyright.centered || copyright.size < 16) fail(`${route.path}: copyright is not enlarged and centered`);
+  }
 }
 
 async function checkRoute(page, route) {
@@ -169,6 +187,9 @@ async function checkRoute(page, route) {
     if (!typography.latin || !typography.italic || !typography.chinese || !typography.body.includes('Source Serif 4 Variable')) {
       fail(`${route.path}: self-hosted serif fonts did not load: ${JSON.stringify(typography)}`);
     }
+  }
+  if (route.id === 'brand-home' && (await page.locator('.motto blockquote').innerText()) !== 'We must know. We shall know.') {
+    fail(`${route.path}: the motto must be on one line`);
   }
   if (route.id === 'brand-home' && !(await page.locator('.motto figcaption').innerText()).includes('David Hilbert')) {
     fail(`${route.path}: motto lacks author attribution`);
@@ -364,6 +385,30 @@ async function checkStudyLibrary(page) {
     if ((await page.locator('main h1').count()) !== 1 || (await page.locator('.resource-groups, .resource-row').count())) fail('Resource page contains obsolete sections');
     if (new URL(page.url()).pathname.replace(/\/$/, '') !== prefix + '/resources') fail('Study archive must open /resources');
     await page.locator('[data-study-query]').waitFor({ state: 'visible' });
+    const personal = page.locator('.sa-footer [data-personal-wechat]');
+    if ((await personal.count()) !== 1) fail('Study archive must expose one personal WeChat contact');
+    await personal.click();
+    await page.locator('#study-wechat[open]').waitFor();
+    await page.waitForFunction(() => {
+      const img = document.querySelector('#study-wechat img');
+      return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+    });
+    if (await page.locator('#study-support[open]').count()) fail('Personal WeChat opened the support dialog');
+    await page.keyboard.press('Escape');
+    await page.locator('#study-wechat').waitFor({ state: 'hidden' });
+    const support = page.locator('.sa-footer [data-support-open]');
+    if ((await support.count()) !== 1) fail('Study archive must expose one voluntary support link');
+    await support.click();
+    await page.locator('#study-support[open]').waitFor();
+    const qrLoaded = await page.locator('#study-support img').evaluate((img) => img.complete && img.naturalWidth > 0);
+    if (!qrLoaded) {
+      await page.waitForFunction(() => {
+        const img = document.querySelector('#study-support img');
+        return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+      });
+    }
+    await page.keyboard.press('Escape');
+    await page.locator('#study-support').waitFor({ state: 'hidden' });
     const total = await page.locator('[data-study-file]').count();
     await page.locator('[data-study-query]').fill('___fluxian_no_match___');
     if (await page.locator('[data-study-file]:visible').count()) fail('Study search failed to filter');
@@ -439,7 +484,7 @@ async function checkMobileContactRow(page) {
 
 async function checkInteractions(page) {
   await page.goto(`${previewBase}/`, { waitUntil: 'load' });
-  await page.locator('.sa-nav a[href="/en/"]').click();
+  await page.locator('.sa-nav .language-link[href="/en/"]').click();
   await page.waitForURL(`${previewBase}/en/`);
 
   await page.goto(`${previewBase}/profile`, { waitUntil: 'load' });

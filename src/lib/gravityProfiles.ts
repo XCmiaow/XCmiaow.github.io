@@ -1,13 +1,13 @@
-// One source of truth for the relative intensity of the public site's gravity scene.
+// Every public screen uses the same scene intensity; keys retain semantic route metadata.
 export const gravityProfiles = {
   home: 1,
-  portfolio: 0.85,
-  project: 0.65,
-  profile: 0.75,
-  writing: 0.6,
-  article: 0.35,
-  resources: 0.45,
-  resume: 0.25,
+  portfolio: 1,
+  project: 1,
+  profile: 1,
+  writing: 1,
+  article: 1,
+  resources: 1,
+  resume: 1,
 } as const;
 
 export type GravityProfile = keyof typeof gravityProfiles;

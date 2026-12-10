@@ -5,6 +5,12 @@
   mountOnPage((signal) => {
     const header = document.querySelector<HTMLElement>('.fx-masthead');
     if (!header) return;
+    const root = document.documentElement;
+    const measureHeader = () => root.style.setProperty('--fx-header-height', `${header.offsetHeight}px`);
+    const observer = new ResizeObserver(measureHeader);
+    observer.observe(header);
+    measureHeader();
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
     let previous = Math.max(0, scrollY);
     let anchor = previous;
     let direction = 0;

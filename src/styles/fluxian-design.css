@@ -331,7 +331,7 @@
 }
 
 .resume-site .fx-masthead::after {
-  inset-inline-start: max(var(--site-gutter), calc((100% - var(--editorial-width)) / 2));
+  inset-inline-start: 0;
 }
 
 .fx-masthead :is(.nav-links, nav) a {
@@ -343,7 +343,7 @@
 }
 
 .fx-footer {
-  text-align: start;
+  text-align: center;
   background: none;
 }
 
@@ -378,6 +378,7 @@
   --fx-glass-01: 6px;
   --fx-glass-02: 12px;
   --fx-glass-03: 20px;
+  --fx-header-height: var(--brand-masthead-height);
 }
 
 .fx-masthead {
@@ -455,4 +456,18 @@ html[data-motion='off']::view-transition-new(*) {
     max-width: 100%;
     overflow-x: auto;
   }
+}
+
+/* The main site's frame and motion vocabulary applies to both public shells. */
+.fx-masthead :is(.primary-link, .nav-links a, .language-link) {
+  white-space: nowrap;
+}
+
+.fx-header-tools :is(.fx-theme-toggle, .search-trigger) {
+  flex: 0 0 44px;
+  transition: color var(--fx-motion-hover) var(--fx-ease);
+}
+
+.fx-footer .footer-note {
+  text-align: center;
 }

@@ -160,10 +160,9 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
 
   const resize = () => {
     const rect = host.getBoundingClientRect();
-    const interior = sharedBackground && sharedBackground.getAttribute('data-gravity-profile') !== 'home';
     const lowPower =
       window.innerWidth <= 720 || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
-    const ratio = Math.min(window.devicePixelRatio || 1, interior && lowPower ? 1 : 1.5);
+    const ratio = Math.min(window.devicePixelRatio || 1, sharedBackground && lowPower ? 1 : 1.5);
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
     updateGravityField(rect);

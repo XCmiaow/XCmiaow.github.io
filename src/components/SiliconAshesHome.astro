@@ -235,7 +235,7 @@ const sections = [
     font-family: var(--font-display);
     font-weight: 500;
     margin: 4px 0 24px;
-    font-size: 1.8rem;
+    font-size: clamp(2.1rem, 3.1vw, 2.5rem);
     letter-spacing: 0.22em;
   }
 
@@ -413,7 +413,7 @@ const sections = [
     }
 
     :global(body:has(.sa-nav:not([data-scroll-hidden]))) .section-dock[data-docked] {
-      --home-dock-top: calc(64px + env(safe-area-inset-top, 0px));
+      --home-dock-top: calc(var(--fx-header-height, 100px) + env(safe-area-inset-top, 0px));
     }
 
     .section-dock[data-docked] .section-links {
@@ -479,7 +479,7 @@ const sections = [
     }
 
     .pen-name {
-      font-size: 1.35rem;
+      font-size: 1.85rem;
       margin: 3px 0 14px;
     }
 

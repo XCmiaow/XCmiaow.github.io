@@ -4,37 +4,10 @@
   --font-mono: inherit;
 }
 
-html:has(.silicon-embers-document) {
-  scroll-behavior: smooth;
-  background:
-    radial-gradient(circle at 14% 12%, rgba(240, 179, 90, 0.08), transparent 34rem),
-    radial-gradient(circle at 82% 72%, rgba(142, 79, 53, 0.04), transparent 38rem),
-    linear-gradient(180deg, #f4f1ea 0%, #ede9e1 100%);
-}
-
-html[data-theme='dark']:has(.silicon-embers-document) {
-  background:
-    radial-gradient(circle at 78% 12%, rgba(240, 179, 90, 0.09), transparent 36rem),
-    radial-gradient(circle at 12% 84%, rgba(142, 79, 53, 0.12), transparent 34rem),
-    linear-gradient(180deg, #060809 0%, #14171a 100%);
-}
-
 body.silicon-embers-document {
   margin: 0;
-  background:
-    radial-gradient(circle at 14% 12%, rgba(240, 179, 90, 0.24), transparent 34rem),
-    radial-gradient(circle at 82% 72%, rgba(142, 79, 53, 0.14), transparent 38rem),
-    linear-gradient(180deg, #f4f1ea 0%, #ede9e1 100%);
-  color: #161a1d;
-  font-family: var(--font-sans);
-}
-
-html[data-theme='dark'] body.silicon-embers-document {
-  background:
-    radial-gradient(circle at 78% 12%, rgba(240, 179, 90, 0.09), transparent 36rem),
-    radial-gradient(circle at 12% 84%, rgba(142, 79, 53, 0.12), transparent 34rem),
-    linear-gradient(180deg, #060809 0%, #14171a 100%);
-  color: #e6d8bc;
+  color: var(--ink);
+  font-family: var(--font-body);
 }
 
 *,
@@ -64,10 +37,7 @@ html[data-theme='dark'] body.silicon-embers-document {
   position: relative;
   min-height: 100dvh;
   overflow-x: clip;
-  background:
-    radial-gradient(circle at 76% 7%, color-mix(in srgb, var(--amber) 8%, transparent), transparent 29rem),
-    radial-gradient(circle at 12% 76%, color-mix(in srgb, var(--rust) 6%, transparent), transparent 32rem),
-    linear-gradient(180deg, var(--coal), var(--coal-2) 52%, var(--coal));
+  background: transparent;
 }
 
 :root[data-theme='dark'] .sa-shell,
@@ -89,54 +59,11 @@ html[data-theme='dark'] body.silicon-embers-document {
   --rule-fine: color-mix(in srgb, var(--paper) 13%, transparent);
   --meta-size: 0.72rem;
 
-  background:
-    radial-gradient(circle at 77% 8%, color-mix(in srgb, var(--amber) 10%, transparent), transparent 31rem),
-    radial-gradient(circle at 16% 78%, color-mix(in srgb, var(--rust) 7%, transparent), transparent 34rem),
-    linear-gradient(180deg, #080a0b 0%, #161a1d 50%, #080a0b 100%);
+  background: transparent;
 }
 
 .sa-shell a {
   color: inherit;
-}
-
-.sa-shell::before,
-.sa-shell::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.sa-shell::before {
-  opacity: 0.18;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--steel) 22%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--ember) 12%, transparent) 1px, transparent 1px);
-  background-size: 108px 108px;
-  mask-image: radial-gradient(circle at 58% 18%, #000 0 21%, transparent 72%);
-}
-
-.sa-shell::after {
-  opacity: 0.018;
-  background-image: repeating-radial-gradient(circle at 30% 20%, var(--paper) 0 0.4px, transparent 0.8px 3px);
-  background-size: 5px 5px;
-  mix-blend-mode: multiply;
-}
-
-:root[data-theme='dark'] .sa-shell::before,
-:root.dark .sa-shell::before {
-  opacity: 0.24;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--steel) 32%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--ember) 18%, transparent) 1px, transparent 1px);
-}
-
-:root[data-theme='dark'] .sa-shell::after,
-:root.dark .sa-shell::after {
-  opacity: 0.025;
-  background-image: repeating-radial-gradient(circle at 30% 20%, var(--paper) 0 0.35px, transparent 0.75px 3px);
-  mix-blend-mode: screen;
 }
 
 .sa-shell .skip-link {
@@ -368,16 +295,7 @@ html[data-theme='dark'] body.silicon-embers-document {
   }
 }
 
-/* Editorial interiors: the immersive scene belongs to the brand home. */
-.sa-shell:not([data-page='home']) {
-  background: var(--brand-background);
-}
-
-.sa-shell:not([data-page='home'])::before,
-.sa-shell:not([data-page='home'])::after {
-  opacity: 0;
-}
-
+/* Interior typography shares the same backdrop as the home. */
 .sa-shell:not([data-page='home']) :is(.resources-head, .writing-hero, .about-hero, .feed-hero, .template-hero) h1 {
   margin: 0;
   font-size: var(--display-page-size);

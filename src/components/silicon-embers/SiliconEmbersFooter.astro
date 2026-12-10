@@ -13,25 +13,54 @@ interface Props {
   note: string;
   links: readonly FooterLink[];
   variant?: 'default' | 'contact';
+  supportLang?: 'zh' | 'en';
 }
 
-const { title, note, links, variant = 'default' } = Astro.props;
+const { title, note, links, variant = 'default', supportLang } = Astro.props;
+const supportZh = supportLang === 'zh';
+const personalWechatQr = {
+  id: 'study-wechat',
+  label: supportZh ? '个人微信' : 'Personal WeChat',
+  icon: 'wechat' as const,
+  href: '/assets/contacts/wechat-personal.svg',
+  intro: supportZh ? 'Delocalization · 微信好友名片' : 'Delocalization · WeChat contact',
+  alt: supportZh ? '个人微信好友二维码' : 'Personal WeChat contact QR code',
+  size: 490,
+};
+const supportQr = {
+  id: 'study-support',
+  label: supportZh ? '打赏支持' : 'Support',
+  icon: 'support' as const,
+  href: '/assets/contacts/wechat-support.svg',
+  intro: supportZh
+    ? '如果这些资料对你有所帮助，欢迎自愿支持。资料始终可免费获取。'
+    : 'If these materials are useful, voluntary support is welcome. Access remains free.',
+  alt: supportZh ? '微信支付收款二维码' : 'WeChat Pay support QR code',
+  size: 410,
+};
+const qrEntries = supportLang ? [personalWechatQr, supportQr] : [];
+const footerItems: (Omit<FooterLink, 'icon'> & {
+  icon?: FooterLink['icon'] | 'support';
+  dialog?: string;
+})[] = [...links];
+if (supportLang) {
+  footerItems.splice(1, 0, { ...personalWechatQr, dialog: 'study-wechat' });
+  footerItems.push({ ...supportQr, dialog: 'study-support' });
+}
 ---
 
 <footer role="contentinfo" class:list={['sa-footer', 'fx-footer', variant]}>
-  <div class="footer-intro">
-    <div class="footer-identity">
-      <p class="footer-note">{note}</p>
-    </div>
-  </div>
-
-  <nav aria-label={title} hidden={links.length === 0}>
+  <nav aria-label={title} hidden={footerItems.length === 0} class:list={[supportLang && 'with-support']}>
     {
-      links.map((link) => (
+      footerItems.map((link) => (
         <a
           class="footer-link"
           href={link.href}
           aria-label={link.label}
+          data-qr-dialog={link.dialog}
+          data-support-open={link.dialog === 'study-support' ? '' : undefined}
+          data-personal-wechat={link.dialog === 'study-wechat' ? '' : undefined}
+          aria-haspopup={link.dialog ? 'dialog' : undefined}
           target={link.external ? '_blank' : undefined}
           rel={link.external ? 'noopener noreferrer' : undefined}
         >
@@ -41,7 +70,56 @@ const { title, note, links, variant = 'default' } = Astro.props;
       ))
     }
   </nav>
+  {
+    qrEntries.map((entry) => (
+      <dialog class="support-dialog" id={entry.id} aria-labelledby={entry.id + '-title'}>
+        <form method="dialog">
+          <button class="support-close" aria-label={supportZh ? '关闭' : 'Close'}>
+            ×
+          </button>
+        </form>
+        <h2 id={entry.id + '-title'}>{entry.label}</h2>
+        <p>{entry.intro}</p>
+        <img src={entry.href} alt={entry.alt} width={entry.size} height={entry.size} />
+        <p>{supportZh ? '微信扫一扫，或长按识别二维码。' : 'Scan or long-press the code in WeChat.'}</p>
+        <a href={entry.href} target="_blank" rel="noopener noreferrer">
+          {supportZh ? '查看二维码' : 'Open QR code'}
+        </a>
+      </dialog>
+    ))
+  }
+  <div class="footer-intro">
+    <div class="footer-identity">
+      <p class="footer-note">{note}</p>
+    </div>
+  </div>
 </footer>
+
+<script>
+  import { mountOnPage } from '../../lib/pageLifecycle';
+
+  mountOnPage((signal) => {
+    document.querySelectorAll<HTMLAnchorElement>('[data-qr-dialog]').forEach((trigger) => {
+      const dialog = document.getElementById(trigger.dataset.qrDialog ?? '');
+      if (!(dialog instanceof HTMLDialogElement)) return;
+      trigger.addEventListener(
+        'click',
+        (event) => {
+          event.preventDefault();
+          if (!dialog.open) dialog.showModal();
+        },
+        { signal },
+      );
+      dialog.addEventListener(
+        'click',
+        (event) => {
+          if (event.target === dialog) dialog.close();
+        },
+        { signal },
+      );
+    });
+  });
+</script>
 
 <style>
   .sa-footer {
@@ -55,8 +133,8 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
   .sa-footer.default {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
     align-items: start;
     border-top: 1px solid var(--line);
     padding: var(--space-5) 0 var(--space-7);
@@ -89,11 +167,10 @@ const { title, note, links, variant = 'default' } = Astro.props;
     margin: 0;
     font-family: var(--font-serif);
     font-variant-numeric: tabular-nums;
-  }
-
-  .footer-note {
-    font-size: 0.75rem;
-    font-weight: 750;
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-align: center;
   }
 
   nav {
@@ -101,10 +178,10 @@ const { title, note, links, variant = 'default' } = Astro.props;
     padding: 0;
   }
 
-  .default nav {
+  .default nav:not([hidden]) {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 0.35rem 1.1rem;
   }
 
@@ -114,6 +191,7 @@ const { title, note, links, variant = 'default' } = Astro.props;
 
   .default nav:has(.footer-link:only-child) {
     display: flex;
+    justify-content: center;
   }
 
   .contact nav:not([hidden]) {
@@ -190,14 +268,76 @@ const { title, note, links, variant = 'default' } = Astro.props;
     outline-offset: 2px;
   }
 
+  .support-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(360px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 28px 24px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .support-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(var(--fx-glass-01));
+  }
+
+  .support-dialog h2 {
+    margin: 0 0 var(--space-3);
+    font-size: 1.2rem;
+  }
+
+  .support-dialog p,
+  .support-dialog a {
+    font-size: var(--text-small);
+    line-height: 1.65;
+  }
+
+  .support-dialog img {
+    display: block;
+    width: min(100%, 240px);
+    height: auto;
+    margin: var(--space-3) auto;
+    border-radius: var(--radius-sm);
+    background: white;
+  }
+
+  .support-dialog a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    color: var(--ink);
+  }
+
+  .support-close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
   @media (max-width: 960px) {
     .sa-footer.default,
     .sa-footer.contact {
       grid-template-columns: 1fr;
     }
 
-    .default nav {
-      justify-content: flex-start;
+    .default nav:not([hidden]) {
+      justify-content: center;
     }
 
     .contact {
@@ -206,10 +346,22 @@ const { title, note, links, variant = 'default' } = Astro.props;
   }
 
   @media (max-width: 720px) {
-    .default nav {
+    .default nav:not([hidden]) {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
+    }
+
+    .default nav.with-support {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .default nav.with-support .footer-link {
+      grid-column: span 4;
+    }
+
+    .default nav.with-support .footer-link:nth-child(-n + 4) {
+      grid-column: span 3;
     }
 
     .default .footer-link {

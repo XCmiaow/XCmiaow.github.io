@@ -8,7 +8,7 @@
       el.setAttribute('rel', 'noopener noreferrer');
     });
 
-    document.querySelectorAll<HTMLAnchorElement>('.lang-switch a').forEach(function (el) {
+    document.querySelectorAll<HTMLAnchorElement>('.lang-switch a, .language-link[data-lang]').forEach(function (el) {
       el.addEventListener('click', function () {
         var hash = window.location.hash;
         if (hash && hash.length > 1) {
@@ -16,7 +16,11 @@
           el.href = parts[0] + hash;
         }
         var language = el.dataset.lang;
-        if (language) localStorage.setItem('resume-lang', language);
+        if (language) {
+          try {
+            localStorage.setItem('resume-lang', language);
+          } catch {}
+        }
       });
     });
 
