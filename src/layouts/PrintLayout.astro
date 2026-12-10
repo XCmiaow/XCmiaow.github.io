@@ -65,7 +65,7 @@ const navCopy = {
     <button class="btn primary" type="button" data-print-resume>{isZh ? '打印 / 保存 PDF' : 'Print / Save PDF'}</button>
   </div>
 
-  <main class:list={['sheet', `sheet-${variant}`]}>
+  <main id="main" class:list={['sheet', `sheet-${variant}`]}>
     <slot />
   </main>
   <div class="no-print" style="width: 100%">
@@ -135,8 +135,7 @@ const navCopy = {
     .btn:active {
       transform: translateY(0);
     }
-    .btn:focus-visible,
-    .ls a:focus-visible {
+    .btn:focus-visible {
       outline: 2px solid #8e4f35;
       outline-offset: 2px;
     }
@@ -145,12 +144,6 @@ const navCopy = {
       border-color: #26343d;
       color: #fff;
     }
-    .ls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 13px;
-    }
     .variant-switch {
       display: flex;
       align-items: center;
@@ -158,17 +151,6 @@ const navCopy = {
       padding-left: 12px;
       border-left: 1px solid #e2dcc9;
       font-size: 13px;
-    }
-    .ls a {
-      display: inline-flex;
-      min-width: 44px;
-      min-height: 44px;
-      align-items: center;
-      justify-content: center;
-      color: #62605a;
-      text-decoration: none;
-      padding: 2px 6px;
-      border-radius: 4px;
     }
     .variant-switch a {
       display: inline-flex;
@@ -181,17 +163,9 @@ const navCopy = {
       font-weight: 750;
       text-decoration: none;
     }
-    .ls a.active {
-      color: #1a1a1a;
-      background: #e8e4d4;
-    }
     .variant-switch a.active {
       background: #26343d;
       color: #fff;
-    }
-    .ls-sep {
-      color: #ddd;
-      margin: 0 2px;
     }
     .sheet {
       width: 210mm;
