@@ -5,6 +5,7 @@ import SiliconEmbersFooter from '../components/silicon-embers/SiliconEmbersFoote
 import ClientBehaviors from '../components/ClientBehaviors.astro';
 import DocumentLayout from './DocumentLayout.astro';
 import i18n from '../data/i18n.json';
+import common from '../data/common.json';
 import { routePath } from '../lib/siteRoutes';
 import { brandNavigation } from '../lib/brandNavigation';
 
@@ -33,7 +34,7 @@ const navCopy = {
 };
 const secondaryLinks = [
   { label: labels.onepage, href: routePath('resume-onepage', lang) },
-  { label: labels.contact, href: `${routePath('brand-home', lang)}#contact` },
+  { label: labels.contact, href: '#contact-profile', dialog: 'contact-profile' },
 ];
 ---
 
@@ -56,7 +57,13 @@ const secondaryLinks = [
   <SiliconEmbersFooter
     title={isZh ? '站点链接' : 'Site links'}
     note="© 2026 FLUXIAN"
-    links={[{ label: isZh ? '浔川 · 主站' : 'FLUXIAN · Home', href: routePath('brand-home', lang) }]}
+    links={[
+      { label: isZh ? '个人信息' : 'Personal info', href: routePath('profile', lang), icon: 'resume' },
+      { label: isZh ? '企业微信' : 'WeCom', href: '#wecom', icon: 'wecom' },
+      { label: isZh ? '邮箱' : 'Email', href: `mailto:${common.person.email}`, icon: 'mail' },
+      { label: 'GitHub', href: `https://${common.person.github}`, icon: 'github' },
+      { label: isZh ? '微信公众号' : 'WeChat official account', href: '#wechat', icon: 'wechat' },
+    ]}
   />
 </DocumentLayout>
 
