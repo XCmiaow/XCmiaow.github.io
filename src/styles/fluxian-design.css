@@ -1,4 +1,4 @@
-/* FLUXIAN Design System v1.0 — opt-in brand primitives. */
+/* FLUXIAN Design System — shared brand primitives. */
 :root {
   --fx-crystal: 10px;
   --fx-rule: 1px;
@@ -310,5 +310,54 @@
   .fx-action,
   .fx-progress > span {
     transition: none;
+  }
+}
+
+/* Shared masthead and footer language, independent of page-specific navigation behavior. */
+.fx-masthead {
+  min-height: var(--brand-masthead-height);
+  border-bottom: 1px solid var(--line);
+}
+
+.fx-masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  inset-inline-start: 0;
+  width: 2rem;
+  height: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.fx-masthead :is(.nav-links, nav) a {
+  font-family: var(--font-body);
+}
+
+.fx-masthead :is(.nav-links, nav) a:hover {
+  color: var(--accent);
+}
+
+.fx-footer {
+  text-align: start;
+  background: none;
+}
+
+.fx-footer .footer-note {
+  color: var(--muted);
+  font-family: var(--font-body);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-masthead a,
+  .fx-footer a {
+    transition: color var(--fx-motion) var(--fx-ease);
+  }
+}
+
+@media print {
+  .fx-masthead,
+  .fx-footer {
+    display: none !important;
   }
 }
