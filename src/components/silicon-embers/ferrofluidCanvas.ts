@@ -436,7 +436,16 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
         warm[1] + (cold[1] - warm[1]) * lightBlend,
         warm[2] + (cold[2] - warm[2]) * lightBlend,
       ];
-      const palette = [uniforms.uColor0, uniforms.uColor1, uniforms.uColor2, uniforms.uColor3, uniforms.uColor4, uniforms.uColor5, uniforms.uColor6, uniforms.uColor7];
+      const palette = [
+        uniforms.uColor0,
+        uniforms.uColor1,
+        uniforms.uColor2,
+        uniforms.uColor3,
+        uniforms.uColor4,
+        uniforms.uColor5,
+        uniforms.uColor6,
+        uniforms.uColor7,
+      ];
       palette.forEach((uniform, index) => {
         uniform.value = blendColor(colorAt(arr, index), colorAt(glacier.arr, index));
       });
