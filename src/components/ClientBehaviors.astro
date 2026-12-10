@@ -1,6 +1,8 @@
 <!-- Bundles client-side utilities: external links, lang switch, mobile nav -->
 <script>
-  (function () {
+  import { mountOnPage } from '../lib/pageLifecycle';
+
+  mountOnPage((signal) => {
     document.querySelectorAll('a[href*="//"]:not([href*="' + location.host + '"])').forEach(function (el) {
       if (!el.getAttribute('target')) el.setAttribute('target', '_blank');
       el.setAttribute('rel', 'noopener noreferrer');
@@ -37,18 +39,26 @@
         nav.querySelectorAll('a').forEach(function (a) {
           a.addEventListener('click', closeMenu);
         });
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && nav?.classList.contains('open')) {
-          closeMenu();
-          menu?.focus();
-        }
-      });
-      document.addEventListener('click', function (event) {
-        if (!(event.target instanceof Node)) return;
-        if (nav && nav.classList.contains('open') && !nav.contains(event.target) && !menu?.contains(event.target)) {
-          closeMenu();
-        }
-      });
+      document.addEventListener(
+        'keydown',
+        function (event) {
+          if (event.key === 'Escape' && nav?.classList.contains('open')) {
+            closeMenu();
+            menu?.focus();
+          }
+        },
+        { signal },
+      );
+      document.addEventListener(
+        'click',
+        function (event) {
+          if (!(event.target instanceof Node)) return;
+          if (nav && nav.classList.contains('open') && !nav.contains(event.target) && !menu?.contains(event.target)) {
+            closeMenu();
+          }
+        },
+        { signal },
+      );
     })();
-  })();
+  });
 </script>
