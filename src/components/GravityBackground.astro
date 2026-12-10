@@ -28,7 +28,8 @@ const { profile } = Astro.props;
       const dialogOpen = document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])') !== null;
       const hidden =
         root.dataset.gravity === 'off' ||
-        (root.dataset.readingFocus === 'true' && document.querySelector('.article-page .prose, .course-prose') !== null);
+        (root.dataset.readingFocus === 'true' &&
+          document.querySelector('.article-page .prose, .course-prose') !== null);
       const next = dialogOpen || hidden;
       if (next === suspended) return;
       suspended = next;
