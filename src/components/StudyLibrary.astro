@@ -148,8 +148,7 @@ const copy = isZh
                     <h3>{item.title}</h3>
                   </div>
                   <div class="file-meta">
-                    <span>{item.format}</span>
-                    <span>{item.size}</span>
+                    <span class="file-spec">{item.format} · {item.size}</span>
                     <span data-file-metrics={item.id}>{isZh ? '预览 — · 下载 —' : 'Views — · Downloads —'}</span>
                   </div>
                   <div class="study-actions">
@@ -408,6 +407,10 @@ const copy = isZh
   .file-meta {
     display: grid;
     gap: 3px;
+  }
+
+  .file-spec {
+    white-space: nowrap;
   }
 
   .study-actions {
