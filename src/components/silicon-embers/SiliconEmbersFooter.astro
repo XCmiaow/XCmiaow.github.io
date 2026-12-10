@@ -77,7 +77,9 @@ if (supportLang) {
     qrEntries.map((entry) => (
       <dialog class="support-dialog" id={entry.id} aria-labelledby={entry.id + '-title'}>
         <form method="dialog">
-          <button class="support-close" aria-label={supportZh ? '关闭' : 'Close'}>×</button>
+          <button class="support-close" aria-label={supportZh ? '关闭' : 'Close'}>
+            ×
+          </button>
         </form>
         <h2 id={entry.id + '-title'}>{entry.label}</h2>
         <p>{entry.intro}</p>
