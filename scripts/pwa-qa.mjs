@@ -269,6 +269,7 @@ async function runBrowserChecks() {
     try {
       fs.writeFileSync(workerPath, newWorker);
       await page.locator('[data-display-open]').first().click();
+      await page.locator('[data-pwa-update]').waitFor({ state: 'visible' });
       await page.locator('[data-pwa-update] summary').click();
       await page.locator('[data-update-check]').click();
       const applyUpdate = page.locator('[data-update-apply]');
@@ -278,6 +279,9 @@ async function runBrowserChecks() {
       await applyUpdate.click();
       await page.waitForFunction(() => document.querySelector('[data-update-status]')?.textContent.includes('其他窗口'));
       if (!(await applyUpdate.isVisible())) fail('Blocked update should remain available');
+      if (other.isClosed() || !other.url().endsWith('/profile')) fail('Update interrupted the other reader');
+      const stillWaiting = await page.evaluate(async () => Boolean((await navigator.serviceWorker.ready).waiting));
+      if (!stillWaiting) fail('New worker activated before other reader closed');
       await other.close();
       await page.evaluate(() => localStorage.setItem('fluxian-library-favorites-v1', JSON.stringify([
         { href: '/research/bioisosteres', title: 'QA update fixture', time: 1 },
