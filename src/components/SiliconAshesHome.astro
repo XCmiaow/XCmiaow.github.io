@@ -412,9 +412,13 @@ const sections = [
       margin-top: 20px;
     }
 
+    :global(body:has(.sa-nav:not([data-scroll-hidden]))) .section-dock[data-docked] {
+      --home-dock-top: calc(64px + env(safe-area-inset-top, 0px));
+    }
+
     .section-dock[data-docked] .section-links {
       position: fixed;
-      top: env(safe-area-inset-top, 0px);
+      top: var(--home-dock-top, env(safe-area-inset-top, 0px));
       right: var(--site-gutter);
       left: var(--site-gutter);
       z-index: 10;
