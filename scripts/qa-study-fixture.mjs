@@ -63,6 +63,8 @@ try {
     assert.equal(await page.locator('[data-study-file]:visible').count(), 3, 'Keyword filter');
     const row = page.locator('#' + index[2].id);
     assert.ok(await row.isVisible());
+    assert.equal((await row.locator('.file-spec').innerText()).trim(), index[2].format + ' · ' + index[2].size);
+    assert.equal(await row.locator('.file-spec').evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap');
     const href = await row.locator('a[download]').getAttribute('href');
     assert.equal(href, index[2].href);
     const response = await page.request.get(base + href);
@@ -74,6 +76,7 @@ try {
     const downloaded = await pending;
     assert.ok(fs.readFileSync(await downloaded.path()).equals(pdf), 'Browser download differs from source');
     await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await row.locator('.file-spec').evaluate(el => el.getClientRects().length), 1, 'Mobile file type and size on one line');
     await page.locator('[data-study-query]').fill('');
     await page.locator('[data-study-subject]').selectOption(subjects[0]);
     assert.equal(await page.locator('[data-study-file]:visible').count(), 2, 'Mobile subject filter');
