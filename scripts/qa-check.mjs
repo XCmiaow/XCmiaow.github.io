@@ -164,7 +164,7 @@ async function checkRoute(page, route) {
       fail(`${route.path}: self-hosted serif fonts did not load: ${JSON.stringify(typography)}`);
     }
   }
-  if (route.id === 'brand-home' && !(await page.locator('.motto figcaption').innerText()).includes(route.lang === 'zh' ? '希尔伯特' : 'David Hilbert')) {
+  if (route.id === 'brand-home' && !(await page.locator('.motto figcaption').innerText()).includes('David Hilbert')) {
     fail(`${route.path}: motto lacks author attribution`);
   }
   await checkLinks(page, route.path);
