@@ -514,7 +514,7 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
   window.addEventListener('fluxian:gravity-visibility', syncLoop);
   window.addEventListener('pageshow', syncLoop);
   reducedMotion.addEventListener('change', syncLoop);
-  document.addEventListener('astro:before-swap', cleanup, { once: true });
+  if (!sharedBackground) document.addEventListener('astro:before-swap', cleanup, { once: true });
   window.addEventListener('pagehide', (event) => {
     if (!event.persisted) cleanup();
     else window.cancelAnimationFrame(frame);
