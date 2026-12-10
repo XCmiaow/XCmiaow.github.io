@@ -119,6 +119,19 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
   let lastTime = performance.now();
   let emissionCarry = 0;
   let isIntersecting = true;
+  let scrollEnergy = 0;
+  let lastScrollY = window.scrollY;
+  let lastScrollTime = performance.now();
+  const motionMode = () => document.documentElement.dataset.motion;
+  const motionDisabled = () => reducedMotion.matches || motionMode() === 'off';
+  const onScroll = () => {
+    const now = performance.now();
+    const distance = Math.abs(window.scrollY - lastScrollY);
+    const speed = distance / Math.max(16, now - lastScrollTime);
+    lastScrollY = window.scrollY;
+    lastScrollTime = now;
+    if (!motionDisabled() && motionMode() !== 'simple') scrollEnergy = Math.min(1, Math.max(scrollEnergy, speed / 1.8));
+  };
   let destroyed = false;
   let resizeFrame = 0;
   let warmStartTimers: number[] = [];
@@ -299,7 +312,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     draw(performance.now(), 0, false);
   };
 
-  const shouldAnimate = () => !destroyed && !document.hidden && isIntersecting && !reducedMotion.matches;
+  const shouldAnimate = () => !destroyed && !document.hidden && isIntersecting && !motionDisabled();
 
   const queueFrame = () => {
     window.cancelAnimationFrame(frame);
@@ -326,7 +339,9 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
 
     const delta = Math.min(40, time - lastTime);
     lastTime = time;
-    draw(time, delta, true);
+    scrollEnergy *= Math.exp(-delta / 260);
+    const intensity = motionMode() === 'simple' ? 0.55 : 1 + scrollEnergy * 1.4;
+    draw(time, delta * intensity, true);
     queueFrame();
   };
 
@@ -337,7 +352,8 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     frameFallback = 0;
     if (destroyed) return;
 
-    if (reducedMotion.matches) {
+    if (motionDisabled()) {
+      scrollEnergy = 0;
       renderStatic();
     } else if (!document.hidden && isIntersecting) {
       const now = performance.now();
@@ -355,12 +371,12 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
   const handleMotionChange = () => {
     clearWarmStartTimers();
     syncAnimation();
-    if (reducedMotion.matches) return;
+    if (motionDisabled()) return;
 
     for (const delay of [96, 192]) {
       warmStartTimers.push(
         window.setTimeout(() => {
-          if (!destroyed && !reducedMotion.matches) syncAnimation();
+          if (!destroyed && !motionDisabled()) syncAnimation();
         }, delay),
       );
     }
@@ -406,6 +422,8 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     clearWarmStartTimers();
     window.removeEventListener('resize', scheduleResize);
     document.removeEventListener('visibilitychange', handleVisibilityChange);
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('fluxian:preferences', handleMotionChange);
     reducedMotion.removeEventListener('change', handleMotionChange);
     intersectionObserver?.disconnect();
     resizeObserver?.disconnect();
@@ -416,6 +434,8 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
   resizeObserver?.observe(host);
   window.addEventListener('resize', scheduleResize, { passive: true });
   document.addEventListener('visibilitychange', handleVisibilityChange);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('fluxian:preferences', handleMotionChange);
   reducedMotion.addEventListener('change', handleMotionChange);
   window.addEventListener('pagehide', cleanup, { once: true });
   document.addEventListener('astro:before-swap', cleanup, { once: true });
