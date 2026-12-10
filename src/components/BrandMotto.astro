@@ -1,13 +1,6 @@
----
-interface Props {
-  lang: 'zh' | 'en';
-}
-const { lang } = Astro.props;
----
-
 <figure class="motto">
   <blockquote lang="en">We must know.<br />We shall know.</blockquote>
-  <figcaption>— {lang === 'zh' ? '大卫·希尔伯特' : 'David Hilbert'}</figcaption>
+  <figcaption lang="en">— David Hilbert</figcaption>
 </figure>
 
 <style>
