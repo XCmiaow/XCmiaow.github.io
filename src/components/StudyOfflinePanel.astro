@@ -102,7 +102,8 @@ const zh = lang === 'zh';
     width: 100%;
   }
 
-  [hidden] {
+  [hidden],
+  .offline-study :global(li[hidden]) {
     display: none !important;
   }
 </style>
