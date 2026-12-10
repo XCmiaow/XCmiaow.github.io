@@ -21,7 +21,11 @@ const zh = lang === 'zh';
 
 <nav class="topic-links" aria-label={zh ? '知识主题' : 'Knowledge topics'}>
   <a href={zh ? '/topics/' : '/en/topics/'}>{zh ? '知识主题' : 'Topics'} ↗</a>
-  {topics.map((topic) => <a href={topicPath(topic.id, lang)}>{topic[lang]}</a>)}
+  {
+    topics.map((topic) => (
+      <a href={topicPath(topic.id, lang)}>{topic[lang]}</a>
+    ))
+  }
 </nav>
 
 <style>
