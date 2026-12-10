@@ -21,11 +21,7 @@
         header.contains(document.activeElement) ||
         header.querySelector('[aria-expanded="true"]') !== null ||
         document.querySelector('dialog[open]') !== null;
-      const hidden =
-        !protectedHeader &&
-        current > header.offsetHeight * 2 &&
-        direction > 0 &&
-        current - anchor >= 20;
+      const hidden = !protectedHeader && current > header.offsetHeight * 2 && direction > 0 && current - anchor >= 20;
       if (current < header.offsetHeight || protectedHeader || (direction < 0 && anchor - current >= 12)) {
         header.removeAttribute('data-scroll-hidden');
       } else if (hidden) {
