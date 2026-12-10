@@ -65,7 +65,12 @@ html[data-gravity-suspended='true'] .gravity-background *::after {
 
 :root:not([data-theme='dark']) .gravity-background .ember-stage::before {
   background:
-    radial-gradient(circle at var(--hole-x) var(--hole-y), transparent 0 12%, rgba(111, 145, 173, 0.08) 31%, transparent 58%),
+    radial-gradient(
+      circle at var(--hole-x) var(--hole-y),
+      transparent 0 12%,
+      rgba(111, 145, 173, 0.08) 31%,
+      transparent 58%
+    ),
     linear-gradient(90deg, rgba(246, 248, 250, 0.86) 0%, rgba(241, 244, 247, 0.44) 29%, transparent 64%);
 }
 
@@ -154,7 +159,11 @@ html[data-gravity-suspended='true'] .gravity-background *::after {
 .gravity-background .depth-fluid,
 .gravity-background .disc-front,
 .gravity-background .disc-back {
-  transition: background-color 300ms ease, box-shadow 300ms ease, filter 300ms ease, opacity 300ms ease;
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease,
+    filter 300ms ease,
+    opacity 300ms ease;
 }
 
 /* The persisted background is not animated as a separate page snapshot. */
