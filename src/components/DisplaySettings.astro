@@ -1,4 +1,7 @@
 ---
+import LocalLibraryPanel from './LocalLibraryPanel.astro';
+import PwaInstallPanel from './PwaInstallPanel.astro';
+
 interface Props {
   lang: string;
 }
@@ -52,6 +55,8 @@ const labels = {
     {labels.focus}
   </label>
   <button class="settings-reset" type="button" data-display-reset>{labels.reset}</button>
+  <LocalLibraryPanel {lang} />
+  <PwaInstallPanel {lang} />
 </dialog>
 
 <script>
