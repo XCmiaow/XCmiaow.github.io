@@ -113,6 +113,13 @@ mountOnPage((signal) => {
       { signal },
     );
   });
+  panel.querySelector('.local-library-link')?.addEventListener(
+    'click',
+    () => {
+      panel.closest('dialog')?.close();
+    },
+    { signal },
+  );
   window.addEventListener('fluxian:library-change', sync, { signal });
   window.addEventListener('storage', sync, { signal });
   sync();
