@@ -18,7 +18,7 @@ const variants = [
     variants.map(({ theme, url }) => (
       <div class="diagram-variant" data-diagram-theme={theme}>
         {linked ? (
-          <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label}>
+          <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label} data-media-viewer>
             <img src={url} {alt} width="160" height="100" loading="lazy" decoding="async" />
           </a>
         ) : (
