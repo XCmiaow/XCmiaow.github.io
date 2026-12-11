@@ -1,9 +1,24 @@
 {
-  "focus": { "zh": "计算化学 × AI 工程", "en": "Computational chemistry × AI engineering" },
+  "focus": {
+    "zh": "计算化学 × AI 工程",
+    "en": "Computational chemistry × AI engineering"
+  },
   "nav": [
-    { "id": "home", "zh": "主站", "en": "Home" },
-    { "id": "resources", "zh": "资源", "en": "Resources" },
-    { "id": "projects", "zh": "作品", "en": "Projects" }
+    {
+      "id": "home",
+      "zh": "主站",
+      "en": "Home"
+    },
+    {
+      "id": "resources",
+      "zh": "资源",
+      "en": "Resources"
+    },
+    {
+      "id": "projects",
+      "zh": "作品",
+      "en": "Projects"
+    }
   ],
-  "theme": "light"
+  "theme": "dark"
 }
