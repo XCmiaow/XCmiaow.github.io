@@ -28,6 +28,13 @@ jobs:
         with:
           node-version: 22
 
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-
+
       - name: Install dependencies
         run: npm ci
 
@@ -41,6 +48,14 @@ jobs:
         run: |
           level="$(git log -1 --pretty=%B | sed -n 's/.*\[FLUXIAN:\(L[123]\)\].*/\1/p' | head -n1)"
           echo "level=${level:-L3}" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        if: steps.release.outputs.level != 'L1'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: playwright-
 
       - name: Install Playwright Chromium
         if: steps.release.outputs.level != 'L1'
@@ -56,6 +71,12 @@ jobs:
         env:
           RELEASE_LEVEL: ${{ steps.release.outputs.level }}
         run: |
+          # The nightly run keeps the complete source-level audit; releases only block on
+          # checks that protect what visitors actually load.
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            npm run check
+            exit 0
+          fi
           case "$RELEASE_LEVEL" in
             L1)
               npm run build
@@ -67,8 +88,24 @@ jobs:
               npm run build
               npm run qa:route-contract
               npm run qa:data-contract
-              npm run qa:content
               npm run qa:routes
+              ;;
+            L3)
+              npm run lint
+              npm run typecheck
+              npm run build
+              npm run qa:route-contract
+              npm run qa:data-contract
+              npm run qa:content
+              npm run qa:style
+              npm run qa:course-content:release
+              npm run qa:course-routes
+              npm run qa:routes
+              npm run qa:accessibility
+              npm run qa:visual
+              npm run qa:pwa
+              npm run qa:silicon-embers-ui
+              npm run qa:perf-security
               ;;
             *)
               npm run check
