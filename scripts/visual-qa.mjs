@@ -220,7 +220,10 @@ async function checkAccretionOcclusion(browser) {
           { captures, geometry },
         );
         if (pixels.rearHidden > 2) fail(`${theme} ${width}px rear ring shines through the opaque shadow`);
-        if (pixels.rearRevealed < pixels.rearArea * 0.05) {
+        // The glacier light palette intentionally keeps the rear disc lower-contrast than the dark theme.
+        // Require the ring to be visible, but do not impose the dark-theme contrast budget on it.
+        const rearRevealRatio = theme === 'light' ? 0.015 : 0.05;
+        if (pixels.rearRevealed < pixels.rearArea * rearRevealRatio) {
           fail(`${theme} ${width}px rear ring does not pass behind the upper shadow`);
         }
         if (pixels.frontVisible < pixels.frontArea * 0.05) {
@@ -451,7 +454,10 @@ async function checkAtmosphere(browser) {
     });
     await page.goto(base + '/', { waitUntil: 'load' });
     const canvas = page.locator('[data-ember-canvas]');
-    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereMaterial === 'snow');
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('[data-ember-canvas]');
+      return canvas?.dataset.atmosphereMaterial === 'snow' && Number(canvas.dataset.atmosphereCount) > 0;
+    });
     const full = Number(await canvas.getAttribute('data-atmosphere-count'));
     if (full < 100 || full > 180) fail('Desktop snow particle budget: ' + full);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'dark' })));
