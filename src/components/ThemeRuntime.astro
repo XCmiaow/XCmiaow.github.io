@@ -30,10 +30,10 @@
     function restore() {
       try {
         applyTheme(localStorage.getItem(storageKey), false);
-        root.dataset.motion = localStorage.getItem('fluxian-motion') || 'full';
-        root.dataset.readingSize = localStorage.getItem('fluxian-reading-size') || 'standard';
-        root.dataset.gravity = localStorage.getItem('fluxian-gravity-disabled') === 'true' ? 'off' : 'on';
-        root.dataset.readingFocus = localStorage.getItem('fluxian-reading-focus') || 'false';
+        root.dataset.motion = 'full';
+        root.dataset.readingSize = 'standard';
+        root.dataset.gravity = 'on';
+        root.dataset.readingFocus = 'false';
       } catch {
         applyTheme(preference, false);
       }
@@ -55,18 +55,7 @@
     });
     window.addEventListener('fluxian:restore-preferences', restore);
     window.addEventListener('storage', function (event) {
-      if (
-        event.key === null ||
-        [
-          storageKey,
-          'fluxian-motion',
-          'fluxian-reading-size',
-          'fluxian-gravity-disabled',
-          'fluxian-reading-focus',
-        ].includes(event.key)
-      ) {
-        restore();
-      }
+      if (event.key === null || event.key === storageKey) restore();
     });
   })();
 </script>

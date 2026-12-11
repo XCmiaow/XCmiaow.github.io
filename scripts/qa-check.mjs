@@ -390,50 +390,22 @@ async function checkLearningSpace(page) {
   await page.goto(previewBase + '/research/cellulose-cof', { waitUntil: 'load' });
   if ((await page.locator('.related-projects a[href="/research/bioisosteres"]').count()) !== 1)
     fail('Expected reciprocal project relationship');
-  await page.goto(previewBase + '/research/bioisosteres', { waitUntil: 'load' });
-  await page.locator('[data-display-open]').first().click();
-  await page.locator('[data-local-library] summary').click();
-  const favorite = page.locator('[data-library-current]');
-  await favorite.waitFor({ state: 'visible' });
-  if ((await favorite.getAttribute('aria-pressed')) !== 'true') await favorite.click();
-  if ((await favorite.getAttribute('aria-pressed')) !== 'true') fail('Project favorite did not persist');
-  await page.locator('[data-display-reset]').click();
-  if ((await favorite.getAttribute('aria-pressed')) !== 'true') fail('Display reset erased favorites');
-  await page.keyboard.press('Escape');
   await page.goto(previewBase + '/resources/', { waitUntil: 'load' });
-  await page.locator('[data-display-open]').first().click();
-  await page.locator('[data-local-library] summary').click();
-  const saved = page.locator('[data-library-favorites] a[href="/research/bioisosteres"]');
-  if ((await saved.count()) !== 1) fail('Project favorite missing on another page');
-  await page.locator('[data-library-clear]').click();
-  if (await page.locator('[data-library-history] a').count()) fail('Recent visits did not clear');
-  if ((await saved.count()) !== 1) fail('Clearing history removed favorites');
-  await page.locator('[data-library-favorites] li').filter({ has: page.locator('a[href="/research/bioisosteres"]') }).locator('button').click();
-  if (await saved.count()) fail('Favorite removal failed');
-  await page.locator('[data-local-backup] summary').click();
-  const file = page.locator('[data-backup-file]');
-  const bad = {
-    format: 'fluxian-local-v1',
-    preferences: { 'resume-theme': 'light' },
-    favorites: [{ href: '/admin/', title: 'Invalid', time: 1 }],
-  };
-  await file.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bad)) });
-  await page.waitForFunction(() => document.querySelector('[data-backup-status]')?.textContent.includes('未修改任何数据'));
-  if (await page.locator('[data-backup-confirm]').isVisible()) fail('Invalid backup offered confirmation');
-  const good = {
-    format: 'fluxian-local-v1',
-    preferences: { 'fluxian-motion': 'off' },
-    favorites: [{ href: '/research/bioisosteres', title: 'Research fixture', time: 1 }],
-  };
-  await file.setInputFiles({ name: 'good.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(good)) });
-  await page.locator('[data-backup-confirm]').click();
-  if ((await page.locator('[data-display-motion]').inputValue()) !== 'off') fail('Imported preference was not applied');
-  if ((await saved.count()) !== 1) fail('Imported favorite missing');
-  await page.locator('[data-library-favorites] li').filter({ has: page.locator('a[href="/research/bioisosteres"]') }).locator('button').click();
-  await page.locator('[data-display-reset]').click();
-  await page.locator('[data-pwa-install] summary').click();
-  if (!(await page.locator('[data-pwa-install-status]').isVisible())) fail('Install guidance unavailable');
-  await page.keyboard.press('Escape');
+  if (await page.locator('[data-display-open], [data-display-dialog], [data-local-library], [data-local-backup]').count()) {
+    fail('Removed visitor management panels remain mounted');
+  }
+  const favorite = page.locator('[data-study-favorite]').first();
+  if (await favorite.count()) {
+    await favorite.waitFor({ state: 'visible' });
+    const previous = await favorite.getAttribute('aria-pressed');
+    await favorite.click();
+    const updated = await favorite.getAttribute('aria-pressed');
+    if (updated === previous) fail('Resource favorite did not toggle');
+    await page.reload({ waitUntil: 'load' });
+    await favorite.waitFor({ state: 'visible' });
+    if ((await favorite.getAttribute('aria-pressed')) !== updated) fail('Resource favorite did not persist');
+    await favorite.click();
+  }
 }
 
 async function checkStudyLibrary(page) {
@@ -724,21 +696,15 @@ async function checkEditorialHome(page) {
         }
         if (await card.locator('.project-status').count()) fail(`${prefix}: unexpected project status`);
       }
-      const gravityToggle = page.locator('[data-gravity-toggle]');
       const gravity = page.locator('.gravity-background');
-      if ((await gravityToggle.count()) !== 1) fail(`${prefix}: missing gravity preference`);
-      await page.locator('[data-display-open]').click();
-      await gravityToggle.uncheck();
-      if (await gravity.isVisible()) fail(`${prefix}: gravity switch did not hide background`);
-      await page.locator('[data-display-motion]').selectOption('off');
-      if ((await page.locator('html').getAttribute('data-motion')) !== 'off') fail(`${prefix}: motion preference missing`);
+      if (!(await gravity.isVisible())) fail(`${prefix}: gravity background must remain visible`);
+      if (await page.locator('[data-display-open], [data-gravity-toggle], [data-display-focus]').count()) {
+        fail(`${prefix}: obsolete display preferences remain`);
+      }
+      await page.evaluate(() => localStorage.setItem('fluxian-gravity-disabled', 'true'));
       await page.reload({ waitUntil: 'load' });
-      if (await gravity.isVisible()) fail(`${prefix}: gravity preference was not persisted`);
-      if ((await page.locator('html').getAttribute('data-motion')) !== 'off') fail(`${prefix}: motion preference was not persisted`);
-      await page.locator('[data-display-open]').click();
-      await page.locator('[data-display-reset]').click();
-      await page.keyboard.press('Escape');
-      if (!(await gravity.isVisible())) fail(`${prefix}: gravity switch did not restore background`);
+      if (!(await gravity.isVisible())) fail(`${prefix}: old preference incorrectly hides gravity`);
+      await page.evaluate(() => localStorage.removeItem('fluxian-gravity-disabled'));
       await page.locator('#works').scrollIntoViewIfNeeded();
       await page.waitForTimeout(250);
       if (width > 900) {
@@ -818,9 +784,6 @@ async function checkPersistentNavigation(page) {
   )) fail('Gravity render nodes were replaced by client navigation');
   await page.locator('[data-command-open]').click();
   await page.locator('#fluxian-command[open]').waitFor();
-  await page.keyboard.press('Escape');
-  await page.locator('[data-display-open]').click();
-  await page.locator('[data-display-dialog][open]').waitFor();
   await page.keyboard.press('Escape');
   await page.goBack();
   await page.locator('.editorial-home').waitFor({ state: 'visible' });

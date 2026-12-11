@@ -3,7 +3,7 @@ import PwaRuntime from '../components/PwaRuntime.astro';
 import ContactDialogs from '../components/silicon-embers/ContactDialogs.astro';
 import SecurityMeta from '../components/SecurityMeta.astro';
 import ThemeRuntime from '../components/ThemeRuntime.astro';
-import DisplaySettings from '../components/DisplaySettings.astro';
+import PwaUpdatePanel from '../components/PwaUpdatePanel.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
 import GravityBackground from '../components/GravityBackground.astro';
@@ -56,10 +56,10 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
           if (theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
             root.removeAttribute('data-theme');
           } else root.setAttribute('data-theme', 'dark');
-          root.dataset.motion = localStorage.getItem('fluxian-motion') || 'full';
-          root.dataset.readingSize = localStorage.getItem('fluxian-reading-size') || 'standard';
-          root.dataset.gravity = localStorage.getItem('fluxian-gravity-disabled') === 'true' ? 'off' : 'on';
-          root.dataset.readingFocus = localStorage.getItem('fluxian-reading-focus') || 'false';
+          root.dataset.motion = 'full';
+          root.dataset.readingSize = 'standard';
+          root.dataset.gravity = 'on';
+          root.dataset.readingFocus = 'false';
         } catch {
           root.setAttribute('data-theme', 'dark');
         }
@@ -129,7 +129,10 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
     <CommandPalette {lang} />
     <ReadingProgress {lang} />
     <ThemeRuntime />
-    <DisplaySettings {lang} />
+    {gravityProfile && <PwaUpdatePanel {lang} />}
+    <script>
+      import '../lib/localLibraryRuntime';
+    </script>
     <SiteNavigationRuntime />
   </body>
 </html>

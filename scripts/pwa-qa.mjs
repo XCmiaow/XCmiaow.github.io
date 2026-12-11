@@ -268,10 +268,8 @@ async function runBrowserChecks() {
     );
     try {
       fs.writeFileSync(workerPath, newWorker);
-      await page.locator('[data-display-open]').first().click();
-      await page.locator('[data-pwa-update]').waitFor({ state: 'visible' });
-      await page.locator('[data-pwa-update] summary').click();
-      await page.locator('[data-update-check]').click();
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await page.locator('[data-pwa-update]').waitFor({ state: 'visible', timeout: 25000 });
       const applyUpdate = page.locator('[data-update-apply]');
       await applyUpdate.waitFor({ state: 'visible', timeout: 25000 });
       const before = await page.evaluate(() => navigator.serviceWorker.controller?.state);
