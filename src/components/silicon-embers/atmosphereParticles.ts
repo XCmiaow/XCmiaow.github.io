@@ -16,8 +16,8 @@ type Flake = {
 };
 const TAU = Math.PI * 2;
 const LIMIT = 180;
-const SNOW_DENSITY = 0.78;
-const EMBER_DENSITY = 0.8;
+const SNOW_DENSITY = 0.75;
+const EMBER_DENSITY = 0.75;
 const SIDE = 64;
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
