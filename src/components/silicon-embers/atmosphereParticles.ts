@@ -133,10 +133,7 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
     blend += clamp(target - blend, -dt / 0.3, dt / 0.3);
     const device = width <= 600 ? 0.65 : width <= 1024 ? 0.8 : 1;
     const density = dark ? EMBER_DENSITY : SNOW_DENSITY;
-    const desired = Math.min(
-      LIMIT,
-      Math.round(LIMIT * density * device * (home ? 1 : 0.85) * (simple ? 0.25 : 1)),
-    );
+    const desired = Math.min(LIMIT, Math.round(LIMIT * density * device * (home ? 1 : 0.85) * (simple ? 0.25 : 1)));
     visibleCount = desired;
     context.globalCompositeOperation = 'source-over';
     for (let i = 0; i < desired; i += 1) {
