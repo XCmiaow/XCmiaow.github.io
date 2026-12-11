@@ -1,11 +1,14 @@
+import settings from '../data/admin-settings.json';
 import { routePath, type SiteLang } from './siteRoutes';
 
 export function brandNavigation(lang: SiteLang, home = false) {
-  const zh = lang === 'zh';
-  const root = routePath('brand-home', lang);
-  return [
-    { label: zh ? '主站' : 'Home', href: root },
-    { label: zh ? '资源' : 'Resources', href: routePath('resources', lang) },
-    { label: zh ? '作品' : 'Projects', href: home ? '#works' : routePath('projects', lang) },
-  ];
+  const hrefs: Record<string, string> = {
+    home: routePath('brand-home', lang),
+    resources: routePath('resources', lang),
+    projects: home ? '#works' : routePath('projects', lang),
+  };
+  return settings.nav.flatMap((item) => {
+    const href = hrefs[item.id];
+    return href ? [{ label: item[lang], href }] : [];
+  });
 }

@@ -6,17 +6,11 @@ const { lang } = Astro.props;
 const zh = lang === 'zh';
 ---
 
-<details class="pwa-update" data-pwa-update data-lang={lang} hidden>
-  <summary>
-    {zh ? '应用更新' : 'App updates'}
-    <span data-update-indicator hidden>{zh ? '新版可用' : 'Update ready'}</span>
-  </summary>
-  <p data-update-status role="status">{zh ? '正在检查更新状态…' : 'Checking update status…'}</p>
-  <div class="update-actions">
-    <button type="button" data-update-check>{zh ? '检查更新' : 'Check for updates'}</button>
-    <button type="button" data-update-apply hidden>{zh ? '立即更新' : 'Update now'}</button>
-  </div>
-</details>
+<aside class="pwa-update" data-pwa-update data-lang={lang} hidden aria-label={zh ? '应用更新' : 'App update'}>
+  <span data-update-indicator hidden>{zh ? '新版可用' : 'Update ready'}</span>
+  <p data-update-status role="status"></p>
+  <button type="button" data-update-apply hidden>{zh ? '立即更新' : 'Update now'}</button>
+</aside>
 
 <script>
   import '../lib/pwaUpdate';
@@ -24,33 +18,23 @@ const zh = lang === 'zh';
 
 <style>
   .pwa-update {
-    border-top: 1px solid var(--line);
-    padding-block: 8px;
-  }
-
-  summary {
-    min-height: 44px;
-    display: list-item;
-    align-content: center;
-    cursor: pointer;
-  }
-
-  summary span {
-    margin-inline-start: 8px;
-    font-size: var(--text-small);
-    color: var(--accent);
+    position: fixed;
+    z-index: 20;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: 16px;
+    width: min(320px, calc(100% - 32px));
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--brand-modal);
+    color: var(--ink);
+    backdrop-filter: blur(16px);
   }
 
   p {
     color: var(--muted);
     font-size: var(--text-small);
     line-height: 1.7;
-  }
-
-  .update-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
   }
 
   button {
@@ -66,5 +50,11 @@ const zh = lang === 'zh';
 
   [hidden] {
     display: none !important;
+  }
+
+  @media print {
+    .pwa-update {
+      display: none !important;
+    }
   }
 </style>

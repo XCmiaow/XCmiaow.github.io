@@ -29,14 +29,7 @@ const isActive = (href: string) => {
     {
       copy.nav.map((item) => (
         <a class="primary-link" href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-          {item.href.endsWith('/resources/') ? (
-            <>
-              <span class="archive-full">{item.label}</span>
-              <span class="archive-short">{copy.switchLabel === 'EN' ? '资源' : 'Resources'}</span>
-            </>
-          ) : (
-            item.label
-          )}
+          {item.label}
         </a>
       ))
     }
@@ -134,10 +127,6 @@ const isActive = (href: string) => {
     outline-offset: 2px;
   }
 
-  .archive-short {
-    display: none;
-  }
-
   .language-link {
     font-family: var(--font-mono);
     font-size: 0.72rem;
@@ -170,14 +159,6 @@ const isActive = (href: string) => {
       min-width: 0;
       padding-inline: 2px;
       font-size: 0.8125rem;
-    }
-
-    .archive-full {
-      display: none;
-    }
-
-    .archive-short {
-      display: inline;
     }
 
     .sa-brand {

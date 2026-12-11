@@ -1,0 +1,107 @@
+---
+import { micromark } from 'micromark';
+import SiliconEmbersLayout from '../../layouts/SiliconEmbersLayout.astro';
+import { articles, articlePath } from '../../lib/articles';
+import type { Article } from '../../lib/article-schema.mjs';
+
+interface Props {
+  article?: Article;
+}
+
+export function getStaticPaths() {
+  if (!articles.length) return [];
+  return [
+    { params: { slug: undefined }, props: {} },
+    ...articles.map((article) => ({ params: { slug: article.slug }, props: { article } })),
+  ];
+}
+
+const { article } = Astro.props;
+const title = article?.title ?? '硅基余烬';
+---
+
+<SiliconEmbersLayout
+  lang="zh"
+  title={title + ' · FLUXIAN'}
+  description={article?.body.slice(0, 120) ?? '硅基余烬 · 文章'}
+  canonicalPath={articlePath(article?.slug)}
+>
+  <article class="post">
+    <a href={article ? articlePath() : '/'}>{article ? '← 硅基余烬' : '← 首页'}</a>
+    <h1>{title}</h1>
+    {
+      article ? (
+        <>
+          <time datetime={article.date}>{article.date}</time>
+          <section class="prose" set:html={micromark(article.body)} />
+        </>
+      ) : (
+        <ul>
+          {articles.map((entry) => (
+            <li>
+              <a href={articlePath(entry.slug)}>{entry.title}</a>
+              <time datetime={entry.date}>{entry.date}</time>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </article>
+</SiliconEmbersLayout>
+
+<style>
+  .post {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-block: var(--space-section);
+    overflow-wrap: anywhere;
+    line-height: 1.9;
+  }
+  h1 {
+    margin-block: 1.5rem 0.5rem;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.35;
+  }
+  time {
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .prose {
+    margin-top: 2.5rem;
+    font-size: 1.075rem;
+  }
+  .prose :global(p) {
+    margin-block: 1em;
+  }
+  .prose :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .prose :global(pre) {
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid var(--line);
+  }
+  .prose :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+  .prose :global(blockquote) {
+    margin-inline: 0;
+    padding-left: 1.2rem;
+    border-left: 2px solid currentColor;
+  }
+</style>

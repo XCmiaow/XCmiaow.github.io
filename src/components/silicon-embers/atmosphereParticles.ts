@@ -16,6 +16,8 @@ type Flake = {
 };
 const TAU = Math.PI * 2;
 const LIMIT = 180;
+const SNOW_DENSITY = 0.78;
+const EMBER_DENSITY = 0.8;
 const SIDE = 64;
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -31,15 +33,15 @@ function material(band: Band, variant: number, fire: boolean, heat: number) {
   const center = SIDE / 2;
   const gradient = ctx.createRadialGradient(center - 2, center - 3, 0, center, center, center);
   if (fire) {
-    gradient.addColorStop(0, heat > 1 ? '#fff1c4' : heat === 1 ? '#f9a454' : '#b95435');
-    gradient.addColorStop(0.16, heat > 1 ? '#f8bf69' : '#c36432');
-    gradient.addColorStop(0.43, heat > 0 ? 'rgba(225, 108, 38, 0.24)' : 'rgba(148, 55, 31, 0.15)');
+    gradient.addColorStop(0, heat > 1 ? '#fff8e3' : heat === 1 ? '#ffc272' : '#da7651');
+    gradient.addColorStop(0.2, heat > 1 ? '#ffd48b' : heat === 1 ? '#e68c46' : '#a5492b');
+    gradient.addColorStop(0.43, heat > 0 ? 'rgba(238, 123, 47, 0.42)' : 'rgba(185, 66, 34, 0.24)');
     gradient.addColorStop(1, 'rgba(192, 73, 27, 0)');
   } else {
     gradient.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
     gradient.addColorStop(0.25, 'rgba(246, 251, 255, 0.87)');
-    gradient.addColorStop(0.52, 'rgba(181, 203, 221, 0.62)');
-    gradient.addColorStop(0.72, 'rgba(93, 128, 153, 0.18)');
+    gradient.addColorStop(0.48, 'rgba(137, 167, 190, 0.76)');
+    gradient.addColorStop(0.7, 'rgba(83, 117, 144, 0.36)');
     gradient.addColorStop(1, 'rgba(93, 128, 153, 0)');
   }
   ctx.fillStyle = gradient;
@@ -56,10 +58,10 @@ function material(band: Band, variant: number, fire: boolean, heat: number) {
     else ctx.lineTo(x, y);
   }
   ctx.closePath();
-  ctx.fillStyle = fire ? (heat > 1 ? '#ffe4a1' : '#c97543') : 'rgba(248, 252, 255, 0.9)';
+  ctx.fillStyle = fire ? (heat > 1 ? '#fff2c7' : heat === 1 ? '#f3aa60' : '#a74e31') : 'rgba(248, 252, 255, 0.9)';
   ctx.fill();
   if (!fire && band !== 'near') {
-    ctx.strokeStyle = 'rgba(100, 136, 163, 0.52)';
+    ctx.strokeStyle = 'rgba(74, 109, 137, 0.75)';
     ctx.lineWidth = 1.1;
     ctx.stroke();
     ctx.beginPath();
@@ -105,18 +107,18 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
     // Interleave bands so reduced budgets preserve depth rather than selecting only distant flakes.
     for (let i = 0; i < LIMIT; i += 1) {
       const z = (i * 37) % 100;
-      const band: Band = z < 55 ? 'far' : z < 90 ? 'mid' : 'near';
+      const band: Band = z < 46 ? 'far' : z < 84 ? 'mid' : 'near';
       const particle: Flake = {
         x: 0,
         y: 0,
         band,
-        size: band === 'far' ? random(0.35, 0.8) : band === 'mid' ? random(0.8, 1.6) : random(1.6, 3.5),
+        size: band === 'far' ? random(0.45, 0.95) : band === 'mid' ? random(1, 1.9) : random(1.9, 3.9),
         fall: band === 'far' ? random(6, 15) : band === 'mid' ? random(15, 30) : random(30, 55),
         phase: random(0, TAU),
         spin: random(-0.45, 0.45),
         age: 0,
         life: random(6, 20),
-        alpha: band === 'far' ? random(0.15, 0.28) : band === 'mid' ? random(0.28, 0.58) : random(0.2, 0.46),
+        alpha: band === 'far' ? random(0.24, 0.42) : band === 'mid' ? random(0.42, 0.76) : random(0.32, 0.62),
         variant: i % 4,
       };
       spawn(particle, true);
@@ -129,8 +131,9 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
     elapsed += dt;
     const target = dark ? 1 : 0;
     blend += clamp(target - blend, -dt / 0.3, dt / 0.3);
-    const device = width <= 600 ? 0.55 : width <= 1024 ? 0.75 : 1;
-    const desired = Math.min(LIMIT, Math.round(LIMIT * 0.65 * device * (home ? 1 : 0.8) * (simple ? 0.25 : 1)));
+    const device = width <= 600 ? 0.65 : width <= 1024 ? 0.8 : 1;
+    const density = dark ? EMBER_DENSITY : SNOW_DENSITY;
+    const desired = Math.min(LIMIT, Math.round(LIMIT * density * device * (home ? 1 : 0.85) * (simple ? 0.25 : 1)));
     visibleCount = desired;
     context.globalCompositeOperation = 'source-over';
     for (let i = 0; i < desired; i += 1) {
@@ -140,10 +143,10 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
       const dy = p.y - field.y;
       const distance = Math.max(1, Math.hypot(dx, dy));
       // Tangential velocity dominates locally, while the outer field continues to fall.
-      const orbit = Math.exp(-Math.pow((distance - field.innerRadius * 1.65) / (field.innerRadius * 0.85), 2));
-      const circulation = distance > field.innerRadius * 0.9 ? orbit * 92 : 0;
+      const orbit = Math.exp(-Math.pow((distance - field.innerRadius * 1.8) / (field.innerRadius * 1.05), 2));
+      const circulation = distance > field.innerRadius * 0.9 ? orbit * 124 : 0;
       const vx = 5.2 + Math.sin(elapsed * 0.58 + p.phase) * 4.5 - (dy / distance) * circulation;
-      const vy = p.fall * (1 + blend * 0.35) + (dx / distance) * circulation;
+      const vy = p.fall * (1.067 + blend * 0.283) + (dx / distance) * circulation;
       p.x += vx * dt;
       p.y += vy * dt;
       p.age += dt;
@@ -158,11 +161,11 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
       if (distance < field.innerRadius && p.band !== 'near') continue;
       const edgeFade = Math.min(1, p.age * 2);
       const light = 0.88 + 0.12 * Math.sin(elapsed * 0.7 + p.phase);
-      const size = p.size * (p.band === 'near' ? 7 : 4.8);
+      const size = p.size * (p.band === 'near' ? 7.5 : 5.4);
       const bandIndex = p.band === 'far' ? 0 : p.band === 'mid' ? 1 : 2;
       const sprite = sprites[bandIndex]?.[p.variant];
       if (!sprite) continue;
-      const alpha = p.alpha * edgeFade * light * (distance < field.innerRadius ? 0.55 : 1);
+      const alpha = Math.min(1, p.alpha * edgeFade * light * (width <= 600 ? 1.22 : 1.08));
       if (blend < 0.999) {
         context.globalAlpha = alpha * (1 - blend);
         // Slowly changing aspect ratio suggests tumbling without a costly transform per flake.
@@ -174,12 +177,12 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
         const ember = sprite.ember[heat];
         if (!ember) continue;
         const progress = clamp(p.age / p.life, 0, 1);
-        context.globalAlpha = alpha * blend * (0.95 - 0.45 * progress) * Math.min(1, (1 - progress) * 5);
-        if (p.band === 'mid' && i % 7 === 0) {
-          context.strokeStyle = 'rgba(231, 137, 66, 0.38)';
-          context.lineWidth = 0.65;
+        context.globalAlpha = alpha * blend * (1.12 - 0.42 * progress) * Math.min(1, (1 - progress) * 5);
+        if (p.band === 'mid' && i % 5 === 0) {
+          context.strokeStyle = 'rgba(250, 164, 79, 0.64)';
+          context.lineWidth = 0.85;
           context.beginPath();
-          context.moveTo(p.x - vx * 0.055, p.y - vy * 0.055);
+          context.moveTo(p.x - vx * 0.075, p.y - vy * 0.075);
           context.lineTo(p.x, p.y);
           context.stroke();
         }

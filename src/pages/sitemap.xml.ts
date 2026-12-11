@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content';
 import { coursePaths } from '../data/courseCatalog';
 import { absoluteUrl } from '../data/siteConfig';
 import { canonicalRoutes } from '../lib/siteRoutes';
+import { articles, articlePath } from '../lib/articles';
 import { knowledgeTopics, topicPath } from '../lib/knowledgeTopics';
 
 const staticRoutes = [
@@ -44,6 +45,8 @@ export async function GET() {
       priority: path === '/' || path === '/en/' ? '1.0' : path.includes('silicon-ashes') ? '0.8' : '0.55',
     })),
     ...courseRoutes,
+    ...(articles[0] ? [{ path: articlePath(), lastmod: new Date(articles[0].date), priority: '0.6' }] : []),
+    ...articles.map(({ slug, date }) => ({ path: articlePath(slug), lastmod: new Date(date), priority: '0.55' })),
     ...knowledgeTopics.flatMap((topic) =>
       (['zh', 'en'] as const).map((lang) => ({
         path: topicPath(topic.id, lang),

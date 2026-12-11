@@ -13,6 +13,17 @@ async function get(path, params) {
   return response.json();
 }
 try {
+  const stats = await get('/stats', { eventType: '1' });
+  const pageviews = typeof stats.pageviews === 'number' ? stats.pageviews : stats.pageviews?.value ?? stats.views;
+  if (!Number.isSafeInteger(pageviews) || pageviews < 0) throw Error('Invalid site pageview response');
+  fs.writeFileSync('dist/site-stats.json', JSON.stringify({
+    updatedAt: new Date(endAt).toISOString(), windowDays: 30, pageviews,
+  }) + '\n');
+  console.log('Site statistics snapshot updated.');
+} catch (error) {
+  console.warn('Site statistics unavailable: ' + error.message);
+}
+try {
   const index = JSON.parse(fs.readFileSync('src/data/study-index.json', 'utf8'));
   const counts = Object.fromEntries(index.map(f => [f.id, { views: 0, downloads: 0 }]));
   let pageviews = 0, downloads = 0;

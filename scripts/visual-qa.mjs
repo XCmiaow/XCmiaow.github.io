@@ -462,15 +462,27 @@ async function checkAtmosphere(browser) {
         const canvas = document.querySelector('[data-ember-canvas]');
         if (canvas?.dataset.atmosphereMaterial !== 'snow') return false;
         const count = Number(canvas.dataset.atmosphereCount);
-        return count >= 100 && count <= 180 ? count : false;
+        return count === 140 ? count : false;
       });
       full = await handle.jsonValue();
     } catch {
       // Report the observed value below instead of throwing a raw timeout.
     }
-    if (full < 100 || full > 180) fail('Desktop snow particle budget: ' + full);
+    if (full !== 140) fail('Desktop snow particle budget: ' + full);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'dark' })));
-    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereMaterial === 'ember');
+    await page.waitForFunction(() => {
+      const node = document.querySelector('[data-ember-canvas]');
+      return node?.dataset.atmosphereMaterial === 'ember' && node.dataset.atmosphereCount === '144';
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '94');
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'light' })));
+    await page.waitForFunction(() => {
+      const node = document.querySelector('[data-ember-canvas]');
+      return node?.dataset.atmosphereMaterial === 'snow' && node.dataset.atmosphereCount === '91';
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '140');
     await page.evaluate(() => {
       document.documentElement.dataset.motion = 'simple';
       window.dispatchEvent(new Event('fluxian:preferences'));
@@ -491,7 +503,7 @@ async function checkAtmosphere(browser) {
       window.dispatchEvent(new Event('fluxian:preferences'));
     });
     if (await canvas.getAttribute('data-atmosphere-count') !== '0') fail('Reduced motion must disable atmospheric fall');
-    checks.push({ atmosphere: { full, simple, reducedMotion: true, themeSwitch: true } });
+    checks.push({ atmosphere: { full, simple, mobileSnow: 91, mobileEmber: 94, reducedMotion: true, themeSwitch: true } });
   } finally {
     await page.close();
   }
@@ -641,6 +653,41 @@ async function checkFooterVariants(page) {
         fail(`${route} default footer inherited the contact-stage height`);
     }
     checks.push({ route, footerVariant: expected });
+  }
+}
+
+async function checkProjectDiagramThemes(page) {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ['/', '/en/', '/research/bioisosteres', '/en/research/bioisosteres']) {
+      await page.goto(base + route, { waitUntil: 'load' });
+      const diagrams = page.locator('.themed-project-diagram');
+      if ((await diagrams.count()) === 0) fail(route + ': themed project diagram missing');
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate((value) => {
+          if (value === 'dark') document.documentElement.dataset.theme = 'dark';
+          else document.documentElement.removeAttribute('data-theme');
+        }, theme);
+        for (const diagram of await diagrams.all()) {
+          const visible = diagram.locator('img:visible');
+          if ((await visible.count()) !== 1) fail(route + ': exactly one diagram variant must be visible');
+          const src = await visible.first().getAttribute('src');
+          if (!src || src.endsWith('-light.svg') !== (theme === 'light')) {
+            fail(route + ': diagram failed to follow ' + theme + ' theme');
+          } else {
+            const response = await page.request.get(base + src);
+            if (!response.ok()) fail(src + ': diagram asset missing');
+            const svg = await response.text();
+            const expected = theme === 'light' ? ['#fafcfe', '#3c627e'] : ['#161a1d', '#c89b52'];
+            if (!expected.every((color) => svg.includes(color))) fail(src + ': incorrect schematic palette');
+            const link = diagram.locator('a:visible');
+            if ((await link.count()) && (await link.first().getAttribute('href')) !== src) {
+              fail(route + ': diagram preview opens a different theme');
+            }
+          }
+        }
+      }
+    }
   }
 }
 
@@ -826,17 +873,13 @@ try {
     await page.emulateMedia({ media: 'screen' });
   }
   await page.goto(base + '/projects', { waitUntil: 'load' });
-  await page.locator('[data-display-open]').click();
+  await page.locator('[data-command-open]').click();
   await page.waitForFunction(() => document.documentElement.dataset.gravitySuspended === 'true');
-  await page.locator('[data-gravity-toggle]').uncheck();
-  await page.keyboard.press('Escape');
-  await page.goto(base + '/resources/', { waitUntil: 'load' });
-  if (await page.locator('.gravity-background').isVisible()) fail('Gravity visibility preference did not persist across pages');
-  await page.locator('[data-display-open]').click();
-  await page.locator('[data-display-reset]').click();
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => document.documentElement.dataset.gravitySuspended === 'false');
-  if (!(await page.locator('.gravity-background').isVisible())) fail('Gravity did not resume after settings reset');
+  if (!(await page.locator('.gravity-background').isVisible())) fail('Gravity did not resume after search closed');
+  await page.goto(base + '/resources/', { waitUntil: 'load' });
+  if (!(await page.locator('.gravity-background').isVisible())) fail('Gravity missing on resource route');
   for (const route of ['/', '/en/']) {
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -940,6 +983,7 @@ try {
   }
   await checkFooterVariants(page);
   await checkBrandLightThemeAndAlignment(page);
+  await checkProjectDiagramThemes(page);
 
   await page.screenshot({ path: path.join(screenshotDir, 'ai-km-dark-desktop.png'), fullPage: false });
 

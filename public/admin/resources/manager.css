@@ -215,3 +215,66 @@ body.study-manager {
 .history-row>div{min-width:0;overflow-wrap:anywhere}.history-row small{display:block}
 @media(max-width:720px){.study-manager .studio-dialog{width:100%;max-width:100%}.history-row{flex-wrap:wrap}}
 
+
+/* Module shell: six low-friction entry points, no approval centre. */
+.module-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.module-tabs button {
+  border: 0;
+  border-radius: var(--radius-control, 6px);
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+}
+.module-tabs button:hover,
+.module-tabs button:focus-visible {
+  color: var(--ink);
+}
+.module-tabs button[aria-current='true'] {
+  background: var(--accent-soft, rgba(60, 98, 126, 0.12));
+  color: var(--ink);
+}
+#overview,
+#data-panel {
+  display: grid;
+  gap: 12px;
+}
+#data-host {
+  display: grid;
+  gap: 12px;
+}
+#data-host textarea {
+  width: 100%;
+  min-height: 320px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control, 6px);
+  padding: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.data-nav {
+  display: grid;
+  gap: 8px;
+}
+.data-nav fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control, 6px);
+  padding: 8px 12px;
+}
+.data-nav legend {
+  padding: 0 4px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}

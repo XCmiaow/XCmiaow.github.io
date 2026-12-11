@@ -102,6 +102,17 @@ const description = detail?.summary ?? title;
     isIndex && (
       <section class="container practice-archive" aria-labelledby="practice-heading">
         <h2 id="practice-heading">{isZh ? '其他项目与实践' : 'Additional projects and practice'}</h2>
+        {projects
+          .filter((item) => item.path.startsWith('/projects#'))
+          .map((item) => (
+            <details id={item.id}>
+              <summary>{item[lang].title}</summary>
+              {item.cover && <img class="archive-cover" src={item.cover} alt="" loading="lazy" />}
+              <p>{item[lang].summary}</p>
+              {item[lang].status && <p>{item[lang].status}</p>}
+              {item[lang].result && <p>{item[lang].result}</p>}
+            </details>
+          ))}
         <details id="modeling">
           <summary>{isZh ? '数学建模实践' : 'Mathematical modeling practice'}</summary>
           <ModelingCasePage {lang} />
@@ -134,6 +145,10 @@ const description = detail?.summary ?? title;
 </script>
 
 <style>
+  .archive-cover {
+    width: min(100%, 36rem);
+  }
+
   .practice-archive {
     padding-bottom: var(--space-8);
   }
