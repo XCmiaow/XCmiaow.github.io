@@ -83,6 +83,9 @@ if (supportLang) {
   <div class="footer-intro">
     <div class="footer-identity">
       <p class="footer-note">{note}</p>
+      <button type="button" class="atmosphere-pause" data-atmosphere-pause aria-pressed="false" hidden>
+        {/^\/en(?:\/|$)/.test(Astro.url.pathname) ? 'Pause background motion' : '暂停背景动效'}
+      </button>
     </div>
   </div>
 </footer>
@@ -127,6 +130,28 @@ if (supportLang) {
 
   .footer-identity {
     gap: 0.6rem;
+  }
+
+  .atmosphere-pause {
+    justify-self: center;
+    min-height: 44px;
+    padding: 4px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--text-small);
+    cursor: pointer;
+  }
+
+  .atmosphere-pause[aria-pressed='true'] {
+    color: var(--ember-strong);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .atmosphere-pause[hidden] {
+    display: none;
   }
 
   .footer-note {
