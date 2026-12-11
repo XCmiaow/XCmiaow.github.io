@@ -462,15 +462,27 @@ async function checkAtmosphere(browser) {
         const canvas = document.querySelector('[data-ember-canvas]');
         if (canvas?.dataset.atmosphereMaterial !== 'snow') return false;
         const count = Number(canvas.dataset.atmosphereCount);
-        return count >= 100 && count <= 180 ? count : false;
+        return count === 140 ? count : false;
       });
       full = await handle.jsonValue();
     } catch {
       // Report the observed value below instead of throwing a raw timeout.
     }
-    if (full < 100 || full > 180) fail('Desktop snow particle budget: ' + full);
+    if (full !== 140) fail('Desktop snow particle budget: ' + full);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'dark' })));
-    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereMaterial === 'ember');
+    await page.waitForFunction(() => {
+      const node = document.querySelector('[data-ember-canvas]');
+      return node?.dataset.atmosphereMaterial === 'ember' && node.dataset.atmosphereCount === '144';
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '94');
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'light' })));
+    await page.waitForFunction(() => {
+      const node = document.querySelector('[data-ember-canvas]');
+      return node?.dataset.atmosphereMaterial === 'snow' && node.dataset.atmosphereCount === '91';
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '140');
     await page.evaluate(() => {
       document.documentElement.dataset.motion = 'simple';
       window.dispatchEvent(new Event('fluxian:preferences'));
@@ -491,7 +503,7 @@ async function checkAtmosphere(browser) {
       window.dispatchEvent(new Event('fluxian:preferences'));
     });
     if (await canvas.getAttribute('data-atmosphere-count') !== '0') fail('Reduced motion must disable atmospheric fall');
-    checks.push({ atmosphere: { full, simple, reducedMotion: true, themeSwitch: true } });
+    checks.push({ atmosphere: { full, simple, mobileSnow: 91, mobileEmber: 94, reducedMotion: true, themeSwitch: true } });
   } finally {
     await page.close();
   }
