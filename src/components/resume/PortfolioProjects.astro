@@ -23,14 +23,14 @@ const groups = [
     !nested && (
       <div class="portfolio-controls" hidden data-portfolio-controls>
         <div class="category-tabs" role="group" aria-label={isZh ? '项目分类' : 'Category'}>
-          <button type="button" data-project-group="all" aria-pressed="true">{isZh ? '全部' : 'All'}</button>
-          {
-            groups.map((group) => (
-              <button type="button" data-project-group={group.id} aria-pressed="false">
-                {group.title}
-              </button>
-            ))
-          }
+          <button type="button" data-project-group="all" aria-pressed="true">
+            {isZh ? '全部' : 'All'}
+          </button>
+          {groups.map((group) => (
+            <button type="button" data-project-group={group.id} aria-pressed="false">
+              {group.title}
+            </button>
+          ))}
         </div>
         <label>
           {isZh ? '搜索项目与技术' : 'Search projects and methods'}
@@ -79,7 +79,9 @@ const groups = [
       const update = () => {
         const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
         let count = 0;
-        categories.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.projectGroup === category)));
+        categories.forEach((button) =>
+          button.setAttribute('aria-pressed', String(button.dataset.projectGroup === category)),
+        );
         for (const group of groups) {
           const allowed = category === 'all' || group.dataset.projectGroupId === category;
           let visible = 0;
