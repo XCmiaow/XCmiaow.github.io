@@ -462,27 +462,27 @@ async function checkAtmosphere(browser) {
         const canvas = document.querySelector('[data-ember-canvas]');
         if (canvas?.dataset.atmosphereMaterial !== 'snow') return false;
         const count = Number(canvas.dataset.atmosphereCount);
-        return count === 140 ? count : false;
+        return count === 135 ? count : false;
       });
       full = await handle.jsonValue();
     } catch {
       // Report the observed value below instead of throwing a raw timeout.
     }
-    if (full !== 140) fail('Desktop snow particle budget: ' + full);
+    if (full !== 135) fail('Desktop snow particle budget: ' + full);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'dark' })));
     await page.waitForFunction(() => {
       const node = document.querySelector('[data-ember-canvas]');
-      return node?.dataset.atmosphereMaterial === 'ember' && node.dataset.atmosphereCount === '144';
+      return node?.dataset.atmosphereMaterial === 'ember' && node.dataset.atmosphereCount === '135';
     });
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '94');
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '88');
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'light' })));
     await page.waitForFunction(() => {
       const node = document.querySelector('[data-ember-canvas]');
-      return node?.dataset.atmosphereMaterial === 'snow' && node.dataset.atmosphereCount === '91';
+      return node?.dataset.atmosphereMaterial === 'snow' && node.dataset.atmosphereCount === '88';
     });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '140');
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '135');
     await page.evaluate(() => {
       document.documentElement.dataset.motion = 'simple';
       window.dispatchEvent(new Event('fluxian:preferences'));
@@ -492,6 +492,12 @@ async function checkAtmosphere(browser) {
       return n > 0 && n < 40;
     });
     const simple = Number(await canvas.getAttribute('data-atmosphere-count'));
+    const pause = page.locator('[data-atmosphere-pause]');
+    await pause.click();
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '0');
+    if ((await pause.getAttribute('aria-pressed')) !== 'true') fail('Background pause state not announced');
+    await pause.click();
+    await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '135');
     await page.evaluate(() => {
       document.documentElement.dataset.motion = 'off';
       window.dispatchEvent(new Event('fluxian:preferences'));
@@ -503,7 +509,7 @@ async function checkAtmosphere(browser) {
       window.dispatchEvent(new Event('fluxian:preferences'));
     });
     if (await canvas.getAttribute('data-atmosphere-count') !== '0') fail('Reduced motion must disable atmospheric fall');
-    checks.push({ atmosphere: { full, simple, mobileSnow: 91, mobileEmber: 94, reducedMotion: true, themeSwitch: true } });
+    checks.push({ atmosphere: { full, simple, mobileSnow: 88, mobileEmber: 88, reducedMotion: true, themeSwitch: true } });
   } finally {
     await page.close();
   }
