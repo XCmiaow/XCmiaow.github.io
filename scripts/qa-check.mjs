@@ -266,8 +266,10 @@ async function checkStudyManager(browser) {
     if ((await root.getAttribute('data-theme')) !== 'dark') fail('Study manager dark theme failed');
     if (await page.locator('#token').count()) fail('Study manager must not expose a GitHub token field');
     if ((await page.locator('[data-module]').count()) !== 6) fail('Study manager must expose six modules');
-    await page.locator('#connect-button').click();
-    await page.locator('#workspace').waitFor({ state: 'visible' });
+    if (!(await page.locator('#workspace').isVisible())) {
+      await page.locator('#connect-button').click();
+      await page.locator('#workspace').waitFor({ state: 'visible' });
+    }
     if (!(await page.locator('#summary').textContent()).includes('0 个文件夹')) fail('Study manager did not read the local snapshot');
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 844 });
