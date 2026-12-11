@@ -313,12 +313,14 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
   const config = parseConfig(root);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const { arr, count, avg } = prepColors(config.colors);
+  const glacier = prepColors(['#a3b6c5', '#6f91ad', '#526a7d', '#283440']);
   let frame = 0;
   let destroyed = false;
   let isIntersecting = true;
   let lastTime = 0;
   let animationTime = 0;
   const sharedBackground = root.closest('.gravity-background');
+  let lightBlend = sharedBackground && document.documentElement.dataset.theme !== 'dark' ? 1 : 0;
   const suspended = () => sharedBackground !== null && document.documentElement.dataset.gravitySuspended === 'true';
   const motionMode = () => document.documentElement.dataset.motion;
   const motionDisabled = () => reducedMotion.matches || motionMode() === 'off';
@@ -424,6 +426,31 @@ const mountFerrofluid = (root: FerrofluidRootElement) => {
       animationTime += Math.min(50, Math.max(0, time - (lastTime || time))) * (motionMode() === 'simple' ? 0.5 : 1);
     }
     uniforms.iTime.value = animationTime * 0.001;
+
+    if (sharedBackground) {
+      const target = document.documentElement.dataset.theme === 'dark' ? 0 : 1;
+      const step = motionDisabled() ? 1 : Math.min(1, Math.max(0, time - lastTime) / 300);
+      lightBlend += Math.max(-step, Math.min(step, target - lightBlend));
+      const blendColor = (warm: RGB, cold: RGB): RGB => [
+        warm[0] + (cold[0] - warm[0]) * lightBlend,
+        warm[1] + (cold[1] - warm[1]) * lightBlend,
+        warm[2] + (cold[2] - warm[2]) * lightBlend,
+      ];
+      const palette = [
+        uniforms.uColor0,
+        uniforms.uColor1,
+        uniforms.uColor2,
+        uniforms.uColor3,
+        uniforms.uColor4,
+        uniforms.uColor5,
+        uniforms.uColor6,
+        uniforms.uColor7,
+      ];
+      palette.forEach((uniform, index) => {
+        uniform.value = blendColor(colorAt(arr, index), colorAt(glacier.arr, index));
+      });
+      uniforms.uMouseColor.value = blendColor(avg, glacier.avg);
+    }
 
     if (config.mouseDampening > 0) {
       const delta = lastTime > 0 ? (time - lastTime) / 1000 : 1 / 60;

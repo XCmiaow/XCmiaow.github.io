@@ -1,18 +1,18 @@
 :root {
-  --bg: #f4f1ea;
-  --paper: #fcfaf6;
-  --ink: #161a1d;
-  --muted: #686963;
-  --primary: #161a1d;
-  --secondary: #8b663a;
-  --accent: #8b663a;
-  --accent-soft: rgba(139, 102, 58, 0.08);
-  --line: #d2cec5;
-  --green: #2d6c5c;
+  --bg: #f1f4f7;
+  --paper: #fafcfe;
+  --ink: #202c38;
+  --muted: #586a7b;
+  --primary: #202c38;
+  --secondary: #3c627e;
+  --accent: #3c627e;
+  --accent-soft: rgba(60, 98, 126, 0.09);
+  --line: #cdd6df;
+  --green: #387561;
   --border: var(--line);
   --surface: var(--paper);
-  --surface-strong: #ede9e1;
-  --primary-ink: #fff8ec;
+  --surface-strong: #e4ebf1;
+  --primary-ink: #fafcfe;
   --shadow: 0 8px 24px rgba(26, 29, 36, 0.055);
   --shadow-strong: 0 16px 36px rgba(26, 29, 36, 0.085);
   --radius: 6px;
@@ -40,11 +40,13 @@
   --font-sans: var(--font-serif);
   --font-body: var(--font-serif);
   --font-display: var(--font-serif);
-  --brand-secondary-bg: #ede9e1;
-  --brand-glass: rgba(255, 248, 236, 0.52);
-  --brand-glass-strong: rgba(255, 248, 236, 0.88);
-  --brand-header-bg: color-mix(in srgb, var(--bg) 88%, transparent);
-  --brand-background: var(--bg);
+  --brand-secondary-bg: #e4ebf1;
+  --brand-glass: rgba(250, 252, 254, 0.65);
+  --brand-glass-strong: rgba(250, 252, 254, 0.94);
+  --brand-header-bg: color-mix(in srgb, var(--bg) 45%, transparent);
+  --brand-background: linear-gradient(145deg, #f6f8fa, #f1f4f7 52%, #e9eef3);
+  --brand-modal: rgba(250, 252, 254, 0.94);
+  --brand-card: rgba(250, 252, 254, 0.65);
   --brand-masthead-height: 64px;
   --ember-strong: var(--accent);
   --font-mono: 'IBM Plex Mono', 'Fluxian Glow', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
@@ -77,6 +79,10 @@
   --green: #789b91;
   --line: #34383a;
   --surface-strong: #25292c;
+  --brand-background: var(--bg);
+  --brand-header-bg: color-mix(in srgb, var(--bg) 88%, transparent);
+  --brand-modal: #141719;
+  --brand-card: #141719;
   --brand-secondary-bg: #141719;
   --brand-glass: rgba(230, 216, 188, 0.035);
   --brand-glass-strong: rgba(230, 216, 188, 0.075);
@@ -109,9 +115,8 @@ body {
   margin: 0;
   cursor: default;
   -webkit-tap-highlight-color: transparent;
-  background:
-    radial-gradient(circle at 8% 4%, rgba(200, 155, 82, 0.08), transparent 30rem),
-    linear-gradient(180deg, var(--bg), #eee5d5 52%, var(--bg));
+  background: var(--brand-background);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
@@ -216,7 +221,8 @@ section {
   position: relative;
   border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
   border-radius: var(--radius);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.58)), var(--paper);
+  background: var(--brand-card);
+  backdrop-filter: blur(16px);
   box-shadow: var(--shadow);
   min-width: 0;
   transition:
@@ -419,7 +425,7 @@ html:has(.lightbox[open]) {
   border-radius: var(--radius);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.56)),
-    radial-gradient(circle at top right, rgba(201, 162, 39, 0.15), transparent 18rem);
+    radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 15%, transparent), transparent 18rem);
   padding: 20px;
   box-shadow: 0 12px 28px rgba(16, 42, 67, 0.07);
 }
@@ -467,7 +473,7 @@ html:has(.lightbox[open]) {
     box-shadow 180ms ease;
 }
 .trail-link:hover {
-  border-color: rgba(201, 162, 39, 0.45);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   box-shadow: 0 10px 22px rgba(16, 42, 67, 0.09);
   transform: translateY(-1px);
 }
@@ -591,7 +597,7 @@ footer {
   font-size: 14px;
   text-align: center;
   position: relative;
-  background: linear-gradient(180deg, transparent, rgba(163, 116, 20, 0.035));
+  background: linear-gradient(180deg, transparent, var(--accent-soft));
   user-select: none;
 }
 main:focus {
@@ -604,12 +610,12 @@ main:focus {
   100% {
     box-shadow:
       0 18px 34px rgba(16, 42, 67, 0.18),
-      0 0 0 0 rgba(201, 162, 39, 0.3);
+      0 0 0 0 color-mix(in srgb, var(--accent) 30%, transparent);
   }
   50% {
     box-shadow:
       0 18px 34px rgba(16, 42, 67, 0.18),
-      0 0 0 8px rgba(201, 162, 39, 0.08);
+      0 0 0 8px color-mix(in srgb, var(--accent) 8%, transparent);
   }
 }
 
@@ -618,7 +624,7 @@ main:focus {
   0%,
   100% {
     border-color: var(--accent);
-    box-shadow: 0 0 8px rgba(201, 162, 39, 0.15);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 15%, transparent);
   }
   33% {
     border-color: var(--green);
