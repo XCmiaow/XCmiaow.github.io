@@ -47,7 +47,10 @@ html[data-reading-focus='true'] body:has(.article-page .prose, .course-prose) .g
 
 html[data-gravity-suspended='true'] .gravity-background *,
 html[data-gravity-suspended='true'] .gravity-background *::before,
-html[data-gravity-suspended='true'] .gravity-background *::after {
+html[data-gravity-suspended='true'] .gravity-background *::after,
+html[data-motion='off'] .gravity-background *,
+html[data-motion='off'] .gravity-background *::before,
+html[data-motion='off'] .gravity-background *::after {
   animation-play-state: paused !important;
 }
 
