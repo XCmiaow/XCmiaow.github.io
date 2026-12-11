@@ -11,13 +11,15 @@ const zh = lang === 'zh';
     <h2 id="media-viewer-title">{zh ? '图片查看' : 'Image viewer'}</h2>
     <div class="viewer-actions">
       <button type="button" data-media-zoom aria-pressed="false">{zh ? '放大' : 'Zoom'}</button>
-      <a data-media-original download>{zh ? '原图' : 'Original'}</a>
+      <a href="#" data-media-original download>{zh ? '原图' : 'Original'}</a>
       <button type="button" data-media-close>{zh ? '关闭' : 'Close'}</button>
     </div>
   </header>
   <div class="viewer-stage" data-media-stage>
     <img data-media-image alt="" />
-    <p data-media-error hidden role="status">{zh ? '图片暂时无法加载，请尝试下载原图。' : 'Image unavailable. Try the original file.'}</p>
+    <p data-media-error hidden role="status">
+      {zh ? '图片暂时无法加载，请尝试下载原图。' : 'Image unavailable. Try the original file.'}
+    </p>
   </div>
 </dialog>
 
@@ -65,19 +67,27 @@ const zh = lang === 'zh';
       },
       { signal },
     );
-    image.addEventListener('error', () => {
-      if (!dialog.open) return;
-      image.hidden = true;
-      error.hidden = false;
-      zoom.disabled = true;
-    }, { signal });
+    image.addEventListener(
+      'error',
+      () => {
+        if (!dialog.open) return;
+        image.hidden = true;
+        error.hidden = false;
+        zoom.disabled = true;
+      },
+      { signal },
+    );
     zoom.addEventListener('click', () => setZoom(!stage.hasAttribute('data-zoomed')), { signal });
     dialog.querySelector('[data-media-close]')?.addEventListener('click', () => dialog.close(), { signal });
-    dialog.addEventListener('close', () => {
-      image.removeAttribute('src');
-      trigger?.focus({ preventScroll: true });
-      trigger = null;
-    }, { signal });
+    dialog.addEventListener(
+      'close',
+      () => {
+        image.removeAttribute('src');
+        trigger?.focus({ preventScroll: true });
+        trigger = null;
+      },
+      { signal },
+    );
   });
 </script>
 
