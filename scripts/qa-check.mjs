@@ -313,6 +313,7 @@ async function checkStudyLibrary(page) {
     if ((await entry.count()) !== 1) fail(prefix + ': study archive entry missing');
     await entry.click();
     await page.locator('#study-materials').waitFor();
+    if (await page.locator('[data-file-metrics], [data-study-metrics]').count()) fail('Public resource metrics must stay in the admin interface');
     if ((await page.locator('main h1').count()) !== 1 || (await page.locator('.resource-groups, .resource-row').count())) fail('Resource page contains obsolete sections');
     if (new URL(page.url()).pathname.replace(/\/$/, '') !== prefix + '/resources') fail('Study archive must open /resources');
     await page.locator('[data-study-query]').waitFor({ state: 'visible' });
