@@ -23,21 +23,20 @@ function activate(worker: ServiceWorker): Promise<UpdateReply> {
 mountOnPage((signal) => {
   const panel = document.querySelector<HTMLElement>('[data-pwa-update]');
   if (!panel || !('serviceWorker' in navigator)) return;
-  const check = panel.querySelector<HTMLButtonElement>('[data-update-check]');
   const apply = panel.querySelector<HTMLButtonElement>('[data-update-apply]');
   const indicator = panel.querySelector<HTMLElement>('[data-update-indicator]');
   const status = panel.querySelector<HTMLElement>('[data-update-status]');
-  if (!check || !apply || !indicator || !status) return;
+  if (!apply || !indicator || !status) return;
   const zh = panel.dataset.lang === 'zh';
   const init = async () => {
     const registration = await navigator.serviceWorker.ready;
     if (signal.aborted) return;
-    panel.hidden = false;
     let requested = false;
     let busy = false;
     let observed: ServiceWorker | null = null;
     const sync = () => {
       const ready = Boolean(registration.waiting && navigator.serviceWorker.controller);
+      panel.hidden = !ready && !requested;
       indicator.hidden = !ready;
       apply.hidden = !ready;
       if (busy || requested) return;
@@ -57,38 +56,21 @@ mountOnPage((signal) => {
       }
       sync();
     };
-    const checkNow = async (manual: boolean) => {
+    const checkNow = async () => {
       if (busy || requested || signal.aborted || !navigator.onLine) return;
       busy = true;
-      check.disabled = true;
-      if (manual) status.textContent = zh ? '正在检查…' : 'Checking…';
-      let failed = false;
       try {
         await registration.update();
       } catch {
-        failed = true;
+        // Keep the current working release.
       } finally {
         busy = false;
-        check.disabled = false;
         observe();
-        if (failed && manual) {
-          status.textContent = zh ? '检查失败，继续使用当前版本。' : 'Check failed. Continue using this version.';
-        }
       }
     };
     registration.addEventListener('updatefound', observe, { signal });
-    window.addEventListener('online', () => void checkNow(false), { signal });
-    check.addEventListener(
-      'click',
-      () => {
-        if (!navigator.onLine) {
-          status.textContent = zh ? '当前离线，联网后重试。' : 'Offline. Reconnect and try again.';
-        } else {
-          void checkNow(true);
-        }
-      },
-      { signal },
-    );
+    window.addEventListener('online', () => void checkNow(), { signal });
+    window.addEventListener('focus', () => void checkNow(), { signal });
     navigator.serviceWorker.addEventListener(
       'controllerchange',
       () => {
@@ -136,7 +118,7 @@ mountOnPage((signal) => {
       { signal },
     );
     observe();
-    void checkNow(false);
+    void checkNow();
   };
   void init().catch(() => {
     panel.hidden = true;
