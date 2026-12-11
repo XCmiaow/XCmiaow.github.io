@@ -16,7 +16,7 @@ const zh = lang === 'zh';
     </div>
   </header>
   <div class="viewer-stage" data-media-stage>
-    <img data-media-image alt="" />
+    <img src="/assets/brand/favicon.svg" data-media-image alt="" hidden />
     <p data-media-error hidden role="status">
       {zh ? '图片暂时无法加载，请尝试下载原图。' : 'Image unavailable. Try the original file.'}
     </p>
@@ -47,7 +47,8 @@ const zh = lang === 'zh';
       'click',
       (event) => {
         if (!(event.target instanceof Element) || event.defaultPrevented || event.button !== 0) return;
-        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || document.querySelector('dialog[open]')) return;
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || document.querySelector('dialog[open]'))
+          return;
         const link = event.target.closest<HTMLAnchorElement>('a[data-media-viewer]');
         const source = link?.querySelector('img');
         if (!link || !source) return;
