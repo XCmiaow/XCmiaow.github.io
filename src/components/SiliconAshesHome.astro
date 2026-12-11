@@ -68,9 +68,6 @@ const sections = [
     <p class="identity-focus">{settings.focus[lang]}</p>
     <BrandMotto />
     <SidebarContact {lang} />
-    <p class="site-visit-metrics" data-site-visit-metrics>
-      {isZh ? '近30天全站访问量 · 暂不可用' : 'Site page views · Last 30 days · Unavailable'}
-    </p>
     <div class="section-dock">
       <nav class="section-links" aria-label={isZh ? '首页目录' : 'Home sections'}>
         {sections.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
@@ -133,6 +130,7 @@ const sections = [
         }
       </div>
     </section>
+    <p class="site-visit-metrics" data-site-visit-metrics hidden></p>
   </div>
 </div>
 
@@ -156,6 +154,7 @@ const sections = [
           metrics.textContent = zh
             ? `近30天全站访问量 · ${count} · 更新于 ${date}`
             : `Site page views · Last 30 days · ${count} · Updated ${date}`;
+          metrics.hidden = false;
         })
         .catch(() => {});
     }
