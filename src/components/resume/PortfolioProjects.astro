@@ -12,9 +12,9 @@ const { lang, nested = false } = Astro.props;
 const GroupHeading = nested ? 'h3' : 'h2';
 const isZh = lang === 'zh';
 const groups = [
-  { id: 'research', title: isZh ? '科学研究' : 'Scientific research' },
-  { id: 'software', title: isZh ? '科研与教学软件' : 'Research infrastructure' },
-  { id: 'engineering', title: isZh ? 'AI 工程实践' : 'AI engineering' },
+  { id: 'research', title: isZh ? '科研' : 'Research' },
+  { id: 'software', title: isZh ? '工程' : 'Engineering' },
+  { id: 'engineering', title: isZh ? '创作' : 'Creation' },
 ].map((group) => ({ ...group, items: projects.filter((project) => project.group === group.id) }));
 ---
 
@@ -22,15 +22,16 @@ const groups = [
   {
     !nested && (
       <div class="portfolio-controls" hidden data-portfolio-controls>
-        <label>
-          {isZh ? '项目分类' : 'Category'}
-          <select data-project-group>
-            <option value="all">{isZh ? '全部' : 'All'}</option>
-            {groups.map((group) => (
-              <option value={group.id}>{group.title}</option>
-            ))}
-          </select>
-        </label>
+        <div class="category-tabs" role="group" aria-label={isZh ? '项目分类' : 'Category'}>
+          <button type="button" data-project-group="all" aria-pressed="true">{isZh ? '全部' : 'All'}</button>
+          {
+            groups.map((group) => (
+              <button type="button" data-project-group={group.id} aria-pressed="false">
+                {group.title}
+              </button>
+            ))
+          }
+        </div>
         <label>
           {isZh ? '搜索项目与技术' : 'Search projects and methods'}
           <input type="search" data-project-query />
@@ -47,7 +48,7 @@ const groups = [
         <GroupHeading class="group-name">{group.title}</GroupHeading>
         <div class="project-grid">
           {group.items.map((project) => (
-            <ProjectEntry {project} {lang} {nested} />
+            <ProjectEntry {project} {lang} {nested} featured={!nested && project.id === 'bioisosteres'} />
           ))}
         </div>
       </section>
@@ -61,24 +62,26 @@ const groups = [
   mountOnPage(() => {
     document.querySelectorAll<HTMLElement>('[data-portfolio-filter]').forEach((root) => {
       const controls = root.querySelector<HTMLElement>('[data-portfolio-controls]');
-      const category = root.querySelector<HTMLSelectElement>('[data-project-group]');
+      const categories = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-project-group]'));
+      let category = 'all';
       const query = root.querySelector<HTMLInputElement>('[data-project-query]');
       const empty = root.querySelector<HTMLElement>('[data-project-empty]');
-      if (!controls || !category || !query || !empty) return;
+      if (!controls || !categories.length || !query || !empty) return;
       const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-project-group-id]'));
       const key = `fluxian-project-filter:${location.pathname}`;
       try {
         const saved = JSON.parse(sessionStorage.getItem(key) ?? '{}');
-        if (Array.from(category.options).some((option) => option.value === saved.category)) {
-          category.value = saved.category;
+        if (categories.some((button) => button.dataset.projectGroup === saved.category)) {
+          category = saved.category;
         }
         if (typeof saved.query === 'string') query.value = saved.query;
       } catch {}
       const update = () => {
         const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
         let count = 0;
+        categories.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.projectGroup === category)));
         for (const group of groups) {
-          const allowed = category.value === 'all' || group.dataset.projectGroupId === category.value;
+          const allowed = category === 'all' || group.dataset.projectGroupId === category;
           let visible = 0;
           group.querySelectorAll<HTMLElement>('[data-project]').forEach((card) => {
             const text = (card.textContent ?? '').toLowerCase();
@@ -90,11 +93,16 @@ const groups = [
         }
         empty.hidden = count !== 0;
         try {
-          sessionStorage.setItem(key, JSON.stringify({ category: category.value, query: query.value }));
+          sessionStorage.setItem(key, JSON.stringify({ category: category, query: query.value }));
         } catch {}
       };
       controls.hidden = false;
-      category.addEventListener('change', update);
+      categories.forEach((button) => {
+        button.addEventListener('click', () => {
+          category = button.dataset.projectGroup ?? 'all';
+          update();
+        });
+      });
       query.addEventListener('input', update);
       update();
     });
@@ -118,7 +126,30 @@ const groups = [
     font-size: var(--text-small);
   }
 
-  .portfolio-controls :is(select, input) {
+  .category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
+
+  .category-tabs button {
+    min-height: 44px;
+    padding: 8px 4px;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .category-tabs button[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .portfolio-controls input {
     min-width: 0;
     min-height: 44px;
     padding: 8px;
