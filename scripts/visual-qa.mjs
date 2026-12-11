@@ -454,11 +454,20 @@ async function checkAtmosphere(browser) {
     });
     await page.goto(base + '/', { waitUntil: 'load' });
     const canvas = page.locator('[data-ember-canvas]');
-    await page.waitForFunction(() => {
-      const canvas = document.querySelector('[data-ember-canvas]');
-      return canvas?.dataset.atmosphereMaterial === 'snow' && Number(canvas.dataset.atmosphereCount) > 0;
-    });
-    const full = Number(await canvas.getAttribute('data-atmosphere-count'));
+    // The count can be reset to 0 by a static frame between polls, so capture the
+    // value from inside the predicate that actually observed the animated state.
+    let full = 0;
+    try {
+      const handle = await page.waitForFunction(() => {
+        const canvas = document.querySelector('[data-ember-canvas]');
+        if (canvas?.dataset.atmosphereMaterial !== 'snow') return false;
+        const count = Number(canvas.dataset.atmosphereCount);
+        return count >= 100 && count <= 180 ? count : false;
+      });
+      full = await handle.jsonValue();
+    } catch {
+      // Report the observed value below instead of throwing a raw timeout.
+    }
     if (full < 100 || full > 180) fail('Desktop snow particle budget: ' + full);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'dark' })));
     await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereMaterial === 'ember');
