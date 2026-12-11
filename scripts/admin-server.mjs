@@ -40,7 +40,8 @@ function gh(path,body,method='POST'){
 const api=(path,body,method)=>gh(repo+path,body,method);
 const main=async()=> (await api('/git/ref/heads/'+branch)).object.sha;
 const treeAt=async head=>{
-  const tree=await api('/git/trees/'+head+'?recursive=1');
+  const commit=await api('/git/commits/'+head);
+  const tree=await api('/git/trees/'+commit.tree.sha+'?recursive=1');
   requireValid(!tree.truncated,'远端目录不完整，已暂停发布。');
   return tree;
 };

@@ -1,4 +1,5 @@
-const required = ['zh', 'en', 'common', 'portfolio', 'admin-settings', 'articles'];
+const names = ['zh', 'en', 'common', 'portfolio', 'admin-settings', 'articles'];
+const pathOf = (name) => 'src/data/' + name + '.json';
 const navIds = new Set(['home', 'resources', 'projects', 'articles']);
 const themes = new Set(['dark', 'light']);
 
@@ -56,13 +57,14 @@ function checkSettings(data) {
 
 export function validateEditors(data, base) {
   if (!data || typeof data !== 'object') fail('编辑数据格式错误。');
-  for (const key of required) {
-    if (!Object.hasOwn(data, key)) fail(`缺少 ${key} 数据。`);
+  for (const name of names) {
+    if (!Object.hasOwn(data, pathOf(name))) fail(`缺少 ${name} 数据。`);
   }
-  checkSiteCopy(data.zh, base.zh, '中文站点');
-  checkSiteCopy(data.en, base.en, '英文站点');
-  checkSiteCopy(data.common, base.common, '公共资料');
-  checkPortfolio(data.portfolio, base.portfolio);
-  checkSettings(data['admin-settings']);
+  const pick = (source, name) => source[pathOf(name)];
+  checkSiteCopy(pick(data, 'zh'), pick(base, 'zh'), '中文站点');
+  checkSiteCopy(pick(data, 'en'), pick(base, 'en'), '英文站点');
+  checkSiteCopy(pick(data, 'common'), pick(base, 'common'), '公共资料');
+  checkPortfolio(pick(data, 'portfolio'), pick(base, 'portfolio'));
+  checkSettings(pick(data, 'admin-settings'));
   return data;
 }
