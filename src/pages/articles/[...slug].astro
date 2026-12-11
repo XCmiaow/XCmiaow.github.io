@@ -18,6 +18,15 @@ export function getStaticPaths() {
 
 const { article } = Astro.props;
 const title = article?.title ?? '硅基余烬';
+const readingMinutes = article
+  ? Math.max(
+      1,
+      Math.ceil(
+        (article.body.match(/[\u3400-\u9fff]/g)?.length ?? 0) / 350 +
+          (article.body.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)?.length ?? 0) / 200,
+      ),
+    )
+  : 0;
 ---
 
 <SiliconEmbersLayout
@@ -33,7 +42,7 @@ const title = article?.title ?? '硅基余烬';
       article ? (
         <>
           <p class="article-meta">
-            <span>David</span> · <time datetime={article.date}>{article.date}</time> · 约{Math.max(1, Math.ceil((article.body.match(/[\u3400-\u9fff]/g)?.length ?? 0) / 350 + (article.body.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)?.length ?? 0) / 200))}分钟阅读
+            <span>David</span> · <time datetime={article.date}>{article.date}</time> · 约{readingMinutes}分钟阅读
           </p>
           <section class="prose" set:html={micromark(article.body)} />
         </>
