@@ -644,6 +644,15 @@ async function checkPortfolio(page) {
     await page.locator('#projects .project-entry').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
     await page.locator('.case-index').waitFor({ state: 'visible' });
+    const media = page.locator('.scientific-media a[data-media-viewer]:visible').first();
+    await media.click();
+    const viewer = page.locator('#fluxian-media-viewer');
+    await viewer.waitFor({ state: 'visible' });
+    if ((await viewer.locator('[data-media-image]').getAttribute('src')) !== new URL(await media.getAttribute('href'), previewBase).href) fail('Image viewer must use the selected theme asset');
+    await viewer.locator('[data-media-zoom]').click();
+    if ((await viewer.locator('[data-media-zoom]').getAttribute('aria-pressed')) !== 'true') fail('Image viewer zoom failed');
+    await page.keyboard.press('Escape');
+    await viewer.waitFor({ state: 'hidden' });
     const expected = prefix
       ? ['Approach', 'Contribution', 'Results and progress', 'Validation', 'Problem and objectives', 'Scope and limitations']
       : ['技术路线', '个人贡献', '成果与进展', '验证', '问题与目标', '范围与局限'];
@@ -796,6 +805,7 @@ async function checkCommandPalette(page) {
     await result.waitFor();
     if (!(await result.getAttribute('href'))?.endsWith('/chemexam')) fail(route + ': incorrect search result');
     if (!(await result.locator('.command-description').count())) fail(route + ': result description missing');
+    if (!(await panel.locator('.command-group-title').count())) fail(route + ': search results not grouped');
     await page.keyboard.press('Escape');
     await panel.waitFor({ state: 'hidden' });
     if (!(await page.locator('[data-command-open]').evaluate((el) => el === document.activeElement))) {
