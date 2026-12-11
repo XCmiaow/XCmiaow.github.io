@@ -147,21 +147,6 @@ mountOnPage((signal) => {
         { signal },
       );
     }
-    panel.querySelector('[data-offline-clear-runtime]')?.addEventListener(
-      'click',
-      async () => {
-        try {
-          const keys = await caches.keys();
-          await Promise.all(keys.filter((key) => /^fluxian-runtime-v\d+$/.test(key)).map((key) => caches.delete(key)));
-          status.textContent = zh
-            ? '临时缓存已清理，离线资料及收藏保持不变。'
-            : 'Temporary cache cleared. Saved files and favorites are unchanged.';
-        } catch {
-          status.textContent = zh ? '无法清理临时缓存。' : 'Could not clear temporary cache.';
-        }
-      },
-      { signal },
-    );
     window.addEventListener(
       'focus',
       () => {
