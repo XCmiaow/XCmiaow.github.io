@@ -1,4 +1,3 @@
-const decode = (data) => new TextDecoder().decode(Uint8Array.from(atob(data.content.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
 const paths = {
   articles: 'src/data/articles.json',
   settings: 'src/data/admin-settings.json',
@@ -15,15 +14,20 @@ const profileFields = [
   ['wecomQr', '企业微信二维码路径'],
 ];
 
-export function createDataModules({ api, route, say, onPublished }) {
+export function createDataModules({ api, route, adminApi, level = () => 'L1', say, onPublished }) {
   const $ = (id) => document.getElementById(id);
   const state = {};
   let current = '';
+  let generation = 0;
+
+  let loaded = null;
 
   async function load(path) {
-    const response = await api(route('/contents/' + path + '?ref=main'));
-    const text = decode(response);
-    state[path] = { sha: response.sha, text, original: text };
+    if (!loaded) loaded = adminApi('data').then((result) => result.data);
+    const data = await loaded;
+    if (!Object.hasOwn(data, path)) throw Error('远端缺少 ' + path + '，请先发布数据文件。');
+    const text = JSON.stringify(data[path], null, 2) + '\n';
+    state[path] = { text, original: text };
   }
 
   function field(host, label, value, onChange, type = 'text') {
@@ -52,8 +56,9 @@ export function createDataModules({ api, route, say, onPublished }) {
     update();
   }
 
-  function renderArticles(host, path) {
+  function renderArticles(host, path, ticket) {
     import('./articles.js').then(({ renderArticles: render }) => {
+      if (ticket !== generation) return;
       const data = parse(path);
       if (!Array.isArray(data)) {
         host.textContent = '文章清单格式错误，请先修复 src/data/articles.json。';
@@ -124,6 +129,7 @@ export function createDataModules({ api, route, say, onPublished }) {
   }
 
   async function show(kind) {
+    const ticket = ++generation;
     current = kind;
     const path = paths[kind];
     $('data-title').textContent = titles[kind];
@@ -133,10 +139,11 @@ export function createDataModules({ api, route, say, onPublished }) {
     try {
       if (!state[path]) await load(path);
     } catch (error) {
-      $('data-status').textContent = error.message;
+      if (ticket === generation) $('data-status').textContent = error.message;
       return;
     }
-    if (kind === 'articles') renderArticles(host, path);
+    if (ticket !== generation) return;
+    if (kind === 'articles') renderArticles(host, path, ticket);
     else if (kind === 'settings') renderSettings(host, path);
     else renderProfile(host, path);
     update();
@@ -167,7 +174,7 @@ export function createDataModules({ api, route, say, onPublished }) {
       const entries = dirty.map(([path, value]) => ({ path, mode: '100644', type: 'blob', content: value.text }));
       const tree = await api(route('/git/trees'), 'POST', { base_tree: commit.tree.sha, tree: entries });
       const created = await api(route('/git/commits'), 'POST', {
-        message: 'Update content\n\n[FLUXIAN:L1]',
+        message: 'Update content\n\n[FLUXIAN:' + level() + ']',
         tree: tree.sha,
         parents: [ref.object.sha],
       });

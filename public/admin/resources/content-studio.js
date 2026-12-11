@@ -6,7 +6,7 @@ const fields = {title:'标题',status:'状态',summary:'概要',problem:'核心�
 const decode = data => new TextDecoder().decode(Uint8Array.from(atob(data.content.replace(/\s/g,'')), c => c.charCodeAt(0)));
 const node = (tag, text) => { const n = document.createElement(tag); if(text !== undefined)n.textContent = text; return n; };
 const draftKey = path => 'studio:' + path;
-export function createStudio({ api, route, receipt, canOpen }) {
+export function createStudio({ api, route, receipt, level = () => 'L1', canOpen }) {
   let entries = [], selected = '', original = null, value = '', saving = Promise.resolve(), busy = false, generation = 0, projectData = [], selectedProject = '', selectedLang = 'zh', conflict = false;
   const status = msg => { $('studio-status').textContent = msg; };
   const dialog = $('content-studio');
@@ -91,7 +91,7 @@ export function createStudio({ api, route, receipt, canOpen }) {
       const r=await getRemote();
       if((r.entries.find(e=>e.path===path)?.sha||null)!==baseSha){conflict=true;throw Error('远端内容已变化，草稿已保留。请复制草稿并重新读取后合并。');}
       const tree=await api(route('/git/trees'),'POST',{base_tree:r.tree,tree:[{path,mode:'100644',type:'blob',content:text}]});
-      const c=await api(route('/git/commits'),'POST',{message:'Update public content: '+path,tree:tree.sha,parents:[r.head]});
+      const c=await api(route('/git/commits'),'POST',{message:'Update public content: '+path+'\n\n[FLUXIAN:'+level()+']',tree:tree.sha,parents:[r.head]});
       try{await api(route('/git/refs/heads/main'),'PATCH',{sha:c.sha,force:false});}catch(e){const check=await api(route('/git/ref/heads/main')).catch(()=>null);if(check?.object?.sha!==c.sha)throw e;}
       original={sha:null,text};await clearDraft(draftKey(path));receipt(c.sha);status('提交成功，等待部署验收。');const updated=await getRemote();entries=updated.entries;original.sha=entries.find(e=>e.path===path)?.sha||null;
     }catch(e){status('发布未确认或读取失败：'+e.message);}finally{busy=false;buttons();}

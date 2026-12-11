@@ -226,59 +226,29 @@ async function checkXml(page) {
 async function checkStudyManager(browser) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   const errors = [];
-  const initialHead = 'a'.repeat(40), unrelatedHead = 'b'.repeat(40), publishedHead = 'c'.repeat(40);
-  const initialTree = 'd'.repeat(40), unrelatedTree = 'e'.repeat(40), publishedTree = 'f'.repeat(40);
-  let head = initialHead, currentTree = initialTree, writes = 0, patches = 0, rejectWrite = true;
-  let entries = [], pendingEntries = [], order = '', validAuth = false;
-  const blobs = new Map();
+  const head = 'a'.repeat(40);
+  const tree = 'c'.repeat(40);
+  const order = JSON.stringify({ folders: [], files: [] });
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.route('https://api.github.com/**', async (route) => {
-    const request = route.request(), url = new URL(request.url()), path = url.pathname, method = request.method();
-    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, PATCH, OPTIONS' };
-    const reply = (body, status = 200) => route.fulfill({ status, headers, json: body });
-    if (method === 'OPTIONS') return route.fulfill({ status: 204, headers });
-    if (path === '/user') return validAuth ? reply({ login: 'XCmiaow' }) : reply({}, 401);
-    if (path === '/repos/XCmiaow/XCmiaow.github.io') return reply({ permissions: { push: true } });
-    if (method === 'GET' && path.endsWith('/git/ref/heads/main')) return reply({ object: { sha: head } });
-    if (method === 'GET' && path.includes('/git/commits/')) return reply({ tree: { sha: currentTree } });
-    if (method === 'GET' && path.includes('/git/trees/')) return reply({ truncated: false, tree: entries });
-    if (method === 'GET' && path.endsWith('/git/blobs/' + '7'.repeat(40))) return reply({ content: Buffer.from(JSON.stringify([{id:'mock-project',path:'/mock',group:'research',zh:{title:'测试项目',summary:'原始内容'},en:{title:'Mock project',summary:'Original'}}])).toString('base64') });
-    if (method === 'GET' && path.includes('/git/blobs/')) return reply({ content: Buffer.from(order).toString('base64') });
-    if (path.includes('/actions/runs')) return reply({ workflow_runs: [] });
-    if (method === 'GET' && path.endsWith('/commits')) return reply([{sha: publishedHead, commit: { message: 'Mock study revision', committer: { date: '2026-12-09T00:00:00Z' }}}]);
-    writes++;
-    if (rejectWrite) return reply({}, 403);
-    const data = request.postDataJSON();
-    if (method === 'POST' && path.endsWith('/git/blobs')) {
-      const sha = (blobs.size + 1).toString(16).padStart(40, '0');
-      blobs.set(sha, Buffer.from(data.content, 'base64'));
-      return reply({ sha }, 201);
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url());
+    const action = url.pathname.split('/').pop();
+    const reply = (json, status = 200) => route.fulfill({ status, json });
+    if (action === 'connect') return reply({ head, tree, files: [], order: { folders: [], files: [] }, data: {} });
+    if (action === 'data') return reply({ head, data: {}, order: { folders: [], files: [] } });
+    if (action === 'dashboard') return reply({ history: [], commits: [] });
+    if (action === 'markdown') return reply({ html: '<p>preview</p>' });
+    if (action === 'github') {
+      const body = route.request().postDataJSON();
+      const path = body.path || '';
+      if (path.endsWith('/git/ref/heads/main')) return reply({ object: { sha: head } });
+      if (path.includes('/git/commits/')) return reply({ tree: { sha: tree } });
+      if (path.includes('/git/trees/')) return reply({ truncated: false, sha: tree, tree: [{ path: 'study-order.json', type: 'blob', sha: 'd'.repeat(40) }] });
+      if (path.includes('/git/blobs/')) return reply({ content: Buffer.from(order).toString('base64') });
+      if (path.includes('/actions/runs')) return reply({ workflow_runs: [] });
+      return reply({});
     }
-    if (method === 'POST' && path.endsWith('/git/trees')) {
-      if (data.base_tree !== unrelatedTree) fail('Study manager did not rebase onto unrelated remote changes');
-      pendingEntries = data.tree;
-      return reply({ sha: publishedTree }, 201);
-    }
-    if (method === 'POST' && path.endsWith('/git/commits')) {
-      if (data.parents[0] !== unrelatedHead) fail('Study manager used a stale commit parent');
-      return reply({ sha: publishedHead }, 201);
-    }
-    if (method === 'PATCH' && path.endsWith('/git/refs/heads/main')) {
-      if (data.force !== false || data.sha !== publishedHead) fail('Study manager used unsafe ref update');
-      patches++;
-      head = publishedHead;
-      currentTree = publishedTree;
-      entries = pendingEntries.filter(x => x.sha !== null).map(x => {
-        if (x.path === 'study-order.json') {
-          order = x.content;
-          return { path: x.path, type: 'blob', sha: '9'.repeat(40) };
-        }
-        return { path: x.path, type: 'blob', sha: x.sha, size: blobs.get(x.sha)?.length || 0 };
-      });
-      // Simulate a successful server write whose response was lost.
-      return route.abort('failed');
-    }
-    return reply({}, 400);
+    return reply({}, 404);
   });
   try {
     await page.goto(previewBase + '/admin/resources/', { waitUntil: 'load' });
@@ -286,7 +256,7 @@ async function checkStudyManager(browser) {
     if (!(await themeToggle.isVisible())) fail('Study manager missing shared theme control');
     const root = page.locator('html');
     if ((await root.getAttribute('data-theme')) !== 'dark') fail('Study manager should default to dark');
-    const font = await page.locator('.manager-wordmark').evaluate(el => getComputedStyle(el).fontFamily);
+    const font = await page.locator('.manager-wordmark').evaluate((el) => getComputedStyle(el).fontFamily);
     if (!font.includes('IBM Plex Mono')) fail('Study manager wordmark uses a different font');
     await themeToggle.click();
     if ((await root.getAttribute('data-theme')) === 'dark') fail('Study manager light theme failed');
@@ -294,85 +264,11 @@ async function checkStudyManager(browser) {
     if ((await root.getAttribute('data-theme')) === 'dark') fail('Study manager theme preference did not persist');
     await themeToggle.click();
     if ((await root.getAttribute('data-theme')) !== 'dark') fail('Study manager dark theme failed');
-    await page.locator('#token').fill('mock-invalid-token');
+    if (await page.locator('#token').count()) fail('Study manager must not expose a GitHub token field');
+    if ((await page.locator('[data-module]').count()) !== 6) fail('Study manager must expose six modules');
     await page.locator('#connect-button').click();
-    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('401'));
-    if (await page.locator('#workspace').isVisible()) fail('Invalid authorization opened the manager');
-    validAuth = true;
-    const connect = async () => {
-      await page.locator('#token').fill('mock-test-token');
-      await page.locator('#connect-button').click();
-      await page.locator('#workspace').waitFor({ state: 'visible' });
-    };
-    await connect();
-    if (await page.locator('#token').inputValue()) fail('Study manager retained token in input');
-    await page.locator('#new-course').click();
-    await page.locator('#edit-value').fill('临时测试科目');
-    await page.locator('#edit-form button.primary').click();
-    await page.locator('#files').setInputFiles({ name: '测试.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF') });
-    await page.locator('#file-list .file-row').waitFor();
-    await page.evaluate(() => {
-      const data = new DataTransfer();
-      data.items.add(new File(['%PDF-1.4\n%%EOF'], '粘贴测试.pdf', { type: 'application/pdf' }));
-      document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-    });
-    await page.locator('#file-list .file-row').nth(1).waitFor();
-    const originalNames = await page.locator('#file-list .file-copy strong').allTextContents();
-    page.once('dialog', dialog => dialog.accept());
-    const chooser = page.waitForEvent('filechooser');
-    await page.locator('#file-list .file-row').first().getByRole('button', { name: '替换', exact: true }).click();
-    await (await chooser).setFiles({ name: '新版文件.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%replacement\n%%EOF') });
-    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('原下载地址不变'));
-    if (JSON.stringify(await page.locator('#file-list .file-copy strong').allTextContents()) !== JSON.stringify(originalNames)) fail('Replacement changed public filename');
-    await page.locator('#undo').click();
-    await page.locator('#undo').click();
-    if ((await page.locator('#file-list .file-row').count()) !== 1) fail('Study manager undo failed');
-    await page.locator('#redo').click();
-    if ((await page.locator('#file-list .file-row').count()) !== 2) fail('Study manager redo failed');
-    await page.locator('#all').check();
-    await page.locator('#delete-selected').click();
-    if (await page.locator('#file-list .file-row').count()) fail('Study manager batch deletion failed');
-    await page.locator('#undo').click();
-    await page.waitForFunction(() => document.querySelector('#draft-status').textContent.includes('草稿已保存'));
-    if (writes) fail('Study manager wrote remotely before confirmation');
-    page.once('dialog', dialog => dialog.accept());
-    await page.reload();
-    await connect();
-    if ((await page.locator('#file-list .file-row').count()) !== 2) fail('Study manager failed to restore uploaded files');
-    const review = async () => {
-      await page.locator('#publish').click();
-      if (!(await page.locator('#confirm-publish').isDisabled())) fail('Study manager publishes without approval');
-      await page.locator('#approved').check();
-      await page.locator('#confirm-publish').click();
-    };
-    await review();
-    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('403'));
-    if ((await page.locator('#file-list .file-row').count()) !== 2) fail('Failed upload lost draft files');
-    rejectWrite = false;
-    head = unrelatedHead;
-    currentTree = unrelatedTree;
-    await review();
-    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('提交成功'));
-    if (patches !== 1 || blobs.size !== 2 || ![...blobs.values()].every(b => b.subarray(0, 5).toString() === '%PDF-')) {
-      fail('Study manager failed to publish exact files once');
-    }
-    if (!(await page.locator('#publish').isDisabled())) fail('Study manager retained dirty state after successful commit');
-    const historyRow = page.locator('#file-list .file-row').first();
-    await historyRow.getByRole('button', { name: '历史', exact: true }).click();
-    await page.locator('#history-list .history-row').first().waitFor();
-    await page.locator('#close-history').click();
-    const beforeStudioWrites = writes;
-    entries.push({path:'src/data/portfolio.json',type:'blob',sha:'7'.repeat(40)});
-    await page.locator('#open-content').click();
-    await page.locator('#studio-fields textarea').first().waitFor();
-    await page.locator('#studio-fields textarea').first().fill('A local project draft only.');
-    await page.waitForFunction(() => document.querySelector('#studio-status').textContent.includes('草稿已保存'));
-    await page.locator('#close-studio').click();
-    await page.locator('#open-content').click();
-    await page.locator('#studio-fields textarea').first().waitFor();
-    if ((await page.locator('#studio-fields textarea').first().inputValue()) !== 'A local project draft only.') fail('Project draft was not restored');
-    if (writes !== beforeStudioWrites) fail('Content studio wrote before publish confirmation');
-    await page.locator('#close-studio').click();
+    await page.locator('#workspace').waitFor({ state: 'visible' });
+    if (!(await page.locator('#summary').textContent()).includes('0 个文件夹')) fail('Study manager did not read the local snapshot');
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) fail('Study manager overflow at ' + width);

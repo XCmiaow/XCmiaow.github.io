@@ -170,9 +170,15 @@ async function handle(action,input){
     return old;
   }
   if(action==='github'){
-    const path=input.path,method=input.method||'GET';
+    let path=input.path;const method=input.method||'GET';
     requireValid(typeof path==='string'&&/^\/?(user$|repos\/XCmiaow\/XCmiaow\.github\.io(\/|$))/.test(path),'不允许访问该仓库以外的地址。');
     requireValid(['GET','POST','PATCH'].includes(method),'不支持该请求方法。');
+    if(branch!=='main'){
+      path=path.replace(/\/git\/ref\/heads\/main\b/g,'/git/ref/heads/'+branch)
+        .replace(/\/git\/refs\/heads\/main\b/g,'/git/refs/heads/'+branch)
+        .replace(/([?&])sha=main\b/g,'$1sha='+branch)
+        .replace(/([?&])branch=main\b/g,'$1branch='+branch);
+    }
     return gh(path.replace(/^\//,''),method==='GET'?undefined:input.body,method);
   }
   if(action==='data'){

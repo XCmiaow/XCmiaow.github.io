@@ -1,6 +1,6 @@
 const names = ['zh', 'en', 'common', 'portfolio', 'admin-settings', 'articles'];
 const pathOf = (name) => 'src/data/' + name + '.json';
-const navIds = new Set(['home', 'resources', 'projects', 'articles']);
+const navIds = new Set(['home', 'resources', 'projects']);
 const themes = new Set(['dark', 'light']);
 
 const fail = (message) => {

@@ -66,7 +66,13 @@ const copy = isZh
         <button type="button" data-contact-dialog="contact-github" aria-haspopup="dialog">GitHub ↗</button>
       </div>
       <div class="profile-actions no-print">
-        {common.person.resumePdf && <a href={common.person.resumePdf} download>{isZh ? '下载简历 PDF' : 'Download CV (PDF)'} ↓</a>}
+        {
+          common.person.resumePdf && (
+            <a href={common.person.resumePdf} download>
+              {isZh ? '下载简历 PDF' : 'Download CV (PDF)'} ↓
+            </a>
+          )
+        }
         <a href={`${base}/resume-academic`}>{isZh ? '科研简历' : 'Curriculum vitae'} ↗</a>
         <a href={`${base}/materials#evidence`}>{isZh ? '证明材料' : 'Certificates'} ↗</a>
       </div>
