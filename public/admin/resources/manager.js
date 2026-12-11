@@ -175,3 +175,15 @@ for (const tab of document.querySelectorAll('[data-module]')) {
 }
 
 $('dashboard-refresh').onclick=()=>void showDashboard();
+
+// Double-click launcher: if the local service is already running, skip the connect screen.
+(async () => {
+  try {
+    const response = await fetch('/api/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Fluxian': '1' },
+      body: '{}',
+    });
+    if (response.ok) await load(true);
+  } catch {}
+})();

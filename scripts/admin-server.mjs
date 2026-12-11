@@ -236,5 +236,12 @@ export function createAdminServer(port,handler=handle){
   });
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
-  createAdminServer(4317).listen(4317,'127.0.0.1',()=>console.log('FLUXIAN · http://127.0.0.1:4317/admin/'));
+  const url='http://127.0.0.1:4317/admin/';
+  createAdminServer(4317).listen(4317,'127.0.0.1',()=>{
+    console.log('FLUXIAN · '+url);
+    // Double-click launcher: open the browser only once the server is listening.
+    if(process.env.FLUXIAN_OPEN==='1'&&process.platform==='win32'){
+      spawn('cmd',['/c','start','',url],{windowsHide:true,detached:true,stdio:'ignore'}).unref();
+    }
+  });
 }
