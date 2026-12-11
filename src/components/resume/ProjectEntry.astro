@@ -1,5 +1,6 @@
 ---
 import projects from '../../data/portfolio.json';
+import ThemedProjectDiagram from '../ThemedProjectDiagram.astro';
 import type { SiteLang } from '../../lib/siteRoutes';
 
 interface Props {
@@ -40,14 +41,7 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
   data-project={project.id}
 >
   <div class:list={['project-visual', featured ? 'fx-corners-diagonal' : !compact && 'fx-corners']}>
-    <img
-      src={`/assets/project-diagrams/${project.id}.svg`}
-      alt=""
-      width="160"
-      height="100"
-      loading="lazy"
-      decoding="async"
-    />
+    <ThemedProjectDiagram src={`/assets/project-diagrams/${project.id}.svg`} />
     <span>{isZh ? '技术示意' : 'Illustration'}</span>
   </div>
   <div class="project-copy">
@@ -89,14 +83,6 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
 
   .compact .project-visual {
     padding: 0;
-  }
-
-  .project-visual img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 0;
-    border-radius: 2px;
   }
 
   .project-visual span {

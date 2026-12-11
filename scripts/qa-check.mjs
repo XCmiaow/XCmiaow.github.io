@@ -719,7 +719,7 @@ async function checkEditorialHome(page) {
       if (selected.join(',') !== 'bioisosteres,engiflow,chemexam') fail(`${prefix}: selected project order changed`);
       if ((await page.locator('#works .compact').count()) !== 3) fail(`${prefix}: compact archive incomplete`);
       for (const card of await projects.all()) {
-        if ((await card.locator('img').count()) !== 1 || (await card.locator('.project-tags li').count()) < 2) {
+        if ((await card.locator('.themed-project-diagram img:visible').count()) !== 1 || (await card.locator('.project-tags li').count()) < 2) {
           fail(`${prefix}: project illustration or method tags missing`);
         }
         if (await card.locator('.project-status').count()) fail(`${prefix}: unexpected project status`);
