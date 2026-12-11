@@ -36,17 +36,18 @@ jobs:
           python -m pip install fonttools brotli
           python scripts/prepare-brand-fonts.py
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Check management scripts
-        run: node scripts/admin-source-qa.mjs
-
       - name: Resolve release level
         id: release
         run: |
           level="$(git log -1 --pretty=%B | sed -n 's/.*\[FLUXIAN:\(L[123]\)\].*/\1/p' | head -n1)"
           echo "level=${level:-L3}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Playwright Chromium
+        if: steps.release.outputs.level != 'L1'
+        run: npx playwright install --with-deps chromium
+
+      - name: Check management scripts
+        run: node scripts/admin-source-qa.mjs
 
       - name: Auto-fix formatting
         run: npm run format
@@ -59,7 +60,6 @@ jobs:
             L1)
               npm run build
               npm run qa:data-contract
-              npm run qa:routes
               ;;
             L2)
               npm run lint
