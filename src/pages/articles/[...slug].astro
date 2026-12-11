@@ -26,13 +26,15 @@ const title = article?.title ?? '硅基余烬';
   description={article?.body.slice(0, 120) ?? '硅基余烬 · 文章'}
   canonicalPath={articlePath(article?.slug)}
 >
-  <article class="post">
+  <article class:list={['post', article && 'article-page']}>
     <a href={article ? articlePath() : '/'}>{article ? '← 硅基余烬' : '← 首页'}</a>
     <h1>{title}</h1>
     {
       article ? (
         <>
-          <time datetime={article.date}>{article.date}</time>
+          <p class="article-meta">
+            <span>David</span> · <time datetime={article.date}>{article.date}</time> · 约{Math.max(1, Math.ceil((article.body.match(/[\u3400-\u9fff]/g)?.length ?? 0) / 350 + (article.body.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)?.length ?? 0) / 200))}分钟阅读
+          </p>
           <section class="prose" set:html={micromark(article.body)} />
         </>
       ) : (
@@ -51,17 +53,22 @@ const title = article?.title ?? '硅基余烬';
 
 <style>
   .post {
-    max-width: 44rem;
+    max-width: var(--reading-width);
     margin-inline: auto;
     padding-block: var(--space-section);
     overflow-wrap: anywhere;
-    line-height: 1.9;
+    line-height: 1.8;
   }
   h1 {
     margin-block: 1.5rem 0.5rem;
     font-size: clamp(1.8rem, 4vw, 2.8rem);
     line-height: 1.35;
   }
+  .article-meta {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
   time {
     font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
