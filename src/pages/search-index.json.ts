@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { canonicalRoutes, routePath } from '../lib/siteRoutes';
 import { coursePaths } from '../data/courseCatalog';
+import { articles, articlePath } from '../lib/articles';
 import projects from '../data/portfolio.json';
 import { getStudyMaterials } from '../lib/studyMaterials';
 import { knowledgeTopics, topicKeywords, topicPath } from '../lib/knowledgeTopics';
@@ -17,6 +18,15 @@ export const GET: APIRoute = async () => {
       ? { page: '页面', project: '作品', resource: '资源', course: '课程' }
       : { page: 'Page', project: 'Project', resource: 'Resource', course: 'Course' };
     return [
+      ...(isZh
+        ? articles.map(({ title, slug, body }) => ({
+            lang,
+            title,
+            href: articlePath(slug),
+            kind: '文章',
+            description: body.slice(0, 180),
+          }))
+        : []),
       ...canonicalRoutes
         .filter(
           (route) =>

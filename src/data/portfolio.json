@@ -24,34 +24,8 @@
       "result": "Research methods, comparisons and manuscript are being prepared.",
       "validation": "Assess the effects of conformer selection, model assumptions and geometric objectives.",
       "boundary": "Unpublished candidate lists, original scoring code and results are not released here."
-    }
-  },
-  {
-    "id": "cellulose-cof",
-    "group": "research",
-    "path": "/research/cellulose-cof",
-    "zh": {
-      "title": "纤维素与 COF 计算研究",
-      "status": "合作研究进行中",
-      "summary": "利用分子模型研究生物质复合材料中的局部相互作用。",
-      "problem": "探索复合材料组分之间的局部配位和分子间相互作用。",
-      "method": "有限片段建模、量子化学计算和电子结构分析。",
-      "role": "参与计算模型构建、任务执行与结果整理。",
-      "result": "合作研究尚在推进，暂不公开具体结果。",
-      "validation": "模型选择、计算收敛和方法适用性需要结合原始计算记录核查。",
-      "boundary": "合作方尚未授权公开的模型、能量与研究报告不展示。"
     },
-    "en": {
-      "title": "Cellulose and COF computational research",
-      "status": "Collaborative research in progress",
-      "summary": "Molecular modeling of local interactions in biomass composite materials.",
-      "problem": "Explore local coordination and intermolecular interactions in composite materials.",
-      "method": "Finite-fragment modeling, quantum chemistry and electronic structure analysis.",
-      "role": "Contributes to model construction, computation and result organization.",
-      "result": "The collaboration is ongoing; specific results are not released here.",
-      "validation": "Model selection, convergence and method suitability require review against original records.",
-      "boundary": "Models, energies and research reports require collaborator approval before publication."
-    }
+    "cover": ""
   },
   {
     "id": "engiflow",
@@ -78,7 +52,8 @@
       "result": "Molecular computation and engineering modeling workflows have been explored; capability claims depend on test records.",
       "validation": "Record inputs, outputs, acceptance conditions and limitations for each task; planned interfaces are not delivered capabilities.",
       "boundary": "Redacted logs, architecture artifacts and real demonstrations require review before publication."
-    }
+    },
+    "cover": ""
   },
   {
     "id": "chemexam",
@@ -105,7 +80,36 @@
       "result": "A Windows release is available; see the existing product page.",
       "validation": "Distinguish question detection, structure recognition, formula accuracy and answer accuracy.",
       "boundary": "Instructor databases and unpublished exams remain private."
-    }
+    },
+    "cover": ""
+  },
+  {
+    "id": "cellulose-cof",
+    "group": "research",
+    "path": "/research/cellulose-cof",
+    "zh": {
+      "title": "纤维素与 COF 计算研究",
+      "status": "合作研究进行中",
+      "summary": "利用分子模型研究生物质复合材料中的局部相互作用。",
+      "problem": "探索复合材料组分之间的局部配位和分子间相互作用。",
+      "method": "有限片段建模、量子化学计算和电子结构分析。",
+      "role": "参与计算模型构建、任务执行与结果整理。",
+      "result": "合作研究尚在推进，暂不公开具体结果。",
+      "validation": "模型选择、计算收敛和方法适用性需要结合原始计算记录核查。",
+      "boundary": "合作方尚未授权公开的模型、能量与研究报告不展示。"
+    },
+    "en": {
+      "title": "Cellulose and COF computational research",
+      "status": "Collaborative research in progress",
+      "summary": "Molecular modeling of local interactions in biomass composite materials.",
+      "problem": "Explore local coordination and intermolecular interactions in composite materials.",
+      "method": "Finite-fragment modeling, quantum chemistry and electronic structure analysis.",
+      "role": "Contributes to model construction, computation and result organization.",
+      "result": "The collaboration is ongoing; specific results are not released here.",
+      "validation": "Model selection, convergence and method suitability require review against original records.",
+      "boundary": "Models, energies and research reports require collaborator approval before publication."
+    },
+    "cover": ""
   },
   {
     "id": "wood-architecture",
@@ -132,7 +136,8 @@
       "result": "Completed a course design and drawing portfolio for the forest clearing reading house.",
       "validation": "Distinguish course-level model checks from professional engineering review.",
       "boundary": "Academic design work is not a permitted or certified construction project."
-    }
+    },
+    "cover": ""
   },
   {
     "id": "momo",
@@ -159,6 +164,7 @@
       "result": "A roughly 55-second walkthrough preview and modeling records exist.",
       "validation": "Review and refine the model against its rendered output.",
       "boundary": "Only cleared original renders and videos will be shown, never reference imagery as project evidence."
-    }
+    },
+    "cover": ""
   }
 ]

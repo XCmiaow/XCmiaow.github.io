@@ -58,7 +58,11 @@ function runSecurityMetaChecks() {
   const sourceFiles = walkFiles(path.join(root, 'src'), ['.astro', '.ts', '.js', '.mdx']);
   for (const filePath of sourceFiles) {
     const sourceText = fs.readFileSync(filePath, 'utf8');
-    if (/\bset:html\b|\.innerHTML\s*=|insertAdjacentHTML\s*\(/.test(sourceText)) {
+    // Only micromark's default, escaped rendering is allowed for published Markdown.
+    const inspected = relative(filePath) === 'src/pages/articles/[...slug].astro'
+      ? sourceText.replace('set:html={micromark(article.body)}', '')
+      : sourceText;
+    if (/\bset:html\b|\.innerHTML\s*=|insertAdjacentHTML\s*\(/.test(inspected)) {
       fail(`${relative(filePath)} uses an unsafe HTML injection surface`);
     }
   }

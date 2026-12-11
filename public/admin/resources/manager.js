@@ -1,4 +1,5 @@
 import { createStudio } from './content-studio.js';
+import { createDataModules } from './data-modules.js';
 import { readDraft, writeDraft, clearDraft } from './draft-store.js';
 const repo='XCmiaow/XCmiaow.github.io',root='public/study-materials/',manifest='study-order.json';
 const $=id=>document.getElementById(id),S={token:'',head:'',tree:'',files:[],folders:[],before:[],original:'',folder:'',undo:[],redo:[],selected:new Set(),busy:false,scope:'',pending:'',lastCommit:'',conflict:false,connected:false,storageReady:false};
@@ -12,7 +13,7 @@ function save(){S.undo.push(snap());if(S.undo.length>30)S.undo.shift();S.redo=[]
 function restore(a,b){if(S.busy)return;const x=a.pop();if(x){b.push(snap());Object.assign(S,x);S.selected.clear();render()}}
 function busy(v){S.busy=v;render()}
 const route=p=>'/repos/'+repo+p;
-async function api(path,method='GET',body){let r;try{r=await fetch('https://api.github.com'+path,{method,cache:'no-store',signal:AbortSignal.timeout(45000),headers:{Authorization:'Bearer '+S.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});}catch{throw Error('网络连接失败或超时。草稿已保留，请检查网络后重试。')}if(!r.ok){const msg=r.status===401?'授权已过期或无效，请重新连接。':r.status===403&&r.headers.get('x-ratelimit-remaining')==='0'?'GitHub 请求额度已用完，请稍后重试。':r.status===403?'权限不足或仓库分支受保护，请确认 Contents 读写权限。':r.status===404?'仓库或资源不可访问，请确认授权范围。':r.status===409||r.status===422?'远端冲突或分支更新被拒绝，请重新核对。':r.status===429?'请求过于频繁，请稍后重试。':'GitHub 服务请求失败，请重试。';throw Error(msg+'（HTTP '+r.status+'）')}return r.json()}
+async function api(path,method='GET',body){let r;try{r=await fetch('/api/github',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(120000),headers:{'Content-Type':'application/json','X-Fluxian':'1'},body:JSON.stringify({path,method,body})})}catch{throw Error('无法连接本机后台。请确认已运行 npm run admin；草稿仍保留在当前页面。')}const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'本机后台请求失败，请查看终端日志。');return data}
 function ancestors(p){const a=p.split('/').filter(Boolean);for(let i=1;i<=a.length;i++){const x=a.slice(0,i).join('/');if(!S.folders.includes(x))S.folders.push(x)}}
 async function remote(){const ref=await api(route('/git/ref/heads/main')),c=await api(route('/git/commits/'+ref.object.sha)),t=await api(route('/git/trees/'+c.tree.sha+'?recursive=1'));if(t.truncated)throw Error('仓库文件列表不完整，停止操作。');let meta={folders:[],files:[]};const entry=t.tree.find(x=>x.path===manifest);if(entry){const b=await api(route('/git/blobs/'+entry.sha));meta=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.content.replace(/\s/g,'')),x=>x.charCodeAt(0))));if(!Array.isArray(meta.folders)||!Array.isArray(meta.files))throw Error('排序文件格式错误。')}const all=t.tree.filter(x=>x.type==='blob'&&x.path.startsWith(root)),scope=JSON.stringify([entry?.sha||'',...all.map(x=>[x.path,x.sha]).sort((a,b)=>a[0].localeCompare(b[0]))]);const files=all.filter(x=>validPath(x.path.slice(root.length))&&ext.test(x.path)).map(x=>({path:x.path.slice(root.length),sha:x.sha,size:x.size})),rank=new Map(meta.files.map((p,i)=>[p,i]));files.sort((a,b)=>(rank.get(a.path)??Infinity)-(rank.get(b.path)??Infinity)||a.path.localeCompare(b.path,'zh-CN'));return{head:ref.object.sha,tree:c.tree.sha,scope,files,folders:[...new Set(meta.folders.filter(validPath))]}}
 function applyRemote(r){Object.assign(S,r,{conflict:false,pending:''});for(const p of [...S.folders])ancestors(p);for(const f of S.files)ancestors(parent(f.path));S.before=S.files.map(f=>({...f}));S.original=order();S.folder=S.folders.includes(S.folder)?S.folder:S.folders[0]||'';S.undo=[];S.redo=[];S.selected.clear()}
@@ -51,7 +52,7 @@ async function pasteFiles(files){if(!files.length){say('剪贴板没有可读取
 document.addEventListener('paste',async e=>{if($('workspace').hidden||S.busy||document.querySelector('dialog[open]'))return;const files=[...(e.clipboardData?.files||[])];if(files.length){e.preventDefault();await pasteFiles(files)}});
 $('paste').onclick=async()=>{try{const items=await navigator.clipboard.read(),files=[];for(const item of items){for(const type of item.types){if(!['image/png','image/jpeg','application/pdf'].includes(type))continue;const b=await item.getType(type),suffix=type==='application/pdf'?'pdf':type==='image/jpeg'?'jpg':'png';files.push(new File([b],'clipboard-'+Date.now()+'-'+files.length+'.'+suffix,{type}));break}}await pasteFiles(files)}catch{say('浏览器未授权读取剪贴板，请直接 Ctrl / ⌘ + V，或使用拖拽上传。')}};
 async function publish(){if(S.busy||S.conflict||!dirty()||!$('approved').checked)return;$('review').close();busy(true);let committed='';try{await persistNow();const r=await remote();if(S.pending&&r.head===S.pending){committed=r.head;applyRemote(r);showDeployment(committed);await persistNow();say('已确认此前提交成功，无需重复发布。');return}if(r.scope!==S.scope){S.conflict=true;throw Error('远端资料或排序已变更，已暂停发布。请备份草稿后重新读取。')}S.head=r.head;S.tree=r.tree;const d=delta(),entries=d.removed.map(f=>({path:root+f.path,mode:'100644',type:'blob',sha:null}));for(const [i,f] of d.added.entries()){say('准备 '+(i+1)+' / '+d.added.length+'：'+name(f.path));let sha=f.sha;if(f.file){const bytes=new Uint8Array(await f.file.arrayBuffer());let binary='';for(let k=0;k<bytes.length;k+=16384)binary+=String.fromCharCode(...bytes.subarray(k,k+16384));sha=(await api(route('/git/blobs'),'POST',{content:btoa(binary),encoding:'base64'})).sha}entries.push({path:root+f.path,mode:'100644',type:'blob',sha})}entries.push({path:manifest,mode:'100644',type:'blob',content:order()});const tree=await api(route('/git/trees'),'POST',{base_tree:S.tree,tree:entries}),c=await api(route('/git/commits'),'POST',{message:'Update study archive',tree:tree.sha,parents:[S.head]});S.pending=c.sha;await persistNow();try{await api(route('/git/refs/heads/main'),'PATCH',{sha:c.sha,force:false})}catch(error){const check=await api(route('/git/ref/heads/main')).catch(()=>null);if(check?.object?.sha!==c.sha)throw error}committed=c.sha;showDeployment(committed);const updated=await remote();if(updated.head!==committed)throw Error('提交后远端又有更新，请核对。');applyRemote(updated);await persistNow();say('提交成功 '+c.sha.slice(0,7)+'。正式网站需通过部署检查后更新。')}catch(e){say((committed?'已提交但重新读取失败：':'发布未确认成功：')+e.message+'\n请核对 GitHub；草稿仍在当前页面。')}finally{busy(false)}}
-$('connect').onsubmit=async e=>{e.preventDefault();if(S.busy)return;S.busy=true;$('connect-button').disabled=true;S.token=$('token').value.trim();$('token').value='';say('正在连接…');try{const account=await api('/user');if(account.login?.toLowerCase()!=='xcmiaow')throw Error('请使用网站所有者 XCmiaow 的授权令牌。');const info=await api(route(''));if(info.permissions?.push===false)throw Error('当前账号没有仓库推送权限。');await load(true)}catch(e){S.token='';say(e.message)}finally{S.busy=false;$('connect-button').disabled=false;render()}};
+$('connect').onsubmit=async e=>{e.preventDefault();if(S.busy)return;S.busy=true;$('connect-button').disabled=true;say('正在连接本机后台…');try{const r=await fetch('/api/connect',{method:'POST',headers:{'Content-Type':'application/json','X-Fluxian':'1'},body:'{}'}),info=await r.json();if(!r.ok)throw Error(info.error||'连接失败');await load(true)}catch(e){say(e.message+'\n请确认本机已安装并登录 GitHub CLI，并已运行 npm run admin。')}finally{S.busy=false;$('connect-button').disabled=false;render()}};
 $('logout').onclick=async()=>{if(dirty()&&!confirm('断开授权？本地草稿保留在当前浏览器，敏感资料请先备份或清除。'))return;await persistNow();S.token='';S.connected=false;location.reload()};
 $('reload').onclick=async()=>{if(dirty()&&!confirm('重新读取将丢弃本地草稿，请先备份。继续？'))return;busy(true);try{await load();await persistNow()}catch(e){say(e.message)}finally{busy(false)}};
 $('undo').onclick=()=>restore(S.undo,S.redo);$('redo').onclick=()=>restore(S.redo,S.undo);
@@ -96,3 +97,80 @@ async function historyFor(path){
     }
   }catch(e){if(ticket===historyRequest)$('history-status').textContent=e.message;}
 }
+
+async function adminApi(action, input = {}) {
+  const response = await fetch('/api/' + action, {
+    method: 'POST',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json', 'X-Fluxian': '1' },
+    body: JSON.stringify(input),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(data.error || '本机后台请求失败，请查看终端日志。');
+  return data;
+}
+
+const dataModules = createDataModules({ api, route, say, onPublished: showDeployment });
+
+async function showDashboard() {
+  $('dashboard-status').textContent = '正在读取发布记录…';
+  $('dashboard-list').replaceChildren();
+  try {
+    const { history } = await adminApi('dashboard');
+    if (!history.length) {
+      $('dashboard-status').textContent = '暂无发布记录。';
+      return;
+    }
+    for (const item of history) {
+      const row = el('div', undefined, 'history-row');
+      const copy = el('div');
+      copy.append(
+        el('strong', item.state + (item.rollback ? ' · 回滚 ' + item.rollback : '')),
+        el('small', (item.date || '').slice(0, 16).replace('T', ' ') + ' · ' + item.sha.slice(0, 7)),
+      );
+      row.append(copy);
+      if (item.state === '已部署') {
+        const restore = btn('恢复此版本', async () => {
+          if (!confirm('将主分支恢复为该版本内容？会创建一个新的回滚提交并重新部署。')) return;
+          restore.disabled = true;
+          try {
+            const result = await adminApi('rollback', { id: item.id });
+            showDeployment(result.sha);
+            $('dashboard-status').textContent = '已创建回滚提交，等待部署。';
+          } catch (error) {
+            $('dashboard-status').textContent = error.message;
+          } finally {
+            restore.disabled = false;
+          }
+        });
+        row.append(restore);
+      }
+      $('dashboard-list').append(row);
+    }
+    $('dashboard-status').textContent = '最近 ' + history.length + ' 次发布记录。';
+  } catch (error) {
+    $('dashboard-status').textContent = error.message + ' 请确认 npm run admin 正在运行。';
+  }
+}
+
+function showModule(name) {
+  const dataModulesList = ['articles', 'settings', 'profile'];
+  $('overview').hidden = name !== 'overview';
+  document.querySelector('.layout').hidden = name !== 'resources';
+  $('data-panel').hidden = !dataModulesList.includes(name);
+  for (const tab of document.querySelectorAll('[data-module]')) {
+    tab.setAttribute('aria-current', String(tab.dataset.module === name));
+  }
+  if (name === 'overview') void showDashboard();
+  if (dataModulesList.includes(name)) void dataModules.show(name);
+  if (name === 'works') {
+    showModule('resources');
+    $('open-content').click();
+  }
+}
+
+for (const tab of document.querySelectorAll('[data-module]')) {
+  tab.onclick = () => showModule(tab.dataset.module);
+}
+
+$('dashboard-refresh').onclick=()=>void showDashboard();

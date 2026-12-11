@@ -1,0 +1,233 @@
+import http from 'node:http';
+import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { micromark } from 'micromark';
+import { format } from 'prettier';
+import { validateArticles } from '../src/lib/article-schema.mjs';
+import { validateEditors } from '../public/admin/resources/editors.js';
+
+const repo = 'repos/XCmiaow/XCmiaow.github.io';
+// Defaults to main; set FLUXIAN_ADMIN_BRANCH only for a rehearsal against a feature branch.
+const branch = process.env.FLUXIAN_ADMIN_BRANCH || 'main';
+const root = 'public/study-materials/';
+const keys = ['zh','en','common','portfolio','admin-settings','articles'].map(k=>'src/data/'+k+'.json');
+const orderPath = 'study-order.json';
+const dataKey = keys.at(-1);
+const validSha = s => /^[a-f0-9]{40}$/.test(s);
+const validPath = p => typeof p==='string' && p.split('/').every(n => n && n.length<=120 && !/^\.\s*|[\\/:*?"<>|\x00-\x1f]|[. ]$/.test(n));
+const study = p => validPath(p) && /\.(pdf|docx|pptx|xlsx|txt|md|zip|png|jpe?g)$/i.test(p);
+function requireValid(ok,message='请求格式有误'){ if(!ok)throw new Error(message) }
+
+// Use the pre-authenticated CLI. The browser never receives a GitHub credential or a general API proxy.
+function gh(path,body,method='POST'){
+  const args = ['api',path,...(body?['--method',method,'--input','-']:[])];
+  return new Promise((yes,no)=>{
+    const proc=spawn('gh',args,{windowsHide:true,env:{...process.env,GH_PROMPT_DISABLED:'1'}});
+    let out='',err='';
+    proc.stdout.setEncoding('utf8').on('data',s=>out+=s);
+    proc.stderr.on('data',s=>err+=s);
+    proc.on('error',()=>no(Error('请先安装并登录 GitHub CLI。')));
+    proc.stdin.on('error',()=>{});
+    proc.stdin.end(body?JSON.stringify(body):undefined);
+    proc.on('close',code=>{
+      if(code) return no(Error(/401|403/.test(err)?'GitHub 授权不足或已过期，请检查本机登录。':/409|422/.test(err)?'远端版本已更新，请保留草稿并重新读取。':'GitHub 请求失败，请检查网络和授权。'));
+      try{yes(out?JSON.parse(out):{})}catch{no(Error('GitHub 响应无法解析。'))}
+    });
+  });
+}
+const api=(path,body,method)=>gh(repo+path,body,method);
+const main=async()=> (await api('/git/ref/heads/'+branch)).object.sha;
+const treeAt=async head=>{
+  const tree=await api('/git/trees/'+head+'?recursive=1');
+  requireValid(!tree.truncated,'远端目录不完整，已暂停发布。');
+  return tree;
+};
+const readJSON=async sha=>JSON.parse(Buffer.from((await api('/git/blobs/'+sha)).content,'base64').toString('utf8'));
+async function snapshot(){
+  const head=await main(), tree=await treeAt(head);
+  const files=tree.tree.filter(e=>e.type==='blob'&&e.path.startsWith(root)&&study(e.path.slice(root.length))).map(e=>({path:e.path.slice(root.length),sha:e.sha,size:e.size}));
+  const values = await Promise.all([...keys,orderPath].map(async path=>{
+    const entry=tree.tree.find(e=>e.path===path);
+    requireValid(entry,'主分支缺少 '+path+'，请检查网站版本。');
+    return [path,await readJSON(entry.sha)];
+  }));
+  const [ ,order]=values.pop();
+  return {head,tree:tree.sha,files,order,data:Object.fromEntries(values)};
+}
+function checkText(text){
+  requireValid(!/(?:github_pat_[\w]{35,}|gh[pousr]_[\w]{30,}|-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{32,})/.test(text),'内容疑似包含密钥，已停止提交。');
+}
+export function checkFile(path,content){
+  const cover=/^public\/assets\/project-covers\/[a-z0-9-]+\.(png|jpg|webp)$/.test(path);
+  requireValid(cover||path==='public/assets/resume/profile.pdf'||(path.startsWith(root)&&study(path.slice(root.length))),'不允许写入该文件。');
+  const b=Buffer.from(content,'base64');
+  requireValid(b.length>0&&b.length<=(cover?10:25)*1024*1024,'附件为空或过大。');
+  const ext=extname(path).toLowerCase();
+  const magic={'.pdf':'255044462d','.png':'89504e470d0a1a0a','.jpg':'ffd8ff','.jpeg':'ffd8ff','.webp':'52494646','.docx':'504b','.pptx':'504b','.xlsx':'504b','.zip':'504b'}[ext];
+  if(magic) requireValid(b.subarray(0,8).toString('hex').startsWith(magic)&&(ext!=='.webp'||b.toString('ascii',8,12)==='WEBP'),'附件内容与扩展名不符。');
+  else checkText(b.toString());
+}
+export async function makeChanges(input,base,readHistorical){
+  requireValid(input.head===base.head,'远端已更新，草稿仍在本机。请重新读取后合并。');
+  const {data,files,folders,uploads,message,level}=input;
+  requireValid(Object.keys(data).length===keys.length&&keys.every(k=>Object.hasOwn(data,k)),'编辑数据不完整。');
+  validateEditors(data,base.data);
+  validateArticles(data[dataKey]);
+  requireValid(['L1','L2','L3'].includes(level)&&typeof message==='string'&&message.trim()&&message.length<=160&&!/[\r\n]|\[skip ci\]|\[ci skip\]|\[no ci\]|\[skip actions\]|\[actions skip\]/i.test(message),'请检查发布说明和发布级别。');
+  checkText(message);
+  requireValid(Array.isArray(files)&&Array.isArray(folders)&&folders.every(validPath)&&files.every(f=>study(f.path)),'资料路径无效。');
+  const order={folders,files:files.map(f=>f.path)};
+  const paths=new Set([...folders,...order.files]);
+  requireValid(paths.size===folders.length+files.length,'目录或文件重名。');
+  const previous=new Map(base.files.map(f=>[f.path,f.sha]));
+  const original=new Set(previous.values());
+  const changes=[];
+  for(const path of [...keys,orderPath]){
+    const value=path===orderPath?order:data[path], before=path===orderPath?base.order:base.data[path];
+    if(JSON.stringify(value)===JSON.stringify(before))continue;
+    const content=await format(JSON.stringify(value),{parser:'json',printWidth:100});
+    checkText(content);
+    changes.push({path,content});
+  }
+  for(const path of previous.keys())if(!order.files.includes(path))changes.push({path:root+path,sha:null});
+  for(const f of files){
+    const path=root+f.path;
+    if(Object.hasOwn(uploads,path))continue;
+    if(!original.has(f.sha)){
+      requireValid(validSha(f.history)&&validSha(f.sha),'资料缺少有效版本。');
+      const old=await readHistorical(f.history);
+      requireValid(old.tree.some(e=>e.path===path&&e.sha===f.sha&&e.type==='blob'),'未找到该资料的历史版本。');
+    }
+    if(f.sha!==previous.get(f.path))changes.push({path,sha:f.sha});
+  }
+  for(const [path,content] of Object.entries(uploads)){
+    checkFile(path,content);
+    if(path.startsWith(root))requireValid(order.files.includes(path.slice(root.length)));
+    changes.push({path,upload:content});
+  }
+  requireValid(changes.length,'没有待发布的修改。');
+  return changes;
+}
+async function publish(input){
+  const base=await snapshot();
+  const changes=await makeChanges(input,base,treeAt);
+  const tree=[];
+  for(const {path,upload,...value} of changes){
+    if(upload)value.sha=(await api('/git/blobs',{content:upload,encoding:'base64'})).sha;
+    tree.push({path,mode:'100644',type:'blob',...value});
+  }
+  const result=await api('/git/trees',{base_tree:base.tree,tree});
+  requireValid(result.sha!==base.tree,'内容与仓库一致，无需发布。');
+  const commit=await api('/git/commits',{message:input.message.trim()+'\n\n[FLUXIAN:'+input.level+']',tree:result.sha,parents:[base.head]});
+  try{await api('/git/refs/heads/'+branch,{sha:commit.sha,force:false},'PATCH')}
+  catch(error){if(await main()!==commit.sha)throw error}
+  return {sha:commit.sha};
+}
+
+const workflow='/actions/workflows/deploy.yml';
+async function dashboard(){
+  const [runs,commits]=await Promise.all([api(workflow+'/runs?branch='+branch+'&per_page=15'),api('/commits?sha='+branch+'&per_page=5')]);
+  const history=[];
+  for(const r of runs.workflow_runs.filter(r=>r.event!=='schedule').slice(0,10)){
+    const rollback=r.display_title.match(/^rollback:(\d+)$/)?.[1];
+    let state='发布中';
+    if(r.status==='completed'){
+      if(r.conclusion==='cancelled')state='已取消';
+      else{
+        const jobs=(await api('/actions/runs/'+r.id+'/jobs')).jobs;
+        const passed=name=>jobs.some(j=>j.name===name&&j.conclusion==='success');
+        const step=jobs.flatMap(j=>j.steps??[]).find(s=>s.conclusion==='failure')?.name||'';
+        const reason=/install|dependenc|npm ci/i.test(step)?'依赖安装失败':/deploy/i.test(step)?'Pages 部署失败':/permission|secret|security/i.test(step)?'权限或敏感信息检查失败':/test|check|qa/i.test(step)?'质量检查失败':'构建或发布失败';
+        state=passed('deploy')?'已部署':passed('preview')?'待确认':reason+(step?' · '+step:'');
+      }
+    }
+    history.push({id:r.id,sha:r.head_sha,state,rollback,date:r.created_at,url:r.html_url});
+    if(history.filter(r=>r.state==='已部署').length>=2&&history.length>=4)break;
+  }
+  return {history,commits:commits.map(c=>({sha:c.sha,title:c.commit.message.split('\n')[0],url:c.html_url}))};
+}
+async function handle(action,input){
+  if(action==='connect'){
+    const [user,info]=await Promise.all([gh('user'),gh(repo)]);
+    requireValid(user.login.toLowerCase()==='xcmiaow'&&info.permissions?.push,'仅允许站点所有者通过 GitHub CLI 连接。');
+    return snapshot();
+  }
+  if(action==='markdown'){
+    requireValid(typeof input.body==='string'&&input.body.length<=500000);
+    return {html:micromark(input.body)};
+  }
+  if(action==='history'){
+    requireValid(study(input.path));
+    return api('/commits?sha='+branch+'&per_page=15&path='+encodeURIComponent(root+input.path));
+  }
+  if(action==='version'){
+    requireValid(validSha(input.sha)&&study(input.path));
+    const old=(await treeAt(input.sha)).tree.find(e=>e.path===root+input.path&&e.type==='blob');
+    requireValid(old,'此版本没有可恢复的文件。');
+    return old;
+  }
+  if(action==='github'){
+    const path=input.path,method=input.method||'GET';
+    requireValid(typeof path==='string'&&/^\/?(user$|repos\/XCmiaow\/XCmiaow\.github\.io(\/|$))/.test(path),'不允许访问该仓库以外的地址。');
+    requireValid(['GET','POST','PATCH'].includes(method),'不支持该请求方法。');
+    return gh(path.replace(/^\//,''),method==='GET'?undefined:input.body,method);
+  }
+  if(action==='data'){
+    const current=await snapshot();
+    return {head:current.head,data:current.data,order:current.order};
+  }
+  if(action==='publish')return publish(input);
+  if(action==='dashboard')return dashboard();
+  if(action==='rollback'){
+    const {history}=await dashboard();
+    const target=history.find(item=>item.id===input.id&&item.state==='已部署');
+    requireValid(target,'只能恢复已验证上线的版本。');
+    const head=await main();
+    requireValid(target.sha!==head,'当前已经是该版本。');
+    const previous=await treeAt(target.sha);
+    const commit=await api('/git/commits',{message:'rollback:'+target.id,tree:previous.sha,parents:[head]});
+    try{await api('/git/refs/heads/'+branch,{sha:commit.sha,force:false},'PATCH')}catch(error){if(await main()!==commit.sha)throw error}
+    return {sha:commit.sha};
+  }
+  throw Error('未知请求。');
+}
+export function createAdminServer(port,handler=handle){
+  const local='127.0.0.1:'+port;
+  const privateHost=process.env.FLUXIAN_TAILSCALE_HOST, owner=process.env.FLUXIAN_TAILSCALE_USER;
+  return http.createServer(async(req,res)=>{
+    res.setHeader('Cache-Control','no-store');
+    res.setHeader('X-Frame-Options','DENY');
+    res.setHeader('X-Content-Type-Options','nosniff');
+    res.setHeader('Content-Security-Policy',"frame-ancestors 'none'; base-uri 'none'");
+    const host=req.headers.host;
+    const privateAccess=privateHost&&owner&&host===privateHost&&host.endsWith('.ts.net')&&req.headers['tailscale-user-login']===owner;
+    if(!(host===local&&!req.headers['x-forwarded-for']&&!req.headers['x-forwarded-host']||privateAccess)){res.writeHead(403);return res.end()}
+    const path=req.url.split('?')[0];
+    if(req.method==='POST'){
+      res.setHeader('Content-Type','application/json; charset=utf-8');
+      if(req.headers.origin!==(privateAccess?'https://':'http://')+host||req.headers['x-fluxian']!=='1'||req.headers['content-type']!=='application/json'||!/^\/api\/[a-z]+$/.test(path)){res.writeHead(403);return res.end()}
+      try{
+        let size=0;
+        const chunks=[];
+        for await(const b of req){size+=b.length;requireValid(size<=128*1024*1024,'本次附件太多，请分批发布。');chunks.push(b)}
+        const result=await handler(path.slice(5),JSON.parse(Buffer.concat(chunks).toString()));
+        return res.end(JSON.stringify(result));
+      }catch(e){res.statusCode=400;return res.end(JSON.stringify({error:e.message}))}
+    }
+    if(path==='/'||path==='/admin/'||path==='/admin'){res.writeHead(302,{location:'/admin/resources/'});return res.end()}
+    const file=path==='/admin/resources/'?path+'index.html':path;
+    if(req.method==='GET'&&/^\/(admin\/resources\/[\w-]+\.(html|css|js)|styles\/[\w-]+\.css|assets\/brand\/favicon\.svg|assets\/fonts\/[\w/-]+\.(woff2|css))$/.test(file)){
+      try{
+        const bytes=await readFile(resolve('public'+file));
+        res.setHeader('Content-Type',({'.js':'text/javascript','.html':'text/html','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml'})[extname(file)]);
+        return res.end(bytes);
+      }catch{}
+    }
+    res.writeHead(404);res.end();
+  });
+}
+if(import.meta.url===pathToFileURL(process.argv[1]).href){
+  createAdminServer(4317).listen(4317,'127.0.0.1',()=>console.log('FLUXIAN · http://127.0.0.1:4317/admin/'));
+}

@@ -11,6 +11,7 @@ import SiteNavigationRuntime from '../components/SiteNavigationRuntime.astro';
 import { ClientRouter } from 'astro:transitions';
 import { supportsContinuousGravity } from '../lib/continuousRoutes';
 import { gravityProfiles, resolveGravityProfile } from '../lib/gravityProfiles';
+import settings from '../data/admin-settings.json';
 import { absoluteUrl } from '../data/siteConfig';
 
 export interface Props {
@@ -44,7 +45,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark">
+<html lang={lang} data-theme="dark" data-default-theme={settings.theme}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -52,7 +53,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
       (function () {
         var root = document.documentElement;
         try {
-          var theme = localStorage.getItem('resume-theme');
+          var theme = localStorage.getItem('resume-theme') || root.dataset.defaultTheme;
           if (theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
             root.removeAttribute('data-theme');
           } else root.setAttribute('data-theme', 'dark');

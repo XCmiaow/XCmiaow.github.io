@@ -29,7 +29,7 @@
 
     function restore() {
       try {
-        applyTheme(localStorage.getItem(storageKey), false);
+        applyTheme(localStorage.getItem(storageKey) || root.dataset.defaultTheme, false);
         root.dataset.motion = 'full';
         root.dataset.readingSize = 'standard';
         root.dataset.gravity = 'on';

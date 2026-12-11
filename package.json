@@ -36,12 +36,14 @@
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write 'src/**/*.{astro,ts,js,css,json}' README.md package.json",
     "format:check": "prettier --check 'src/**/*.{astro,ts,js,css,json}' README.md package.json",
-    "prepare": "husky"
+    "prepare": "husky",
+    "admin": "node scripts/admin-server.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-serif-sc": "5.2.10",
     "@fontsource-variable/source-serif-4": "5.2.4",
     "astro": "^6.0.0",
+    "micromark": "4.0.2",
     "ogl": "^1.0.11"
   },
   "devDependencies": {

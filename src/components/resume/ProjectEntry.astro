@@ -32,6 +32,7 @@ const archiveIds: Record<string, string> = {
   'wood-architecture': 'C–01',
   momo: 'C–02',
 };
+const inline = project.path.startsWith('/projects#');
 const href = `${isZh ? '' : '/en'}${project.path}`;
 ---
 
@@ -41,8 +42,16 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
   data-project={project.id}
 >
   <div class:list={['project-visual', featured ? 'fx-corners-diagonal' : !compact && 'fx-corners']}>
-    <ThemedProjectDiagram src={`/assets/project-diagrams/${project.id}.svg`} />
-    <span>{isZh ? '技术示意' : 'Illustration'}</span>
+    {project.cover ? (
+      <img class="project-cover" src={project.cover} alt="" loading="lazy" />
+    ) : inline ? (
+      <span>{detail.status || (isZh ? '作品' : 'Project')}</span>
+    ) : (
+      <>
+        <ThemedProjectDiagram src={`/assets/project-diagrams/${project.id}.svg`} />
+        <span>{isZh ? '技术示意' : 'Illustration'}</span>
+      </>
+    )}
   </div>
   <div class="project-copy">
     {archiveIds[project.id] && <span class="project-number">{archiveIds[project.id]}</span>}
@@ -80,6 +89,8 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
     min-width: 0;
     padding: 8px;
   }
+
+  .project-cover { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; }
 
   .compact .project-visual {
     padding: 0;

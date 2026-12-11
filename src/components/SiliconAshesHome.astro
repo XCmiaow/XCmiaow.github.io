@@ -3,11 +3,13 @@ import CrystalDivider from './CrystalDivider.astro';
 import BrandMotto from './BrandMotto.astro';
 import CrystalHeading from './CrystalHeading.astro';
 import { coursePaths } from '../data/courseCatalog';
+import { articles, articlePath } from '../lib/articles';
 import SidebarContact from './silicon-embers/SidebarContact.astro';
 import type { SiliconEmbersLang } from '../data/siliconEmbersHome';
 import { routePath } from '../lib/siteRoutes';
 import { getProfile } from '../lib/resumeData';
 import projects from '../data/portfolio.json';
+import settings from '../data/admin-settings.json';
 import ProjectEntry from './resume/ProjectEntry.astro';
 import FuzzyText from './silicon-embers/FuzzyText.astro';
 
@@ -30,9 +32,8 @@ const timeline = [
     .filter((item) => ['mcm-2026-honorable-mention', 'cumcm-2024-jiangsu-first'].includes(item.id))
     .map((item) => ({ ...item, order: String(item.year) })),
 ].sort((a, b) => b.order.localeCompare(a.order));
-const featuredIds = ['bioisosteres', 'engiflow', 'chemexam'];
-const featuredProjects = featuredIds.flatMap((id) => projects.filter((project) => project.id === id));
-const otherProjects = projects.filter((project) => !featuredIds.includes(project.id));
+const featuredProjects = projects.slice(0, 3);
+const otherProjects = projects.slice(3);
 const sections = [
   { id: 'works', title: isZh ? '作品' : 'Projects' },
   { id: 'experience', title: isZh ? '经历' : 'Experience' },
@@ -64,7 +65,7 @@ const sections = [
       </FuzzyText>
     </h1>
     <p class="pen-name">浔川</p>
-    <p class="identity-focus">{isZh ? '计算化学 × AI 工程' : 'Computational chemistry × AI engineering'}</p>
+    <p class="identity-focus">{settings.focus[lang]}</p>
     <BrandMotto />
     <SidebarContact {lang} />
     <p class="site-visit-metrics" data-site-visit-metrics>
@@ -123,6 +124,13 @@ const sections = [
         <a class="editorial-entry" href={`${coursePaths[lang]}/`}>
           <h3>{isZh ? 'AI 编程与科研效率' : 'AI programming and research efficiency'} ↗</h3>
         </a>
+        {
+          isZh && articles.length > 0 && (
+            <a class="editorial-entry" href={articlePath()}>
+              <h3>硅基余烬 · 文章 ↗</h3>
+            </a>
+          )
+        }
       </div>
     </section>
   </div>
