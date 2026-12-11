@@ -73,9 +73,6 @@ const copy = isZh
     </p>
   </header>
 
-  <p class="study-count" data-study-metrics aria-live="polite">
-    {isZh ? '近30天访问与下载统计：暂不可用' : '30-day activity statistics: unavailable'}
-  </p>
   <div class="study-search" data-study-controls hidden>
     <label class="search-field">
       <span>{copy.search}</span>
@@ -153,7 +150,6 @@ const copy = isZh
                     <span class="file-spec">
                       {item.format} · {item.size}
                     </span>
-                    <span data-file-metrics={item.id}>{isZh ? '预览 — · 下载 —' : 'Views — · Downloads —'}</span>
                   </div>
                   <div class="study-actions">
                     {['PDF', 'TXT', 'PNG', 'JPG', 'JPEG'].includes(item.format) && (
