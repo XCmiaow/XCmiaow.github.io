@@ -235,7 +235,12 @@ const setupCanvas = (canvas: FuzzyCanvasElement, config: FuzzyTextConfig) => {
       glitchTimeout = window.setTimeout(
         () => {
           if (isCancelled) return;
+          if (document.hidden) {
+            startGlitchLoop();
+            return;
+          }
           isGlitching = true;
+          if (!animationFrame) animationFrame = window.requestAnimationFrame(run);
           glitchEndTimeout = window.setTimeout(
             () => {
               isGlitching = false;
@@ -249,6 +254,7 @@ const setupCanvas = (canvas: FuzzyCanvasElement, config: FuzzyTextConfig) => {
     };
 
     const run = (timestamp: number) => {
+      animationFrame = 0;
       if (isCancelled) return;
 
       if (timestamp - lastFrameTime < frameDuration) {
@@ -277,7 +283,10 @@ const setupCanvas = (canvas: FuzzyCanvasElement, config: FuzzyTextConfig) => {
         currentIntensity = targetIntensity;
       }
 
-      if (config.direction === 'horizontal') {
+      if (currentIntensity === 0) {
+        context.drawImage(offscreen, 0, 0);
+        if (!config.enableHover && !config.clickEffect && !isGlitching && config.baseIntensity === 0) return;
+      } else if (config.direction === 'horizontal') {
         for (let y = 0; y < tightHeight; y += 1) {
           const dx = Math.floor(currentIntensity * (Math.random() - 0.5) * fuzzRange);
           context.drawImage(offscreen, 0, y, offscreenWidth, 1, dx, y, offscreenWidth, 1);
