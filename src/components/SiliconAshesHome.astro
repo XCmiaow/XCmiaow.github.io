@@ -67,6 +67,9 @@ const sections = [
     <p class="identity-focus">{isZh ? '计算化学 × AI 工程' : 'Computational chemistry × AI engineering'}</p>
     <BrandMotto />
     <SidebarContact {lang} />
+    <p class="site-visit-metrics" data-site-visit-metrics>
+      {isZh ? '近30天全站访问量 · 暂不可用' : 'Site page views · Last 30 days · Unavailable'}
+    </p>
     <div class="section-dock">
       <nav class="section-links" aria-label={isZh ? '首页目录' : 'Home sections'}>
         {sections.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
@@ -129,6 +132,25 @@ const sections = [
   import { mountOnPage } from '../lib/pageLifecycle';
 
   mountOnPage((signal) => {
+    const metrics = document.querySelector<HTMLElement>('[data-site-visit-metrics]');
+    if (metrics) {
+      const zh = document.documentElement.lang === 'zh';
+      void fetch('/site-stats.json', { cache: 'no-cache', signal })
+        .then((response) => {
+          if (!response.ok) throw new Error('Statistics unavailable');
+          return response.json() as Promise<{ updatedAt: string | null; windowDays: number; pageviews: number | null }>;
+        })
+        .then((stats) => {
+          if (signal.aborted || stats.windowDays !== 30 || !stats.updatedAt || stats.pageviews === null) return;
+          if (!Number.isSafeInteger(stats.pageviews) || stats.pageviews < 0) return;
+          const count = new Intl.NumberFormat(zh ? 'zh-CN' : 'en').format(stats.pageviews);
+          const date = stats.updatedAt.slice(0, 10);
+          metrics.textContent = zh
+            ? `近30天全站访问量 · ${count} · 更新于 ${date}`
+            : `Site page views · Last 30 days · ${count} · Updated ${date}`;
+        })
+        .catch(() => {});
+    }
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.section-links a'));
     const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
     const home = document.querySelector<HTMLElement>('.editorial-home');
@@ -183,6 +205,13 @@ const sections = [
     position: sticky;
     top: 40px;
     min-width: 0;
+  }
+
+  .site-visit-metrics {
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    margin-block: 12px;
   }
 
   .editorial-identity h1 {

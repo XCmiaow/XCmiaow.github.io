@@ -1,17 +1,5 @@
 <link rel="manifest" href="/manifest.json" />
 <script is:inline data-pwa-runtime>
-  if (!window.__fluxianInstallRuntime) {
-    window.__fluxianInstallRuntime = true;
-    window.addEventListener('beforeinstallprompt', (event) => {
-      event.preventDefault();
-      window.__fluxianInstallPrompt = event;
-      window.dispatchEvent(new Event('fluxian:install-availability'));
-    });
-    window.addEventListener('appinstalled', () => {
-      window.__fluxianInstallPrompt = undefined;
-      window.dispatchEvent(new Event('fluxian:install-availability'));
-    });
-  }
   if ('serviceWorker' in navigator) {
     const registerServiceWorker = () => {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
