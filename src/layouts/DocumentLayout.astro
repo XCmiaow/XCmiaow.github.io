@@ -6,6 +6,7 @@ import ThemeRuntime from '../components/ThemeRuntime.astro';
 import PwaUpdatePanel from '../components/PwaUpdatePanel.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
+import MediaViewer from '../components/MediaViewer.astro';
 import GravityBackground from '../components/GravityBackground.astro';
 import SiteNavigationRuntime from '../components/SiteNavigationRuntime.astro';
 import { ClientRouter } from 'astro:transitions';
@@ -129,6 +130,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
     }
     <CommandPalette {lang} />
     <ReadingProgress {lang} />
+    <MediaViewer {lang} />
     <ThemeRuntime />
     {gravityProfile && <PwaUpdatePanel {lang} />}
     <script>
