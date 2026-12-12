@@ -8,6 +8,7 @@ import { format } from 'prettier';
 import { createHash } from 'node:crypto';
 import { resourceOrder, validResourceId } from '../public/admin/resources/study-identity.js';
 import { createPrivateWorkspace } from './lib/private-workspace.mjs';
+import { validateRiverbound } from '../src/lib/riverbound-schema.mjs';
 import { validateArticles } from '../src/lib/article-schema.mjs';
 import { validateEditors } from '../public/admin/resources/editors.js';
 
@@ -156,7 +157,51 @@ async function dashboard(){
   return {history,commits:commits.map(c=>({sha:c.sha,title:c.commit.message.split('\n')[0],url:c.html_url}))};
 }
 const workspace = createPrivateWorkspace();
+const galleryManifest='src/data/riverbound.json';
+const galleryRoot='public/assets/riverbound/';
+async function gallerySnapshot(){
+  const head=await main(),tree=await treeAt(head);
+  const entry=tree.tree.find(e=>e.path===galleryManifest);
+  requireValid(entry,'仓库缺少川行清单。');
+  return {head,tree,rows:validateRiverbound(await readJSON(entry.sha))};
+}
+async function galleryPublish(input){
+  requireValid(input.privacyReviewed===true,'请确认本地成品已完成隐私和版权检查。');
+  const base=await gallerySnapshot();
+  requireValid(input.head===base.head,'远端版本已改变，请保留草稿后重新读取。');
+  const rows=validateRiverbound(input.rows);
+  const assets=new Set(rows.flatMap(r=>r.photos.map(p=>'public'+p.src)));
+  const uploads=input.uploads||{};
+  const entries=[];
+  for(const [path,content] of Object.entries(uploads)){
+    requireValid(assets.has(path)&&path.startsWith(galleryRoot)&&typeof content==='string','照片未被专题引用或路径不合法。');
+    const bytes=Buffer.from(content,'base64');
+    requireValid(bytes.length>0&&bytes.length<=25*1024*1024,'成品照片不能超过25 MiB。');
+    const ext=extname(path),hash=createHash('sha256').update(bytes).digest('hex');
+    requireValid(path===galleryRoot+hash+ext,'照片内容哈希不匹配。');
+    const magic=bytes.subarray(0,8).toString('hex');
+    requireValid(ext==='.jpg'&&magic.startsWith('ffd8ff')||ext==='.png'&&magic==='89504e470d0a1a0a'||ext==='.webp'&&magic.startsWith('52494646')&&bytes.toString('ascii',8,12)==='WEBP','成品图片格式无效。');
+    if(!base.tree.tree.some(e=>e.path===path&&e.type==='blob')){
+      entries.push({path,mode:'100644',type:'blob',sha:(await api('/git/blobs',{content,encoding:'base64'})).sha});
+    }
+  }
+  for(const path of assets)requireValid(Object.hasOwn(uploads,path)||base.tree.tree.some(e=>e.path===path&&e.type==='blob'),'专题引用了不存在的照片。');
+  for(const entry of base.tree.tree.filter(e=>e.type==='blob'&&e.path.startsWith(galleryRoot)&&/\.(jpg|png|webp)$/.test(e.path))){
+    if(!assets.has(entry.path))entries.push({path:entry.path,mode:'100644',type:'blob',sha:null});
+  }
+  const content=await format(JSON.stringify(rows),{parser:'json',printWidth:100});
+  checkText(content);
+  entries.push({path:galleryManifest,mode:'100644',type:'blob',content});
+  requireValid(await main()===base.head,'发布期间远端已更新，已停止。');
+  const tree=await api('/git/trees',{base_tree:base.tree.sha,tree:entries});
+  requireValid(tree.sha!==base.tree.sha,'没有待发布的修改。');
+  const commit=await api('/git/commits',{message:'Update Riverbound collections\n\n[FLUXIAN:L3]',tree:tree.sha,parents:[base.head]});
+  await api('/git/refs/heads/'+branch,{sha:commit.sha,force:false},'PATCH');
+  return {sha:commit.sha};
+}
 async function handle(action,input){
+  if(action==='gallerylist'){const {head,rows}=await gallerySnapshot();return {head,rows};}
+  if(action==='gallerypublish')return galleryPublish(input);
   if(action==='inboxlist') return {items:await workspace.list()};
   if(action==='inboxadd') return workspace.add(input);
   if(action==='inboxupdate') return workspace.update(input);

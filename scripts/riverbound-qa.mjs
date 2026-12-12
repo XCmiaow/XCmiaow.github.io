@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { validateRiverbound } from '../src/lib/riverbound-schema.mjs';
+const rows=JSON.parse(await readFile('src/data/riverbound.json','utf8'));
+assert.deepEqual(validateRiverbound(rows),rows);
+const photo={src:'/assets/riverbound/'+'a'.repeat(64)+'.jpg',alt:'山川',caption:'',width:1200,height:800};
+const row={slug:'test',title:'Test fixture',date:'2026-01-01',body:'',photos:[photo]};
+assert.equal(validateRiverbound([row]).length,1);
+assert.throws(()=>validateRiverbound([{...row,photos:[]}]));
+assert.throws(()=>validateRiverbound([{...row,photos:[{...photo,src:'/private.jpg'}]}]));
+assert.throws(()=>validateRiverbound([{...row,photos:[{...photo,alt:''}]}]));
+for(const r of rows)for(const p of r.photos)await readFile('public'+p.src);
+console.log('Riverbound content schema and referenced asset checks passed.');

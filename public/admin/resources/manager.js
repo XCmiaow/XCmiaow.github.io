@@ -1,3 +1,4 @@
+import { createRiverbound } from './riverbound.js';
 import { legacyResourceId, newResourceId, resourceOrder, validResourceId } from './study-identity.js';
 import { createContentOverview } from './content-overview.js';
 import { createInbox } from './inbox.js';
@@ -168,6 +169,7 @@ async function adminApi(action, input = {}) {
 }
 
 const inbox = createInbox(adminApi);
+const riverbound = createRiverbound(adminApi,showDeployment);
 const contentOverview = createContentOverview(adminApi);
 const dataModules = createDataModules({ api, route, adminApi, level, say, onPublished: showDeployment });
 
@@ -215,6 +217,8 @@ async function showDashboard() {
 function showModule(name) {
   const dataModulesList = ['articles', 'settings', 'profile'];
   $('overview').hidden = name !== 'overview';
+  $('riverbound-panel').hidden = name !== 'riverbound';
+  if(name === 'riverbound') void riverbound.load();
   document.querySelector('.layout').hidden = name !== 'resources';
   $('data-panel').hidden = !dataModulesList.includes(name);
   for (const tab of document.querySelectorAll('[data-module]')) {

@@ -297,3 +297,12 @@ body.study-manager {
 .content-overview-row small{color:var(--muted);font-size:.75rem}
 .inbox-row{grid-template-columns:minmax(0,1fr) auto auto auto}
 @media(max-width:720px){.inbox-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inbox-row button{grid-column:1/-1;justify-self:start}}
+
+#riverbound-panel:not([hidden]),#riverbound-editor:not([hidden]){display:grid;gap:12px}
+#riverbound-panel label{display:grid;gap:6px}
+#riverbound-panel textarea{width:100%;padding:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:4px;font:inherit}
+.riverbound-photo-row{display:grid;grid-template-columns:100px minmax(0,1fr) auto;align-items:center;gap:12px;padding-block:12px;border-bottom:1px solid var(--line)}
+.riverbound-photo-row img{width:100%;max-height:100px;height:auto;object-fit:contain}
+.riverbound-photo-row>div:not(.tools){display:grid;gap:6px;min-width:0}
+.riverbound-photo-row input{width:100%;min-width:0}
+@media(max-width:720px){.riverbound-photo-row{grid-template-columns:80px minmax(0,1fr)}.riverbound-photo-row .tools{grid-column:1/-1}}

@@ -4,6 +4,7 @@ import BrandMotto from './BrandMotto.astro';
 import CrystalHeading from './CrystalHeading.astro';
 import { coursePaths } from '../data/courseCatalog';
 import { articles, articlePath } from '../lib/articles';
+import { riverbound, riverboundPath } from '../lib/riverbound';
 import SidebarContact from './silicon-embers/SidebarContact.astro';
 import type { SiliconEmbersLang } from '../data/siliconEmbersHome';
 import { routePath } from '../lib/siteRoutes';
@@ -128,6 +129,13 @@ const sections = [
           isZh && articles.length > 0 && (
             <a class="editorial-entry" href={articlePath()}>
               <h3>硅基余烬 · 文章 ↗</h3>
+            </a>
+          )
+        }
+        {
+          riverbound.length > 0 && (
+            <a class="editorial-entry" href={riverboundPath()}>
+              <h3>{isZh ? '川行 · 摄影旅行' : 'Riverbound · Photography and travel'} ↗</h3>
             </a>
           )
         }

@@ -15,4 +15,5 @@ assert.ok(!/unpkg\.com|decap-cms/i.test(fs.readFileSync('public/admin/index.html
 assert.equal(spawnSync(process.execPath,['--check','public/scripts/phase-shift.js'],{stdio:'inherit'}).status,0,'Phase shift syntax error');
 assert.equal(spawnSync(process.execPath,['scripts/private-workspace-qa.mjs'],{stdio:'inherit'}).status,0,'Private workspace checks failed');
 assert.equal(spawnSync(process.execPath,['scripts/study-identity-qa.mjs'],{stdio:'inherit'}).status,0,'Resource identity checks failed');
+assert.equal(spawnSync(process.execPath,['scripts/riverbound-qa.mjs'],{stdio:'inherit'}).status,0,'Riverbound content checks failed');
 console.log('Admin script syntax and DOM contracts passed.');
