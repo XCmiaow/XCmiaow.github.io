@@ -58,7 +58,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
           if (theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
             root.removeAttribute('data-theme');
           } else root.setAttribute('data-theme', 'dark');
-          root.dataset.motion = sessionStorage.getItem('fluxian-background-paused') === '1' ? 'off' : 'full';
+          root.dataset.motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'full';
           root.dataset.readingSize = 'standard';
           root.dataset.gravity = 'on';
           root.dataset.readingFocus = 'false';
