@@ -1,3 +1,4 @@
+import { prepareRegions, beginRegions, updateRegions, settleRegions } from './phase-regions.js';
 // FLUXIAN-LAB Phase Shift — independent procedural GPU environment pass.
 // A small advected field supplies coherent motion; this is not a physical combustion solver.
 // The real DOM and persistent gravity renderer remain live throughout.
@@ -166,6 +167,7 @@ function finish(){
   cancelAnimationFrame(raf);raf=0;
   if(animation){animation.cancel();animation=null;}
   layer.hidden=true;layer.remove();active=null;last=0;
+  settleRegions();
   delete root.dataset.phaseActive;
   delete window.__fluxianPhaseField;
   document.querySelector('.gravity-background')?.style.removeProperty('--phase-energy');
@@ -195,6 +197,7 @@ function advance(now,state){
   state.aspect=innerWidth/Math.max(1,innerHeight);
   state.radius=Math.max(...[[0,0],[0,1],[1,0],[1,1]].map(([x,y])=>Math.hypot((x-state.center[0])*state.aspect,y-state.center[1])))+.24;
   document.querySelector('.gravity-background')?.style.setProperty('--phase-energy',String(state.energy));
+  updateRegions(state);
   return t;
 }
 function fallbackFrame(now){
@@ -233,6 +236,7 @@ function start(target){
   window.__fluxianPhaseField=active;
   advance(active.start,active);
   root.dataset.phaseActive=target;
+  beginRegions(target,active);
   document.body.insertBefore(layer,document.querySelector('.gravity-background')?.nextSibling??document.body.firstChild);
   layer.hidden=false;seed=Math.random()*100;
   if(!init()){fallback(active);raf=requestAnimationFrame(fallbackFrame);return;}
@@ -246,6 +250,7 @@ function start(target){
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();finish();gpu=null;});
 canvas.addEventListener('webglcontextrestored',()=>{gpu=null;});
+window.addEventListener('fluxian:phase-prepare',()=>{if(!motion.matches&&!document.hidden)prepareRegions();});
 window.addEventListener('fluxian:phase-shift',e=>start(e.detail));
 document.addEventListener('astro:before-swap',finish);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();});

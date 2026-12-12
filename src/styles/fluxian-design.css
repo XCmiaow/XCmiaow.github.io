@@ -498,3 +498,36 @@ html[data-phase-active] .fuzzy-text {
     display: none !important;
   }
 }
+
+/* Live, local palette reveal, paired with a solid surface for contrast. */
+.phase-old-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.phase-old-backdrop[data-old-theme='dark'] {
+  background: radial-gradient(ellipse at 73% 19%, #38201a, transparent 52%), #100c0a;
+}
+
+.phase-old-backdrop[data-old-theme='light'] {
+  background:
+    radial-gradient(ellipse at 72% 18%, #c4dced, transparent 56%),
+    linear-gradient(145deg, #f0f8ff, #e1edf6 52%, #d1e5f4);
+}
+
+[data-phase-region] {
+  background: var(--phase-region-bg) !important;
+}
+
+[data-phase-region],
+[data-phase-region] * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .phase-old-backdrop {
+    display: none !important;
+  }
+}

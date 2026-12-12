@@ -16,4 +16,5 @@ assert.equal(spawnSync(process.execPath,['--check','public/scripts/phase-shift.j
 assert.equal(spawnSync(process.execPath,['scripts/private-workspace-qa.mjs'],{stdio:'inherit'}).status,0,'Private workspace checks failed');
 assert.equal(spawnSync(process.execPath,['scripts/study-identity-qa.mjs'],{stdio:'inherit'}).status,0,'Resource identity checks failed');
 assert.equal(spawnSync(process.execPath,['scripts/riverbound-qa.mjs'],{stdio:'inherit'}).status,0,'Riverbound content checks failed');
+assert.equal(spawnSync(process.execPath,['--check','public/scripts/phase-regions.js'],{stdio:'inherit'}).status,0,'Phase region syntax error');
 console.log('Admin script syntax and DOM contracts passed.');

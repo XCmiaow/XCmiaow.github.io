@@ -59,6 +59,7 @@
       if (!(event.target instanceof Element)) return;
       if (!event.target.closest('[data-theme-toggle], #themeToggle')) return;
       var target = currentTheme() === 'dark' ? 'light' : 'dark';
+      if (!reducedMotion.matches) window.dispatchEvent(new Event('fluxian:phase-prepare'));
       applyTheme(target, true);
       if (!reducedMotion.matches) window.dispatchEvent(new CustomEvent('fluxian:phase-shift', { detail: target }));
     });
