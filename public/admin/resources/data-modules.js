@@ -1,3 +1,4 @@
+import { readDraft, writeDraft, clearDraft } from './draft-store.js';
 const paths = {
   articles: 'src/data/articles.json',
   settings: 'src/data/admin-settings.json',
@@ -20,14 +21,15 @@ export function createDataModules({ api, route, adminApi, level = () => 'L1', sa
   let current = '';
   let generation = 0;
 
-  let loaded = null;
-
+  let publishing = false;
+  const draftKey = path => 'data:' + path;
+  let saving = Promise.resolve();
   async function load(path) {
-    if (!loaded) loaded = adminApi('data').then((result) => result.data);
-    const data = await loaded;
+    const {data} = await adminApi('data');
     if (!Object.hasOwn(data, path)) throw Error('远端缺少 ' + path + '，请先发布数据文件。');
     const text = JSON.stringify(data[path], null, 2) + '\n';
-    state[path] = { text, original: text };
+    const draft=await readDraft(draftKey(path));
+    state[path] = draft?.text && typeof draft.original==='string' ? {text:draft.text,original:draft.original,conflict:draft.original!==text} : {text,original:text,conflict:false};
   }
 
   function field(host, label, value, onChange, type = 'text') {
@@ -53,6 +55,8 @@ export function createDataModules({ api, route, adminApi, level = () => 'L1', sa
 
   function sync(path, value) {
     state[path].text = JSON.stringify(value, null, 2) + '\n';
+    const draft={text:state[path].text,original:state[path].original};
+    saving=saving.catch(()=>{}).then(()=>draft.text===draft.original?clearDraft(draftKey(path)):writeDraft(draft,draftKey(path))).catch(e=>say('草稿保存失败：'+e.message));
     update();
   }
 
@@ -151,44 +155,41 @@ export function createDataModules({ api, route, adminApi, level = () => 'L1', sa
 
   function update() {
     const dirty = Object.entries(state).filter(([, value]) => value.text !== value.original);
-    $('data-publish').disabled = !dirty.length;
-    $('data-status').textContent = dirty.length ? labels[current] + '有未发布修改' : '没有未发布修改';
+    const conflicts=dirty.filter(([,value])=>value.conflict);
+    $('data-publish').disabled = publishing || !dirty.length || Boolean(conflicts.length);
+    $('data-discard').disabled = publishing || !state[paths[current]];
+    $('data-copy-draft').disabled = !state[paths[current]];
+    $('data-status').textContent = conflicts.length?'远端存在冲突，本机草稿已保留；请备份后重新读取合并。':dirty.length?'有 '+dirty.length+' 项本机草稿待发布':'没有未发布修改';
   }
 
   async function publish() {
-    const dirty = Object.entries(state).filter(([, value]) => value.text !== value.original);
-    if (!dirty.length) return;
-    for (const [path, value] of dirty) {
-      try {
-        JSON.parse(value.text);
-      } catch {
-        $('data-status').textContent = path + ' 不是有效 JSON，已暂停发布。';
-        return;
-      }
-    }
-    $('data-publish').disabled = true;
-    $('data-status').textContent = '正在发布…';
-    try {
-      const ref = await api(route('/git/ref/heads/main'));
-      const commit = await api(route('/git/commits/' + ref.object.sha));
-      const entries = dirty.map(([path, value]) => ({ path, mode: '100644', type: 'blob', content: value.text }));
-      const tree = await api(route('/git/trees'), 'POST', { base_tree: commit.tree.sha, tree: entries });
-      const created = await api(route('/git/commits'), 'POST', {
-        message: 'Update content\n\n[FLUXIAN:' + level() + ']',
-        tree: tree.sha,
-        parents: [ref.object.sha],
-      });
-      await api(route('/git/refs/heads/main'), 'PATCH', { sha: created.sha, force: false });
-      for (const [, value] of dirty) value.original = value.text;
-      onPublished(created.sha);
-      $('data-status').textContent = '已提交，等待部署检查。';
-      update();
-    } catch (error) {
-      $('data-status').textContent = error.message;
+    const dirty=Object.entries(state).filter(([,value])=>value.text!==value.original);
+    if(publishing||!dirty.length||dirty.some(([,value])=>value.conflict))return;
+    publishing=true;update();
+    $('data-status').textContent='正在发布…';
+    try{
+      await saving;
+      const result=await adminApi('dataupdate',{changes:dirty.map(([path,value])=>({path,text:value.text,original:value.original})),level:level()});
+      for(const [path,value] of dirty){value.original=value.text;value.conflict=false;await clearDraft(draftKey(path));}
+      onPublished(result.sha);
+      update();$('data-status').textContent='已提交，等待部署检查。';
+    }catch(error){
+      $('data-status').textContent=error.message;
       say(error.message);
-    }
+      if(/远端/.test(error.message))for(const [,value] of dirty)value.conflict=true;
+    }finally{publishing=false;$('data-publish').disabled=!Object.values(state).some(value=>value.text!==value.original)||Object.values(state).some(value=>value.conflict);$('data-discard').disabled=false;}
   }
-
+  $('data-discard').onclick=async()=>{
+    if(publishing||!current||!confirm('放弃此模块的本机草稿，重新读取远端内容？'))return;
+    try{await saving;const path=paths[current];await clearDraft(draftKey(path));delete state[path];await show(current);}
+    catch(error){say(error.message);}
+  };
+  $('data-copy-draft').onclick=async()=>{
+    const value=state[paths[current]];
+    if(!value)return;
+    try{await navigator.clipboard.writeText(value.text);say('已复制当前模块草稿 JSON。');}
+    catch{const url=URL.createObjectURL(new Blob([value.text],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='fluxian-'+current+'-draft.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  };
   $('data-publish').onclick = publish;
   return { show };
 }

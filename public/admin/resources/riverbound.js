@@ -3,7 +3,7 @@ import { readDraft,writeDraft,clearDraft } from './draft-store.js';
 const key='riverbound';
 export function createRiverbound(api,onPublished){
   const $=id=>document.getElementById(id);
-  let head='',rows=[],uploads={},selected=-1,busy=false,loaded=false,dirty=false,urls=[];
+  let head='',revision='',rows=[],uploads={},selected=-1,busy=false,loaded=false,dirty=false,urls=[];
   const status=t=>{$('riverbound-status').textContent=t;};
   const item=()=>rows[selected];
   const make=(tag,t)=>Object.assign(document.createElement(tag),{textContent:t||''});
@@ -15,7 +15,7 @@ export function createRiverbound(api,onPublished){
     row.date=$('riverbound-date').value;row.body=$('riverbound-body').value;
   }
   async function save(){
-    sync();await writeDraft({head,rows,uploads,selected},key);status('川行草稿已保存在本机浏览器。');
+    sync();await writeDraft({head,revision,rows,uploads,selected},key);status('川行草稿已保存在本机浏览器。');
   }
   let saveTimer;
   function changed(){
@@ -35,15 +35,14 @@ export function createRiverbound(api,onPublished){
     row.photos.forEach((photo,i)=>{
       const wrap=make('div');wrap.className='riverbound-photo-row';
       const image=make('img');image.alt=photo.alt;image.width=photo.width;image.height=photo.height;image.loading='lazy';
-      const file=uploads['public'+photo.src];if(file){const url=URL.createObjectURL(file);urls.push(url);image.src=url;}else image.src='https://fluxian-lab.github.io'+photo.src;
-      // Remote images are not requested by the local admin; published originals remain accessible via public route.
-      if(!file){image.removeAttribute('src');image.alt='已发布照片 · '+photo.alt;}
+      const file=uploads['public'+photo.src];if(file){const url=URL.createObjectURL(file);urls.push(url);image.src=url;}else image.alt='已保存照片 · '+photo.alt;
       const fields=make('div');
       const alt=make('input');alt.value=photo.alt;alt.setAttribute('aria-label','照片替代描述');alt.placeholder='照片内容描述';
       const caption=make('input');caption.value=photo.caption;caption.setAttribute('aria-label','图注');caption.placeholder='图注（可选）';
       alt.oninput=()=>{photo.alt=alt.value;changed();};caption.oninput=()=>{photo.caption=caption.value;changed();};
       fields.append(alt,caption);
       const tools=make('div');tools.className='tools';
+      if(!file){const preview=make('button','预览成品');preview.type='button';preview.onclick=async()=>{preview.disabled=true;try{const result=await api('galleryasset',{src:photo.src});if(!image.isConnected)return;const bytes=Uint8Array.from(atob(result.content),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:result.mime}));urls.push(url);image.src=url;preview.remove();}catch(e){status(e.message);preview.disabled=false;}};tools.append(preview);}
       for(const [label,target] of [['上移',i-1],['下移',i+1]]){
         const btn=make('button',label);btn.type='button';btn.disabled=target<0||target>=row.photos.length;
         btn.onclick=()=>{sync();[row.photos[i],row.photos[target]]=[row.photos[target],row.photos[i]];changed();render();};tools.append(btn);
@@ -54,13 +53,13 @@ export function createRiverbound(api,onPublished){
   }
   async function load(force=false){
     if(busy||loaded&&!force)return;
-    if(force&&dirty&&!confirm('重新读取仓库会覆盖当前编辑，先保留现有本机草稿？'))return;
+    if(force&&dirty&&!confirm('重新读取仓库会放弃当前本机草稿。确认继续？'))return;
     setBusy(true);
     try{
       const remote=await api('gallerylist');
       const draft=await readDraft(key);
-      if(!force&&draft){({head,rows,uploads,selected}=draft);dirty=true;status(head===remote.head?'已恢复本机草稿。':'已恢复草稿；远端已更新，提交前需重新核对。');}
-      else{head=remote.head;rows=remote.rows;uploads={};selected=rows.length?0:-1;dirty=false;status('已读取仓库专题。');}
+      if(!force&&draft){({head,revision,rows,uploads,selected}=draft);dirty=true;status(revision===remote.revision?'已恢复本机草稿。':'已恢复草稿；远端已更新，提交前需重新核对。');}
+      else{if(force)await clearDraft(key);head=remote.head;revision=remote.revision;rows=remote.rows;uploads={};selected=rows.length?0:-1;dirty=false;status('已读取仓库专题。');}
       loaded=true;render();
     }catch(e){status(e.message);}finally{setBusy(false);}
   }
@@ -104,8 +103,8 @@ export function createRiverbound(api,onPublished){
         for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
         encoded[path]=btoa(binary);
       }
-      const result=await api('gallerypublish',{head,rows,uploads:encoded,privacyReviewed:true});
-      await clearDraft(key);head=result.sha;uploads={};dirty=false;onPublished(result.sha);render();status('已提交，等待 L3 部署检查。');
+      const result=await api('gallerypublish',{revision,rows,uploads:encoded,privacyReviewed:true});
+      await clearDraft(key);head=result.sha;uploads={};dirty=false;onPublished(result.sha);loaded=false;const remote=await api('gallerylist');revision=remote.revision;rows=remote.rows;loaded=true;render();status('已提交，等待 L3 部署检查。');
     }catch(e){status(e.message+' · 本机草稿保留。');}finally{setBusy(false);}
   };
   return {load};

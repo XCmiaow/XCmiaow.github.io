@@ -163,12 +163,12 @@ async function gallerySnapshot(){
   const head=await main(),tree=await treeAt(head);
   const entry=tree.tree.find(e=>e.path===galleryManifest);
   requireValid(entry,'仓库缺少川行清单。');
-  return {head,tree,rows:validateRiverbound(await readJSON(entry.sha))};
+  return {head,tree,revision:entry.sha,rows:validateRiverbound(await readJSON(entry.sha))};
 }
 async function galleryPublish(input){
   requireValid(input.privacyReviewed===true,'请确认本地成品已完成隐私和版权检查。');
   const base=await gallerySnapshot();
-  requireValid(input.head===base.head,'远端版本已改变，请保留草稿后重新读取。');
+  requireValid(input.revision===base.revision,'远端川行专题已改变，请保留草稿后重新读取。');
   const rows=validateRiverbound(input.rows);
   const assets=new Set(rows.flatMap(r=>r.photos.map(p=>'public'+p.src)));
   const uploads=input.uploads||{};
@@ -199,8 +199,43 @@ async function galleryPublish(input){
   await api('/git/refs/heads/'+branch,{sha:commit.sha,force:false},'PATCH');
   return {sha:commit.sha};
 }
+async function publishDataModules(input){
+  const allowed=new Set(['src/data/articles.json','src/data/admin-settings.json','src/data/common.json']);
+  const changes=input.changes;
+  requireValid(Array.isArray(changes)&&changes.length>0&&changes.length<=allowed.size&&new Set(changes.map(c=>c.path)).size===changes.length,'内容编辑清单无效。');
+  const base=await snapshot();
+  const data=structuredClone(base.data);
+  for(const change of changes){
+    requireValid(allowed.has(change.path)&&typeof change.original==='string'&&typeof change.text==='string','内容编辑路径无效。');
+    requireValid(JSON.stringify(JSON.parse(change.original))===JSON.stringify(base.data[change.path]),'远端内容已更新，请保留本地草稿后重新合并。');
+    checkText(change.text);
+    data[change.path]=JSON.parse(change.text);
+  }
+  validateEditors(data,base.data);validateArticles(data[dataKey]);
+  const entries=[];
+  for(const change of changes){
+    if(JSON.stringify(data[change.path])===JSON.stringify(base.data[change.path]))continue;
+    entries.push({path:change.path,mode:'100644',type:'blob',content:await format(JSON.stringify(data[change.path]),{parser:'json',printWidth:100})});
+  }
+  requireValid(entries.length,'没有待发布修改。');
+  requireValid(await main()===base.head,'发布期间仓库已更新，草稿保留。');
+  const result=await api('/git/trees',{base_tree:base.tree,tree:entries});
+  const level=['L1','L2','L3'].includes(input.level)?input.level:'L3';
+  const commit=await api('/git/commits',{message:'Update public content\n\n[FLUXIAN:'+level+']',tree:result.sha,parents:[base.head]});
+  await api('/git/refs/heads/'+branch,{sha:commit.sha,force:false},'PATCH');
+  return {sha:commit.sha};
+}
 async function handle(action,input){
-  if(action==='gallerylist'){const {head,rows}=await gallerySnapshot();return {head,rows};}
+  if(action==='gallerylist'){const {head,revision,rows}=await gallerySnapshot();return {head,revision,rows};}
+  if(action==='galleryasset'){
+    const current=await gallerySnapshot();
+    requireValid(typeof input.src==='string'&&current.rows.some(r=>r.photos.some(p=>p.src===input.src)),'未找到已保存照片。');
+    const entry=current.tree.tree.find(e=>e.path==='public'+input.src&&e.type==='blob');
+    requireValid(entry&&entry.size<=25*1024*1024,'照片缺失或超出预览限制。');
+    const blob=await api('/git/blobs/'+entry.sha);
+    return {content:blob.content.replace(/\s/g,''),mime:input.src.endsWith('.jpg')?'image/jpeg':input.src.endsWith('.png')?'image/png':'image/webp'};
+  }
+  if(action==='dataupdate')return publishDataModules(input);
   if(action==='gallerypublish')return galleryPublish(input);
   if(action==='inboxlist') return {items:await workspace.list()};
   if(action==='inboxadd') return workspace.add(input);
@@ -210,7 +245,11 @@ async function handle(action,input){
     const current=await snapshot();
     const projects=current.data['src/data/portfolio.json'];
     const articles=current.data['src/data/articles.json'];
+    const tree=await treeAt(current.head);
+    const galleryEntry=tree.tree.find(e=>e.path===galleryManifest);
+    const gallery=galleryEntry?validateRiverbound(await readJSON(galleryEntry.sha)):[];
     return {head:current.head,items:[
+      ...gallery.map(r=>({type:'riverbound',title:r.title,detail:r.date+' · '+r.photos.length+' 张',path:'/riverbound/'+r.slug+'/'})),
       ...projects.map(p=>({type:'project',title:p.zh.title,detail:p.en.title,path:p.path})),
       ...articles.map(a=>({type:'article',title:a.title,detail:a.date,path:'/articles/'+a.slug+'/'})),
       ...current.files.map(f=>({type:'resource',title:f.path.split('/').pop(),detail:f.path,path:'/study-materials/'+f.path.split('/').map(encodeURIComponent).join('/')})),

@@ -1,4 +1,4 @@
-const labels={project:'作品',article:'文章',resource:'资源'};
+const labels={project:'作品',article:'文章',resource:'资源',riverbound:'川行'};
 export function createContentOverview(api){
   const $=id=>document.getElementById(id);
   let items=[],revision='',pending=false;

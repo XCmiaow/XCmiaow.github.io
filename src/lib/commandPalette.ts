@@ -25,7 +25,7 @@ function initializePalette(panel: HTMLDialogElement, signal: AbortSignal) {
   const zh = lang === 'zh';
   const prefix = zh ? '' : '/en';
   const quick: SearchItem[] = [
-    { lang, title: 'FLUXIAN', href: prefix + '/', kind: zh ? '首页' : 'Home', description: '浔川' },
+    { lang, title: 'FLUXIAN-LAB', href: prefix + '/', kind: zh ? '首页' : 'Home', description: '浔川' },
     {
       lang,
       title: zh ? '复习资料库' : 'Study archive',

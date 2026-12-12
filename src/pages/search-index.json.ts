@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { canonicalRoutes, routePath } from '../lib/siteRoutes';
 import { coursePaths } from '../data/courseCatalog';
 import { articles, articlePath } from '../lib/articles';
+import { riverbound, riverboundPath } from '../lib/riverbound';
 import projects from '../data/portfolio.json';
 import { getStudyMaterials } from '../lib/studyMaterials';
 import { knowledgeTopics, topicKeywords, topicPath } from '../lib/knowledgeTopics';
@@ -27,6 +28,13 @@ export const GET: APIRoute = async () => {
             description: body.slice(0, 180),
           }))
         : []),
+      ...riverbound.map(({ title, slug, body }) => ({
+        lang,
+        title,
+        href: riverboundPath(slug),
+        kind: isZh ? '摄影旅行' : 'Photography and travel',
+        description: body.slice(0, 180),
+      })),
       ...canonicalRoutes
         .filter(
           (route) =>

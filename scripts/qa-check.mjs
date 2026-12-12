@@ -239,6 +239,9 @@ async function checkStudyManager(browser) {
     if (action === 'connect') return reply({ head, tree, files: [], order: { folders: [], files: [] }, data: {} });
     if (action === 'data') return reply({ head, data: {}, order: { folders: [], files: [] } });
     if (action === 'dashboard') return reply({ history: [], commits: [] });
+    if (action === 'gallerylist') return reply({ head, revision: 'e'.repeat(40), rows: [] });
+    if (action === 'contentoverview') return reply({ head, items: [] });
+    if (action === 'inboxlist') return reply({ items: [] });
     if (action === 'markdown') return reply({ html: '<p>preview</p>' });
     if (action === 'github') {
       const body = route.request().postDataJSON();
@@ -267,7 +270,8 @@ async function checkStudyManager(browser) {
     await themeToggle.click();
     if ((await root.getAttribute('data-theme')) !== 'dark') fail('Study manager dark theme failed');
     if (await page.locator('#token').count()) fail('Study manager must not expose a GitHub token field');
-    if ((await page.locator('[data-module]').count()) !== 6) fail('Study manager must expose six modules');
+    const modules = await page.locator('[data-module]').evaluateAll(nodes => nodes.map(n => n.dataset.module));
+    if (modules.join(',') !== 'overview,resources,articles,works,riverbound,settings,profile') fail('Study manager module order mismatch');
     if (!(await page.locator('#workspace').isVisible())) {
       await page.locator('#connect-button').click();
       await page.locator('#workspace').waitFor({ state: 'visible' });
@@ -293,6 +297,19 @@ async function checkStudyManager(browser) {
       await page.setViewportSize({ width, height: 844 });
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) fail('Study manager overflow at ' + width);
     }
+    await page.locator('[data-module="riverbound"]').click();
+    await page.waitForFunction(() => document.querySelector('#riverbound-status')?.textContent.includes('已读取'));
+    await page.locator('#riverbound-new').click();
+    await page.locator('#riverbound-title').fill('QA private photo draft');
+    await page.locator('#riverbound-save').click();
+    await page.waitForFunction(() => document.querySelector('#riverbound-status')?.textContent.includes('草稿已保存在本机'));
+    await page.reload();
+    await page.locator('#workspace').waitFor({ state: 'visible' });
+    await page.locator('[data-module="riverbound"]').click();
+    await page.waitForFunction(() => document.querySelector('#riverbound-title')?.value === 'QA private photo draft');
+    if (await page.locator('#riverbound-privacy').isChecked()) fail('Riverbound privacy approval must not persist');
+    await page.locator('[data-module="overview"]').click();
+    await page.locator('#private-inbox').waitFor({ state: 'visible' });
     if (errors.length) fail('Study manager browser errors: ' + errors.join('; '));
   } finally {
     await page.close({ runBeforeUnload: false });
