@@ -900,13 +900,20 @@ try {
         const b = right?.getBoundingClientRect();
         return {
           separated: !!a && !!b && (innerWidth > 900 ? a.right <= b.left : a.bottom <= b.top),
+          wordmarkFits: (() => {
+            const text = left?.querySelector('.fuzzy-text__fallback');
+            const name = document.querySelector('.sa-nav .brand-name');
+            const tools = document.querySelector('.fx-header-tools');
+            const r = text?.getBoundingClientRect();
+            return !!a && !!r && text?.textContent?.trim() === 'FLUXIAN-LAB' && r.left >= a.left - 2 && r.right <= a.right + 2 && !!name && name.textContent?.trim() === 'FLUXIAN-LAB' && !!tools && name.getBoundingClientRect().right <= tools.getBoundingClientRect().left + 1;
+          })(),
           overflow: document.documentElement.scrollWidth > innerWidth + 1,
           centered: !!scene && Math.abs(scene.left + scene.width / 2 - innerWidth / 2) < 3 &&
             Math.abs(scene.top + scene.height / 2 - innerHeight / 2) < 3,
           passThrough: gravity && getComputedStyle(gravity).pointerEvents === 'none',
         };
       });
-      if (!layout.separated || layout.overflow || !layout.centered || !layout.passThrough) {
+      if (!layout.separated || layout.overflow || !layout.centered || !layout.passThrough || !layout.wordmarkFits) {
         fail(`${route} ${width}px invalid responsive editorial layout: ${JSON.stringify(layout)}`);
       }
       await page.screenshot({ path: path.join(screenshotDir, `fluxian-${route === '/' ? 'zh' : 'en'}-${width}.png`) });
@@ -972,7 +979,7 @@ try {
       await page.waitForSelector('#wecom', { state: 'hidden' });
       await page.screenshot({ path: path.join(screenshotDir, `mobile-app-${route === '/' ? 'zh' : 'en'}-${width}.png`) });
       const wordmark = page.locator('.editorial-identity h1 [data-fuzzy-text]');
-      if ((await wordmark.count()) !== 1) fail(`${route}: animated FLUXIAN wordmark missing`);
+      if ((await wordmark.count()) !== 1) fail(`${route}: animated FLUXIAN-LAB wordmark missing`);
       const initialGravity = await page.locator('.gravity-background').evaluate((el) => Number(getComputedStyle(el).opacity));
       await page.locator('#experience').scrollIntoViewIfNeeded();
       await page.waitForSelector('.section-dock[data-docked]');
