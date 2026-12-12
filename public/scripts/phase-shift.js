@@ -35,7 +35,8 @@ void main(){
   if(cold>.5)v+=vec2(-.22,-.07);
   vec2 prev=clamp(uv-v*dt,0.,1.);
   float old=texture2D(field,prev).b*.97;
-  float pulse=exp(-pow((length(d)-progress*1.35)*12.,2.));
+  float edge=(length(d)-progress*1.35)*12.;
+  float pulse=exp(-edge*edge);
   float dye=max(old,pulse*fb(uv*12.+time*2.));
   gl_FragColor=vec4(clamp(v*.45+.5,0.,1.),dye,1.);
 }
@@ -205,7 +206,7 @@ function start(target){
   document.body.insertBefore(layer,document.querySelector('.gravity-background')?.nextSibling??document.body.firstChild);
   layer.hidden=false;seed=Math.random()*100;
   if(!init()){fallback(active);return;}
-  scale=mobile.matches?.50:.65;slow=0;resize();canvas.hidden=false;layer.dataset.phaseMode='gpu';
+  scale=mobile.matches ? .50 : .65;slow=0;resize();canvas.hidden=false;layer.dataset.phaseMode='gpu';
   if(!reverse){
     const {gl,targets}=gpu;
     for(const target of targets){gl.bindFramebuffer(gl.FRAMEBUFFER,target.fbo);gl.clearColor(.5,.5,0,1);gl.clear(gl.COLOR_BUFFER_BIT);}

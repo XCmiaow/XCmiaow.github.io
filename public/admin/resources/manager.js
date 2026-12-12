@@ -17,7 +17,7 @@ const route=p=>'/repos/'+repo+p;
 async function api(path,method='GET',body){let r;try{r=await fetch('/api/github',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(120000),headers:{'Content-Type':'application/json','X-Fluxian':'1'},body:JSON.stringify({path,method,body})})}catch{throw Error('无法连接本机后台。请确认已运行 npm run admin；草稿仍保留在当前页面。')}const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'本机后台请求失败，请查看终端日志。');return data}
 function ancestors(p){const a=p.split('/').filter(Boolean);for(let i=1;i<=a.length;i++){const x=a.slice(0,i).join('/');if(!S.folders.includes(x))S.folders.push(x)}}
 async function remote(){const ref=await api(route('/git/ref/heads/main')),c=await api(route('/git/commits/'+ref.object.sha)),t=await api(route('/git/trees/'+c.tree.sha+'?recursive=1'));if(t.truncated)throw Error('仓库文件列表不完整，停止操作。');let meta={folders:[],files:[]};const entry=t.tree.find(x=>x.path===manifest);if(entry){const b=await api(route('/git/blobs/'+entry.sha));meta=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.content.replace(/\s/g,'')),x=>x.charCodeAt(0))));if(!Array.isArray(meta.folders)||!Array.isArray(meta.files))throw Error('排序文件格式错误。')}const all=t.tree.filter(x=>x.type==='blob'&&x.path.startsWith(root)),scope=JSON.stringify([entry?.sha||'',...all.map(x=>[x.path,x.sha]).sort((a,b)=>a[0].localeCompare(b[0]))]);const files=all.filter(x=>validPath(x.path.slice(root.length))&&ext.test(x.path)).map(x=>({path:x.path.slice(root.length),sha:x.sha,size:x.size})),rank=new Map(meta.files.map((p,i)=>[p,i]));files.sort((a,b)=>(rank.get(a.path)??Infinity)-(rank.get(b.path)??Infinity)||a.path.localeCompare(b.path,'zh-CN'));return{head:ref.object.sha,tree:c.tree.sha,scope,files,folders:[...new Set(meta.folders.filter(validPath))]}}
-function applyRemote(r){Object.assign(S,r,{conflict:false,pending:''});for(const p of [...S.folders])ancestors(p);for(const f of S.files)ancestors(parent(f.path));S.before=S.files.map(f=>({...f}));S.original=order();S.folder=S.folders.includes(S.folder)?S.folder:S.folders[0]||'';S.undo=[];S.redo=[];S.selected.clear()}
+function applyRemote(r){Object.assign(S,r,{conflict:false,pending:''});for(const p of [...S.folders])ancestors(p);for(const f of S.files)ancestors(parent(f.path));S.before=S.files.map(f=>({...f}));S.original=order();S.folder=S.folders.includes(S.folder)?S.folder:S.folders[0]||'';S.undo=[];S.redo=[];S.selected.clear();fileClipboard=null}
 function draftValue(){return {version:1,scope:S.scope,head:S.head,tree:S.tree,before:S.before,original:S.original,pending:S.pending,lastCommit:S.lastCommit,...snap()}}
 function validateDraft(d){if(!d||d.version!==1||typeof d.scope!=='string'||!Array.isArray(d.files)||!Array.isArray(d.folders)||!Array.isArray(d.before)||typeof d.original!=='string')throw Error('备份格式不正确');for(const x of [...d.files,...d.before])if(!validPath(x.path)||!ext.test(x.path)||(!x.file&&!/^[a-f0-9]{40}$/i.test(x.sha||'')))throw Error('备份包含无效资料路径或文件');if(d.folders.some(p=>!validPath(p)))throw Error('备份目录无效');return d}
 function restoreDraft(d,r){S.files=d.files;S.folders=d.folders;S.before=d.before;S.original=d.original;S.scope=d.scope;S.pending=d.pending||'';S.lastCommit=d.lastCommit||'';S.folder=S.folders.includes(d.folder)?d.folder:'';S.undo=[];S.redo=[];S.selected.clear();S.conflict=r.scope!==d.scope;S.head=S.conflict?d.head:r.head;S.tree=S.conflict?d.tree:r.tree}
@@ -32,7 +32,8 @@ function btn(text,fn,label){const n=el('button',text);n.type='button';n.disabled
 function reorder(list,a,b,key=x=>x){const i=list.findIndex(x=>key(x)===a),j=list.findIndex(x=>key(x)===b);if(i<0||j<0||i===j)return;save();list.splice(j,0,...list.splice(i,1));render()}
 function drag(row,kind,p,fn){row.draggable=!S.busy&&!!p;row.ondragstart=e=>{e.dataTransfer.setData('application/x-fluxian-'+kind,p);e.dataTransfer.effectAllowed='move'};row.ondragover=e=>{if(!S.busy){e.preventDefault();row.dataset.drop=''}};row.ondragleave=()=>delete row.dataset.drop;row.ondrop=async e=>{e.preventDefault();e.stopPropagation();delete row.dataset.drop;if(!S.busy)try{await fn(e.dataTransfer)}catch(err){say(err.message)}}}
 const visible=()=>S.files.filter(f=>parent(f.path)===S.folder&&name(f.path).toLowerCase().includes($('filter').value.toLowerCase()));
-function selectState(){const rows=visible(),n=rows.filter(f=>S.selected.has(f.path)).length;$('all').checked=rows.length>0&&n===rows.length;$('all').indeterminate=n>0&&n<rows.length;$('all').disabled=S.busy||!rows.length;$('selected-count').textContent='已选 '+n+' 份';$('move-selected').disabled=$('delete-selected').disabled=S.busy||!n}
+let fileClipboard=null;
+function selectState(){const rows=visible(),n=rows.filter(f=>S.selected.has(f.path)).length;$('all').checked=rows.length>0&&n===rows.length;$('all').indeterminate=n>0&&n<rows.length;$('all').disabled=S.busy||!rows.length;$('selected-count').textContent='已选 '+n+' 份';$('move-selected').disabled=$('delete-selected').disabled=$('copy-selected').disabled=$('cut-selected').disabled=$('rename-selected').disabled=S.busy||!n;$('paste-selected').disabled=S.busy||!fileClipboard;$('clipboard-status').textContent=fileClipboard?(fileClipboard.cut?'剪切':'复制')+' '+fileClipboard.paths.length+' 份资料 · 选择目标目录后粘贴':''}
 function render(){if($('workspace').hidden)return;$('summary').textContent=S.folders.length+' 个文件夹 · '+S.files.length+' 份资料 · '+(dirty()?'有未发布修改':'与仓库一致');$('publish').disabled=S.busy||S.conflict||!dirty();$('conflict').hidden=!S.conflict;$('backup').disabled=S.busy||!dirty();$('restore-backup').disabled=S.busy;$('undo').disabled=S.busy||!S.undo.length;$('redo').disabled=S.busy||!S.redo.length;for(const id of ['logout','reload','new-course','new-folder','pick-files','pick-folder','paste','filter','open-content'])$(id).disabled=S.busy;$('rename-folder').disabled=$('delete-folder').disabled=S.busy||!S.folder;$('breadcrumb').textContent='资料库 / '+(S.folder||'根目录');$('folder-title').textContent=name(S.folder)||'未分类资料';$('folders').replaceChildren();
 function folder(p,host){const row=el('div',undefined,'row'),pick=btn((p?'▸ ':'')+(name(p)||'根目录')+' · '+S.files.filter(f=>parent(f.path)===p).length,()=>{S.folder=p;S.selected.clear();$('filter').value='';render()});pick.className='pick';pick.setAttribute('aria-pressed',String(S.folder===p));if(S.folder===p)row.dataset.active='';if(p)row.append(el('span','⠿','grip'));row.append(pick);const siblings=S.folders.filter(x=>parent(x)===parent(p)),i=siblings.indexOf(p);if(i>0)row.append(btn('↑',()=>reorder(S.folders,p,siblings[i-1]),'上移目录'));if(i>=0&&i<siblings.length-1)row.append(btn('↓',()=>reorder(S.folders,p,siblings[i+1]),'下移目录'));drag(row,'folder',p,async d=>{if(d.files.length||[...d.items].some(x=>x.kind==='file'))return dropped(d,p);const f=d.getData('application/x-fluxian-file'),x=d.getData('application/x-fluxian-folder');if(f)move(S.selected.has(f)?[...S.selected]:[f],p);else if(x&&p&&parent(x)===parent(p))reorder(S.folders,x,p)});host.append(row);const children=S.folders.filter(x=>parent(x)===p);if(children.length){const nest=el('div',undefined,p?'nested':'');for(const c of children)folder(c,nest);host.append(nest)}}
 folder('',$('folders'));const all=S.files.filter(f=>parent(f.path)===S.folder),rows=visible();$('file-list').replaceChildren();if(!rows.length)$('file-list').append(el('p','暂无匹配资料，可以拖入或粘贴文件。','muted'));for(const f of rows){const row=el('div',undefined,'row file-row'),ck=el('input');ck.type='checkbox';ck.checked=S.selected.has(f.path);ck.disabled=S.busy;ck.setAttribute('aria-label','选择 '+name(f.path));row.toggleAttribute('data-selected',ck.checked);ck.onchange=()=>{if(ck.checked)S.selected.add(f.path);else S.selected.delete(f.path);row.toggleAttribute('data-selected',ck.checked);selectState()};const copy=el('div',undefined,'file-copy');copy.append(el('strong',name(f.path)),el('small',(f.file?'待上传 · ':'')+Math.ceil((f.size||0)/1024)+' KB'));const ops=el('div',undefined,'tools'),i=all.indexOf(f);if(i>0)ops.append(btn('↑',()=>reorder(S.files,f.path,all[i-1].path,x=>x.path),'上移资料'));if(i<all.length-1)ops.append(btn('↓',()=>reorder(S.files,f.path,all[i+1].path,x=>x.path),'下移资料'));ops.append(btn('历史',()=>historyFor(f.path)),btn('替换',()=>chooseReplacement(f.path)),btn('改名',()=>edit('重命名资料',name(f.path),v=>renameFile(f.path,v))),btn('移动',()=>edit('移动资料',S.folder,v=>move([f.path],v),true)),btn('删除',()=>remove([f.path])));row.append(ck,el('span','⠿','grip'),copy,ops);drag(row,'file',f.path,async d=>{const src=d.getData('application/x-fluxian-file');if(src&&parent(src)===S.folder)reorder(S.files,src,f.path,x=>x.path)});$('file-list').append(row)}selectState();schedulePersist()}
@@ -44,6 +45,58 @@ function renameFolder(n){const old=S.folder,dest=join(parent(old),n);if(dest===o
 function renameFile(p,n){if(!ext.test(n)||name(p).split('.').at(-1).toLowerCase()!==n.split('.').at(-1).toLowerCase())throw Error('保留原文件扩展名，避免格式与内容不一致。');const dest=join(parent(p),n);if(dest===p)return;if(exists(dest))throw Error('名称已存在。');save();S.files=S.files.map(f=>f.path===p?{...f,path:dest}:f);S.selected.clear();render()}
 function move(paths,dest){if(dest&&!S.folders.includes(dest))throw Error('目标目录不存在。');const m=new Map(paths.map(p=>[p,join(dest,name(p))]).filter(([a,b])=>a!==b));if(!m.size)return;if(new Set(m.values()).size!==m.size||[...m.values()].some(exists))throw Error('目标目录有同名资料。');save();S.files=S.files.map(f=>m.has(f.path)?{...f,path:m.get(f.path)}:f);S.selected.clear();render();say('已移动 '+m.size+' 份资料。')}
 function remove(paths){if(!paths.length)return;save();S.files=S.files.filter(f=>!paths.includes(f.path));S.selected.clear();render();say('已从草稿删除 '+paths.length+' 份，可撤销。')}
+function copySelection(cut=false){
+  const paths=visible().filter(f=>S.selected.has(f.path)).map(f=>f.path);
+  if(!paths.length||S.busy)return;
+  fileClipboard={cut,paths};selectState();
+}
+function pasteSelection(){
+  if(!fileClipboard||S.busy)return;
+  const {cut,paths}=fileClipboard;
+  const source=paths.map(path=>S.files.find(f=>f.path===path));
+  if(source.some(f=>!f)){fileClipboard=null;selectState();throw Error('剪贴板中的资料已修改或移除，请重新选择。')}
+  if(cut){move(paths,S.folder);fileClipboard=null;selectState();return;}
+  const names=new Set([...S.files.map(f=>f.path),...S.folders]);
+  const added=source.map(f=>{
+    const filename=name(f.path),dot=filename.lastIndexOf('.');
+    const stem=filename.slice(0,dot),extension=filename.slice(dot);
+    let candidate=join(S.folder,filename);
+    let i=1;
+    while(names.has(candidate)){
+      const suffix=i===1?' - 副本':' - 副本 '+i;
+      candidate=join(S.folder,stem.slice(0,120-extension.length-suffix.length)+suffix+extension);
+      i++;
+    }
+    names.add(candidate);
+    return {...f,path:candidate};
+  });
+  save();S.files.push(...added);S.selected=new Set(added.map(f=>f.path));render();say('已复制 '+added.length+' 份资料至草稿。');
+}
+function batchRename(prefix){
+  if(!valid(prefix))throw Error('请输入合法前缀。');
+  const chosen=visible().filter(f=>S.selected.has(f.path));
+  const width=Math.max(2,String(chosen.length).length);
+  const mapping=new Map(chosen.map((f,i)=>[f.path,join(parent(f.path),prefix+'-'+String(i+1).padStart(width,'0')+'.'+name(f.path).split('.').at(-1))]));
+  const occupied=new Set([...S.folders,...S.files.filter(f=>!mapping.has(f.path)).map(f=>f.path)]);
+  if(new Set(mapping.values()).size!==mapping.size||[...mapping.values()].some(p=>occupied.has(p)))throw Error('存在重名文件或目录。');
+  if(!confirm('按当前排列顺序将 '+chosen.length+' 份资料改为 '+prefix+'-01 等名称？扩展名保留；公开地址可能改变。'))return;
+  save();S.files=S.files.map(f=>mapping.has(f.path)?{...f,path:mapping.get(f.path)}:f);
+  S.selected=new Set(mapping.values());render();say('批量重命名已保存至草稿，可撤销。');
+}
+$('copy-selected').onclick=()=>copySelection(false);
+$('cut-selected').onclick=()=>copySelection(true);
+$('paste-selected').onclick=()=>{try{pasteSelection()}catch(error){say(error.message)}};
+$('rename-selected').onclick=()=>edit('批量重命名 · 输入统一前缀','',batchRename);
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||S.busy||$('workspace').hidden||document.querySelector('.layout').hidden||document.querySelector('dialog[open]'))return;
+  if(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable=true]'))return;
+  const key=e.key.toLowerCase();
+  if(key==='a'){e.preventDefault();S.selected=new Set(visible().map(f=>f.path));render();}
+  else if((key==='c'||key==='x')&&S.selected.size){e.preventDefault();copySelection(key==='x');}
+  else if(key==='v'&&fileClipboard){e.preventDefault();try{pasteSelection()}catch(error){say(error.message)}}
+  else if(key==='z'){e.preventDefault();restore(S.undo,S.redo);}
+  else if(key==='y'){e.preventDefault();restore(S.redo,S.undo);}
+});
 let replacementPath='';
 function chooseReplacement(path){if(S.busy)return;replacementPath=path;const input=$('replace-file');input.accept='.'+name(path).split('.').at(-1).toLowerCase();input.value='';input.click()}
 $('replace-file').onchange=async e=>{const file=e.target.files[0],path=replacementPath;replacementPath='';e.target.value='';if(!file||!path||S.busy)return;const current=S.files.find(f=>f.path===path);if(!current)return say('原资料已不存在。');const suffix=p=>name(p).split('.').at(-1).toLowerCase();if(suffix(file.name)!==suffix(path))return say('替换文件的格式必须与原资料相同。');if(!file.size||file.size>25*1024*1024)return say('文件为空或超过 25 MiB。');busy(true);try{if(suffix(path)==='pdf'&&new TextDecoder().decode(await file.slice(0,5).arrayBuffer())!=='%PDF-')return say('文件不是有效的 PDF。');if(!confirm('替换 '+name(path)+'？原名称、排序和公开下载地址保持不变。'))return;save();S.files=S.files.map(f=>f.path===path?{path,file,size:file.size}:f);say('已替换为草稿，原下载地址不变。')}catch(err){say('替换失败：'+err.message)}finally{busy(false)}};

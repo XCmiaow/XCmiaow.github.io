@@ -273,6 +273,22 @@ async function checkStudyManager(browser) {
       await page.locator('#workspace').waitFor({ state: 'visible' });
     }
     if (!(await page.locator('#summary').textContent()).includes('0 个文件夹')) fail('Study manager did not read the local snapshot');
+    await page.locator('#files').setInputFiles({ name: 'fixture.txt', mimeType: 'text/plain', buffer: Buffer.from('QA resource') });
+    await page.locator('.file-row').waitFor();
+    await page.locator('#all').check();
+    await page.locator('#copy-selected').click();
+    await page.locator('#paste-selected').click();
+    if (await page.locator('.file-row').count() !== 2) fail('Resource clipboard copy failed');
+    await page.locator('#undo').click();
+    if (await page.locator('.file-row').count() !== 1) fail('Resource clipboard undo failed');
+    await page.locator('#all').check();
+    await page.locator('#rename-selected').click();
+    await page.locator('#edit-value').fill('QA');
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#edit-form button.primary').click();
+    if (!(await page.locator('.file-row').textContent()).includes('QA-01.txt')) fail('Resource batch rename failed');
+    await page.locator('#undo').click();
+    await page.locator('#undo').click();
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) fail('Study manager overflow at ' + width);

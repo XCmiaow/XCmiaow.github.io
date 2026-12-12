@@ -470,6 +470,10 @@ html[data-motion='off']::view-transition-new(*) {
   display: none;
 }
 
+.phase-shift-layer canvas[hidden] {
+  display: none;
+}
+
 .phase-shift-layer canvas {
   display: block;
   width: 100%;
@@ -477,7 +481,12 @@ html[data-motion='off']::view-transition-new(*) {
 }
 
 .phase-shift-layer[data-phase-mode='fallback'] {
-  background: radial-gradient(ellipse at var(--phase-x) var(--phase-y), transparent 8%, var(--phase-color) 38%, transparent 68%);
+  background: radial-gradient(
+    ellipse at var(--phase-x) var(--phase-y),
+    transparent 8%,
+    var(--phase-color) 38%,
+    transparent 68%
+  );
 }
 
 html[data-phase-active] .fuzzy-text {

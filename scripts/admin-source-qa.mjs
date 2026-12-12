@@ -12,4 +12,5 @@ for(const file of fs.readdirSync(dir).filter(n=>n.endsWith('.js'))){
   for(const match of source.matchAll(/\$\('([a-z][a-z0-9-]*)'\)/g))assert.ok(ids.includes(match[1]),file+' references missing element '+match[1]);
 }
 assert.ok(!/unpkg\.com|decap-cms/i.test(fs.readFileSync('public/admin/index.html','utf8')),'Legacy external admin remains');
+assert.equal(spawnSync(process.execPath,['--check','public/scripts/phase-shift.js'],{stdio:'inherit'}).status,0,'Phase shift syntax error');
 console.log('Admin script syntax and DOM contracts passed.');
