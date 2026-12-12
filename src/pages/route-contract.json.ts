@@ -7,6 +7,7 @@ const appShell = [
   '/styles/site.css',
   '/manifest.json',
   '/route-contract.json',
+  '/offline.html',
 ]
   .filter((route, index, routes) => routes.indexOf(route) === index)
   .sort();
