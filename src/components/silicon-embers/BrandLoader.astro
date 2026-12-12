@@ -6,7 +6,7 @@ export interface Props {
   className?: string;
 }
 
-const { label = 'FLUXIAN', overlay = false, size = 112, className = '' } = Astro.props;
+const { label = 'FLUXIAN-LAB', overlay = false, size = 112, className = '' } = Astro.props;
 const classes = ['brand-loader', overlay ? 'page' : 'inline', className].filter(Boolean).join(' ');
 const style = `--loader-size: ${size}px`;
 const tracks = [

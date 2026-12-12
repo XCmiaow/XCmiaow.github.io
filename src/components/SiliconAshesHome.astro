@@ -61,10 +61,10 @@ const sections = [
         glitchInterval={45000}
         glitchDuration={180}
         gradient={['var(--paper)', 'var(--ember-strong)', 'var(--paper)']}
-        letterSpacing={5}
+        letterSpacing={2}
         className="fluxian-fuzzy-canvas"
       >
-        FLUXIAN
+        FLUXIAN-LAB
       </FuzzyText>
     </h1>
     <p class="pen-name">浔川</p>
@@ -215,6 +215,7 @@ const sections = [
     position: sticky;
     top: 40px;
     min-width: 0;
+    container-type: inline-size;
   }
 
   .site-visit-metrics {
@@ -226,7 +227,8 @@ const sections = [
 
   .editorial-identity h1 {
     font-family: var(--font-mono);
-    font-size: clamp(2.65rem, 5.7vw, 4.7rem);
+    font-size: clamp(1.65rem, 3.8vw, 3.45rem);
+    font-size: min(clamp(1.65rem, 3.8vw, 3.45rem), 11.2cqi);
     font-weight: 400;
     line-height: 1.2;
   }
@@ -242,7 +244,8 @@ const sections = [
     }
 
     .editorial-home[data-reading] .editorial-identity h1 {
-      font-size: clamp(2.65rem, 4.6vw, 3.75rem);
+      font-size: clamp(1.65rem, 3.15vw, 2.8rem);
+      font-size: min(clamp(1.65rem, 3.15vw, 2.8rem), 10.3cqi);
     }
   }
 
@@ -475,7 +478,8 @@ const sections = [
     }
 
     .editorial-identity h1 {
-      font-size: clamp(2.5rem, 11vw, 3.25rem);
+      font-size: clamp(1.85rem, 8.2vw, 2.8rem);
+      font-size: min(clamp(1.85rem, 8.2vw, 2.8rem), 11.2cqi);
       margin: 0;
     }
 

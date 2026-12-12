@@ -25,7 +25,7 @@ const zhUrl = alternateZhUrl ?? (pageKey ? `/${pageKey}` : '/');
 const enUrl = alternateEnUrl ?? (pageKey ? `/en/${pageKey}` : '/en/');
 const navCopy = {
   ...siliconEmbersHomeCopy[lang],
-  brand: 'FLUXIAN',
+  brand: 'FLUXIAN-LAB',
   homeHref: routePath('brand-home', lang),
   nav: brandNavigation(lang),
   switchHref: isZh ? enUrl : zhUrl,
@@ -50,7 +50,7 @@ const navCopy = {
   <ClientBehaviors />
   <SiliconEmbersFooter
     title={isZh ? '站点链接' : 'Site links'}
-    note="© 2026 FLUXIAN"
+    note="© 2026 FLUXIAN-LAB"
     links={[
       { label: isZh ? '个人信息' : 'Personal info', href: routePath('profile', lang), icon: 'resume' },
       { label: isZh ? '企业微信' : 'WeCom', href: '#wecom', icon: 'wecom' },
