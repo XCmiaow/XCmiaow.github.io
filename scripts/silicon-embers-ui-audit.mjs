@@ -154,7 +154,7 @@ if (homeSource.includes("routePath('observatory'")) {
 }
 
 const editorialComponents = [
-  ['src/components/BrandThemeGlyph.astro', 'aperture'],
+  ['src/components/BrandThemeGlyph.astro', 'theme-glyph'],
   ['src/components/silicon-embers/SiliconEmbersFooter.astro', 'footer-link'],
 ];
 for (const [relative, className] of editorialComponents) {
@@ -261,7 +261,7 @@ if (!/\.sa-shell \.sa-control\s*\{/.test(sharedControlCss) || !/\.sa-control:foc
 if (/circle at 72% 48%/.test(sharedControlCss)) {
   failures.push('light theme black-hole wash must follow the centered gravity variables');
 }
-const editorialPalette = ['#080a0b', '#202c38', '#c89b52', '#f0b35a', '#8e4f35', '#e6e1d7', '#26343d', '#f1f4f7', '#3c627e', '#6f91ad'];
+const editorialPalette = ['#e1edf6', '#f0f8ff', '#1c354c', '#315e7c', '#fafcfe', '#202c38', '#c89b52', '#f0b35a', '#8e4f35', '#26343d', '#3c627e', '#6f91ad'];
 const lowerBrandCss = (sharedControlCss + read('src/styles/global.css')).toLowerCase();
 for (const color of editorialPalette) {
   if (!lowerBrandCss.includes(color)) failures.push(`Brand palette is missing ${color}`);
