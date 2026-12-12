@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BrandMotto from '../../components/BrandMotto.astro';
 import CrystalHeading from '../../components/CrystalHeading.astro';
 import CrystalDivider from '../../components/CrystalDivider.astro';
-import ScientificMedia from '../../components/ScientificMedia.astro';
 import ProjectEntry from '../../components/resume/ProjectEntry.astro';
 import projects from '../../data/portfolio.json';
 
@@ -47,15 +46,8 @@ export function getStaticPaths() {
       {projects.map((project) => <ProjectEntry {project} lang="en" />)}
     </section>
     <section id="media">
-      <CrystalHeading title="Wide scientific media" index="04 / MEDIA" />
-      <ScientificMedia
-        src="/assets/project-diagrams/bioisosteres.svg"
-        alt="Existing project methodology illustration"
-        caption="Existing methodology illustration — not experimental data."
-        wide
-        width={160}
-        height={100}
-      />
+      <CrystalHeading title="Media policy" index="04 / MEDIA" />
+      <p>Use original result figures and project evidence, not placeholder technical illustrations.</p>
     </section>
   </div>
 </BaseLayout>

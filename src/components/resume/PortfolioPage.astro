@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PortfolioProjects from './PortfolioProjects.astro';
 import FeaturedCaseStudy from './FeaturedCaseStudy.astro';
 import ProjectDetailLayout from './ProjectDetailLayout.astro';
-import ScientificMedia from '../ScientificMedia.astro';
 import RelatedProjects from './RelatedProjects.astro';
 import KnowledgeTopicLinks from '../KnowledgeTopicLinks.astro';
 import ModelingCasePage from './ModelingCasePage.astro';
@@ -70,18 +69,7 @@ const description = detail?.summary ?? title;
               <a href={`#case-section-${index + 1}`}>{heading}</a>
             ))}
           </nav>
-          {featuredId ? (
-            <FeaturedCaseStudy id={featuredId} {lang} />
-          ) : (
-            <ScientificMedia
-              src={`/assets/project-diagrams/${project.id}.svg`}
-              alt={detail.title}
-              caption={isZh ? '项目技术示意图（非原始成果图）' : 'Project illustration (not original outcome data)'}
-              wide
-              width={160}
-              height={100}
-            />
-          )}
+          {featuredId && <FeaturedCaseStudy id={featuredId} {lang} />}
           <div class="case-index">
             {sections.map(([heading, body], index) => (
               <section id={`case-section-${index + 1}`}>

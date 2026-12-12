@@ -592,8 +592,8 @@ async function checkEditorialHome(page) {
       if (selected.join(',') !== 'bioisosteres,engiflow,chemexam') fail(`${prefix}: selected project order changed`);
       if ((await page.locator('#works .compact').count()) !== 3) fail(`${prefix}: compact archive incomplete`);
       for (const card of await projects.all()) {
-        if ((await card.locator('.themed-project-diagram img:visible').count()) !== 1 || (await card.locator('.project-tags li').count()) < 2) {
-          fail(`${prefix}: project illustration or method tags missing`);
+        if ((await card.locator('.themed-project-diagram').count()) !== 0 || (await card.locator('.project-tags li').count()) < 2) {
+          fail(`${prefix}: obsolete illustration or missing method tags`);
         }
         if (await card.locator('.project-status').count()) fail(`${prefix}: unexpected project status`);
       }
@@ -646,15 +646,25 @@ async function checkPortfolio(page) {
     await page.locator('#projects .project-entry').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
     await page.locator('.case-index').waitFor({ state: 'visible' });
-    const media = page.locator('.scientific-media a[data-media-viewer]:visible').first();
+    // Exercise the shared viewer with an existing local image, without adding fake project evidence to production.
+    await page.evaluate(() => {
+      const fixture = document.createElement('a');
+      fixture.href = '/assets/brand/favicon-16.svg';
+      fixture.dataset.mediaViewer = '';
+      fixture.id = 'qa-media-fixture';
+      fixture.textContent = 'Viewer regression fixture';
+      document.querySelector('.case-index').prepend(fixture);
+    });
+    const media = page.locator('#qa-media-fixture');
     await media.click();
     const viewer = page.locator('#fluxian-media-viewer');
     await viewer.waitFor({ state: 'visible' });
-    if ((await viewer.locator('[data-media-image]').getAttribute('src')) !== new URL(await media.getAttribute('href'), previewBase).href) fail('Image viewer must use the selected theme asset');
+    if ((await viewer.locator('[data-media-image]').getAttribute('src')) !== new URL(await media.getAttribute('href'), previewBase).href) fail('Image viewer must use the selected asset');
     await viewer.locator('[data-media-zoom]').click();
     if ((await viewer.locator('[data-media-zoom]').getAttribute('aria-pressed')) !== 'true') fail('Image viewer zoom failed');
     await page.keyboard.press('Escape');
     await viewer.waitFor({ state: 'hidden' });
+    await media.evaluate(el => el.remove());
     const expected = prefix
       ? ['Approach', 'Contribution', 'Results and progress', 'Validation', 'Problem and objectives', 'Scope and limitations']
       : ['技术路线', '个人贡献', '成果与进展', '验证', '问题与目标', '范围与局限'];

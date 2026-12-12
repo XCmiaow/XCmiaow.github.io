@@ -1,7 +1,6 @@
 ---
 import { featuredCaseStudies } from '../../data/featuredCaseStudies';
 import type { SiteLang } from '../../lib/siteRoutes';
-import ScientificMedia from '../ScientificMedia.astro';
 
 interface Props {
   id: keyof typeof featuredCaseStudies;
@@ -19,13 +18,6 @@ const zh = lang === 'zh';
       <h2>{zh ? '核心问题' : 'Core question'}</h2>
       <p class="question-text">{copy.question}</p>
     </div>
-    <ScientificMedia
-      src={`/assets/project-diagrams/${id}.svg`}
-      alt={copy.label}
-      caption={copy.scope}
-      width={160}
-      height={100}
-    />
   </section>
   <section class="case-method" aria-labelledby="case-method-title">
     <h2 id="case-method-title">{zh ? '工作流与方法' : 'Workflow and method'}</h2>
@@ -55,7 +47,7 @@ const zh = lang === 'zh';
 
   .case-question {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: var(--layout-gap);
     padding: var(--space-6) var(--space-4);
@@ -137,8 +129,5 @@ const zh = lang === 'zh';
       padding: var(--space-4) 0;
     }
 
-    :global(.scientific-media) {
-      max-width: 320px;
-    }
   }
 </style>

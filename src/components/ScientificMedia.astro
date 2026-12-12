@@ -1,6 +1,4 @@
 ---
-import ThemedProjectDiagram from './ThemedProjectDiagram.astro';
-
 interface Props {
   src: string;
   alt: string;
@@ -14,15 +12,9 @@ const { src, alt, caption, wide = false, width, height } = Astro.props;
 ---
 
 <figure class:list={['scientific-media', wide && 'fx-wide-media']}>
-  {
-    /^\/assets\/project-diagrams\/[a-z0-9-]+\.svg$/.test(src) ? (
-      <ThemedProjectDiagram {src} {alt} linked label={caption} />
-    ) : (
-      <a href={src} target="_blank" rel="noopener noreferrer" aria-label={caption} data-media-viewer>
-        <img {src} {alt} {width} {height} loading="lazy" decoding="async" />
-      </a>
-    )
-  }
+  <a href={src} target="_blank" rel="noopener noreferrer" aria-label={caption} data-media-viewer>
+    <img {src} {alt} {width} {height} loading="lazy" decoding="async" />
+  </a>
   <figcaption>{caption}</figcaption>
 </figure>
 

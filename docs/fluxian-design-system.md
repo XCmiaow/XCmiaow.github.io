@@ -7,3 +7,6 @@ The public English display name is FLUXIAN-LAB; retain the existing FL/UX vector
 Latest atmosphere rule: no visible pause/resume control in the public footer; honor OS reduced-motion preference, automatic performance degradation and background tab suspension. Light-theme snow uses pre-baked asymmetric ice fragments, translucent facets and diffuse near-field blur, without circular dark rims or glossy ball shading. Preserve the existing particle budget and ember design.
 
 Reading trace (1051–1060): shared semantic progress, 2px viewport-top ember fuse in dark mode and steel-blue crystalline trace in light mode. Bounded glow and flecks, smaller mobile head, static reduced-motion behavior, hidden on non-reading pages. Project details reuse the trace without adding duplicate bookmark or outline controls. Scroll position is reversible and completion extinguishes the head.
+
+
+Latest owner decision: remove generic technical/project schematic illustrations from project lists, profiles and detail pages. Render text-led project entries with no empty cover columns. Keep actual research results, original drawings, renders, screenshots and supporting evidence when available; do not generate placeholder imagery. Retain shared scientific media and image viewer capabilities for real evidence.

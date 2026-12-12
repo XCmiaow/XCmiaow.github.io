@@ -1,6 +1,5 @@
 ---
 import projects from '../../data/portfolio.json';
-import ThemedProjectDiagram from '../ThemedProjectDiagram.astro';
 import type { SiteLang } from '../../lib/siteRoutes';
 
 interface Props {
@@ -32,29 +31,19 @@ const archiveIds: Record<string, string> = {
   'wood-architecture': 'C–01',
   momo: 'C–02',
 };
-const inline = project.path.startsWith('/projects#');
 const href = `${isZh ? '' : '/en'}${project.path}`;
 ---
 
 <a
-  class:list={['project-row', home ? 'project-entry' : 'work-card', { featured, compact }]}
+  class:list={['project-row', home ? 'project-entry' : 'work-card', { featured, compact, 'has-cover': Boolean(project.cover) }]}
   href={href}
   data-project={project.id}
 >
-  <div class:list={['project-visual', featured ? 'fx-corners-diagonal' : !compact && 'fx-corners']}>
-    {
-      project.cover ? (
-        <img class="project-cover" src={project.cover} alt="" loading="lazy" />
-      ) : inline ? (
-        <span>{detail.status || (isZh ? '作品' : 'Project')}</span>
-      ) : (
-        <>
-          <ThemedProjectDiagram src={`/assets/project-diagrams/${project.id}.svg`} />
-          <span>{isZh ? '技术示意' : 'Illustration'}</span>
-        </>
-      )
-    }
-  </div>
+  {project.cover && (
+    <div class:list={['project-visual', featured ? 'fx-corners-diagonal' : !compact && 'fx-corners']}>
+      <img class="project-cover" src={project.cover} alt="" loading="lazy" />
+    </div>
+  )}
   <div class="project-copy">
     {archiveIds[project.id] && <span class="project-number">{archiveIds[project.id]}</span>}
     <Heading class="work-title">{detail.title} <span class="project-arrow" aria-hidden="true">↗</span></Heading>
@@ -101,12 +90,6 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
 
   .compact .project-visual {
     padding: 0;
-  }
-
-  .project-visual span {
-    color: var(--muted);
-    font-size: 0.7rem;
-    letter-spacing: 0.025em;
   }
 
   .project-copy {
@@ -208,10 +191,6 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
     font-size: 0.8rem;
   }
 
-  .compact .project-visual span {
-    font-size: 0.62rem;
-  }
-
   .compact .project-tags {
     margin-top: 6px;
     gap: 4px;
@@ -268,6 +247,11 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
       padding: 2px 7px;
       font-size: 0.68rem;
     }
+  }
+
+  .project-row:not(.has-cover) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {
