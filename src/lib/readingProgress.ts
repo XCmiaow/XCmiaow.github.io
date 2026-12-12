@@ -134,7 +134,9 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
   });
   addEventListener('scroll', scroll, { passive: true, signal });
   addEventListener('resize', update, { signal });
-  const observer = new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(update); });
+  const observer = new ResizeObserver(() => {
+    if (!frame) frame = requestAnimationFrame(update);
+  });
   observer.observe(prose);
   addEventListener('pagehide', persist, { signal });
   signal.addEventListener(

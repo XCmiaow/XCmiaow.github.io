@@ -35,15 +35,21 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
 ---
 
 <a
-  class:list={['project-row', home ? 'project-entry' : 'work-card', { featured, compact, 'has-cover': Boolean(project.cover) }]}
+  class:list={[
+    'project-row',
+    home ? 'project-entry' : 'work-card',
+    { featured, compact, 'has-cover': Boolean(project.cover) },
+  ]}
   href={href}
   data-project={project.id}
 >
-  {project.cover && (
-    <div class:list={['project-visual', featured ? 'fx-corners-diagonal' : !compact && 'fx-corners']}>
-      <img class="project-cover" src={project.cover} alt="" loading="lazy" />
-    </div>
-  )}
+  {
+    project.cover && (
+      <div class:list={['project-visual', featured ? 'fx-corners-diagonal' : !compact && 'fx-corners']}>
+        <img class="project-cover" src={project.cover} alt="" loading="lazy" />
+      </div>
+    )
+  }
   <div class="project-copy">
     {archiveIds[project.id] && <span class="project-number">{archiveIds[project.id]}</span>}
     <Heading class="work-title">{detail.title} <span class="project-arrow" aria-hidden="true">↗</span></Heading>

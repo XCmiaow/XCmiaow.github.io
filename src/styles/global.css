@@ -1,13 +1,13 @@
 :root {
-  --bg: #f1f4f7;
-  --paper: #fafcfe;
-  --ink: #202c38;
-  --muted: #586a7b;
+  --bg: #e1edf6;
+  --paper: #f0f8ff;
+  --ink: #1c354c;
+  --muted: #40596c;
   --primary: #202c38;
-  --secondary: #3c627e;
-  --accent: #3c627e;
+  --secondary: #315e7c;
+  --accent: #315e7c;
   --accent-soft: rgba(60, 98, 126, 0.09);
-  --line: #cdd6df;
+  --line: #b5cadb;
   --green: #387561;
   --border: var(--line);
   --surface: var(--paper);
@@ -44,7 +44,8 @@
   --brand-glass: rgba(250, 252, 254, 0.65);
   --brand-glass-strong: rgba(250, 252, 254, 0.94);
   --brand-header-bg: color-mix(in srgb, var(--bg) 45%, transparent);
-  --brand-background: linear-gradient(145deg, #f6f8fa, #f1f4f7 52%, #e9eef3);
+  --brand-background:
+    radial-gradient(ellipse at 72% 18%, #c4dced, transparent 56%), linear-gradient(145deg, #f0f8ff, #e1edf6 52%, #d1e5f4);
   --brand-modal: rgba(250, 252, 254, 0.94);
   --brand-card: rgba(250, 252, 254, 0.65);
   --brand-masthead-height: 64px;
@@ -68,18 +69,18 @@
 
 :root[data-theme='dark'],
 :root.dark {
-  --bg: #080a0b;
-  --paper: #141719;
-  --ink: #e6e1d7;
-  --muted: #a4a5a0;
-  --primary: #e6e1d7;
-  --secondary: #b79562;
-  --accent: #b79562;
+  --bg: #100c0a;
+  --paper: #211714;
+  --ink: #fff0d5;
+  --muted: #c1ad98;
+  --primary: #fff0d5;
+  --secondary: #f2a243;
+  --accent: #f2a243;
   --accent-soft: rgba(183, 149, 98, 0.1);
   --green: #789b91;
-  --line: #34383a;
-  --surface-strong: #25292c;
-  --brand-background: var(--bg);
+  --line: #584137;
+  --surface-strong: #34231d;
+  --brand-background: radial-gradient(ellipse at 73% 19%, #38201a, transparent 52%), #100c0a;
   --brand-header-bg: color-mix(in srgb, var(--bg) 88%, transparent);
   --brand-modal: #141719;
   --brand-card: #141719;
@@ -181,16 +182,7 @@ img {
   }
 }
 
-/* Images in dark mode */
-[data-theme='dark'] .cert-card img,
-[data-theme='dark'] img[src*='.jpg'],
-[data-theme='dark'] img[src*='.png'] {
-  opacity: 0.85;
-  transition: opacity 0.3s;
-}
-[data-theme='dark'] .cert-card img:hover {
-  opacity: 1;
-}
+/* Original photography and evidence images retain their colors in both themes. */
 
 .container {
   width: min(var(--max), calc(100% - var(--site-gutter) * 2));
@@ -245,7 +237,7 @@ section {
 .card:hover {
   border-color: color-mix(in srgb, var(--accent) 38%, transparent);
   box-shadow: var(--shadow-strong);
-  transform: translateY(-2px);
+  transform: none;
 }
 .card *,
 .project-card *,
@@ -299,7 +291,7 @@ section {
   box-shadow: none;
 }
 .btn:active {
-  transform: scale(0.985);
+  transform: none;
 }
 
 :root[data-theme='dark'] .btn,

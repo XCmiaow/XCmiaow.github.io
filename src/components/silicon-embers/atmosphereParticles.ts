@@ -218,7 +218,11 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
         const snowSize = p.size * (near ? 6.8 : p.band === 'mid' ? 8.0 : 8.2);
         // Separate the snow visibility budget from ember opacity: the light scene
         // and sprite downsampling otherwise multiply away small ice fragments.
-        const snowAlpha = near ? 0.62 + p.alpha * 0.3 : p.band === 'mid' ? 0.74 + p.alpha * 0.27 : 0.58 + p.alpha * 0.35;
+        const snowAlpha = near
+          ? 0.62 + p.alpha * 0.3
+          : p.band === 'mid'
+            ? 0.74 + p.alpha * 0.27
+            : 0.58 + p.alpha * 0.35;
         context.globalAlpha = Math.min(1, snowAlpha * edgeFade * (0.94 + 0.06 * light) * (1 - blend));
         const stretch = 0.65 + 0.35 * (0.5 + 0.5 * Math.sin(elapsed * p.spin + p.phase));
         const snowWidth = snowSize * stretch;

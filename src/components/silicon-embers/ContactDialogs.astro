@@ -151,14 +151,22 @@ const copiedLabel = zh ? '已复制' : 'Copied';
       );
     });
     document.querySelectorAll<HTMLDialogElement>('[data-contact-modal]').forEach((dialog) => {
-      dialog.addEventListener('cancel', (event) => {
-        event.preventDefault();
-        close(dialog);
-      }, { signal });
-      dialog.querySelector('form')?.addEventListener('submit', (event) => {
-        event.preventDefault();
-        close(dialog);
-      }, { signal });
+      dialog.addEventListener(
+        'cancel',
+        (event) => {
+          event.preventDefault();
+          close(dialog);
+        },
+        { signal },
+      );
+      dialog.querySelector('form')?.addEventListener(
+        'submit',
+        (event) => {
+          event.preventDefault();
+          close(dialog);
+        },
+        { signal },
+      );
       dialog.addEventListener(
         'click',
         (event) => {
