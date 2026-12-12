@@ -489,6 +489,13 @@ html[data-motion='off']::view-transition-new(*) {
   );
 }
 
+/* The live UI changes its paired palette atomically. Only the atmosphere
+   performs the extended phase transition; no old text on a new background. */
+html[data-phase-active] body,
+html[data-phase-active] :is(.fx-action, .btn, .sa-control, .fx-masthead a, .fx-footer a, .fx-theme-toggle) {
+  transition: none;
+}
+
 html[data-phase-active] [data-fuzzy-text] {
   animation-play-state: paused;
 }

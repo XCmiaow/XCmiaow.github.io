@@ -970,6 +970,48 @@ async function checkPhaseShift(page) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
 
+async function checkPhaseFallback(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  page.setDefaultTimeout(8000);
+  page.on('pageerror', error => fail('Phase fallback page error: ' + error.message));
+  try {
+    await page.addInitScript(() => {
+      localStorage.setItem('resume-theme', 'dark');
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+        if (kind === 'webgl' || kind === 'webgl2' || kind === 'experimental-webgl') return null;
+        return getContext.call(this, kind, ...args);
+      };
+    });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(previewBase + '/', { waitUntil: 'load' });
+    const toggle = page.locator('[data-theme-toggle]').first();
+    await toggle.click();
+    await page.locator('.phase-shift-layer[data-phase-mode="fallback"]').waitFor();
+    await page.waitForFunction(() => window.__fluxianPhaseField?.progress > 0.04);
+    const metrics = await page.locator('.phase-shift-layer').evaluate(el => ({
+      radius: parseFloat(el.style.getPropertyValue('--phase-radius')),
+      pointerEvents: getComputedStyle(el).pointerEvents,
+      bg: getComputedStyle(el).backgroundImage,
+    }));
+    if (!(metrics.radius > 0) || metrics.pointerEvents !== 'none' || metrics.bg === 'none')
+      fail('Fallback wave is not visibly progressing: ' + JSON.stringify(metrics));
+    await page.setViewportSize({ width: 430, height: 844 });
+    await page.waitForFunction(() => !document.documentElement.dataset.phaseActive);
+    if (await page.locator('.phase-shift-layer').count()) fail('Fallback remained after resize');
+    if (await page.locator('html').getAttribute('data-theme') === 'dark') fail('Resize reverted target theme');
+    await toggle.click();
+    await page.waitForFunction(() => !!document.documentElement.dataset.phaseActive);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(() => !document.documentElement.dataset.phaseActive);
+    if (await page.locator('.phase-shift-layer').count()) fail('Reduced-motion change left fallback layer');
+    if (await page.locator('meta[name="theme-color"]').getAttribute('content') !== '#080a0b')
+      fail('Ember browser theme color did not restore');
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkPrint(page) {
   for (const route of printRoutes) {
     await page.goto(`${previewBase}${route}`, { waitUntil: 'load' });
@@ -1026,6 +1068,7 @@ await withPreview(async () => {
     await checkCommandPalette(page);
     await checkReadingAndCases(page);
     await checkPhaseShift(page);
+    await checkPhaseFallback(browser);
     await checkPrint(page);
   } finally {
     await browser.close();

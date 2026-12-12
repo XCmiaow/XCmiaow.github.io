@@ -436,6 +436,11 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
   };
 
   const handleVisibilityChange = () => syncAnimation();
+  const handleThemeApplied = () => {
+    // The running particle loop already reads the theme on each frame. Only
+    // a static scene needs a repaint; restarting a live loop clears its snow.
+    if (motionDisabled()) syncAnimation();
+  };
   const intersectionObserver =
     'IntersectionObserver' in window
       ? new IntersectionObserver(([entry]) => {
@@ -456,7 +461,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
     document.removeEventListener('visibilitychange', handleVisibilityChange);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('fluxian:preferences', handleMotionChange);
-    window.removeEventListener('fluxian:theme-applied', syncAnimation);
+    window.removeEventListener('fluxian:theme-applied', handleThemeApplied);
     window.removeEventListener('fluxian:gravity-visibility', handleMotionChange);
     window.removeEventListener('pageshow', handleVisibilityChange);
     reducedMotion.removeEventListener('change', handleMotionChange);
@@ -473,7 +478,7 @@ const mountEmberField = (canvas: HTMLCanvasElement) => {
   document.addEventListener('visibilitychange', handleVisibilityChange);
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('fluxian:preferences', handleMotionChange);
-  window.addEventListener('fluxian:theme-applied', syncAnimation);
+  window.addEventListener('fluxian:theme-applied', handleThemeApplied);
   window.addEventListener('fluxian:gravity-visibility', handleMotionChange);
   window.addEventListener('pageshow', handleVisibilityChange);
   reducedMotion.addEventListener('change', handleMotionChange);
