@@ -13,4 +13,5 @@ for(const file of fs.readdirSync(dir).filter(n=>n.endsWith('.js'))){
 }
 assert.ok(!/unpkg\.com|decap-cms/i.test(fs.readFileSync('public/admin/index.html','utf8')),'Legacy external admin remains');
 assert.equal(spawnSync(process.execPath,['--check','public/scripts/phase-shift.js'],{stdio:'inherit'}).status,0,'Phase shift syntax error');
+assert.equal(spawnSync(process.execPath,['scripts/private-workspace-qa.mjs'],{stdio:'inherit'}).status,0,'Private workspace checks failed');
 console.log('Admin script syntax and DOM contracts passed.');

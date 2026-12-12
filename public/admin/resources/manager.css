@@ -278,3 +278,14 @@ body.study-manager {
   font-family: var(--font-mono);
   font-size: 12px;
 }
+
+#private-inbox{margin-top:24px;padding-top:24px;border-top:1px solid var(--line);display:grid;gap:12px}
+.inbox-import{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.inbox-import label{display:grid;gap:6px;min-width:0}
+.inbox-import textarea{width:100%;min-height:100px;resize:vertical;padding:10px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px;font:inherit}
+#inbox-drop{min-height:80px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:4px;text-align:center;padding:12px;color:var(--muted)}
+.inbox-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
+.inbox-row strong,.inbox-row small{display:block;overflow-wrap:anywhere}
+.inbox-row small{color:var(--muted);font-size:.75rem}
+#inbox-search{min-width:0;max-width:100%}
+@media(max-width:720px){.inbox-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inbox-row>div{grid-column:1/-1}.inbox-row select{min-width:0;width:100%}.inbox-import{grid-template-columns:minmax(0,1fr)}}

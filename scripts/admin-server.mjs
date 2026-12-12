@@ -5,6 +5,7 @@ import { resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { micromark } from 'micromark';
 import { format } from 'prettier';
+import { createPrivateWorkspace } from './lib/private-workspace.mjs';
 import { validateArticles } from '../src/lib/article-schema.mjs';
 import { validateEditors } from '../public/admin/resources/editors.js';
 
@@ -149,7 +150,11 @@ async function dashboard(){
   }
   return {history,commits:commits.map(c=>({sha:c.sha,title:c.commit.message.split('\n')[0],url:c.html_url}))};
 }
+const workspace = createPrivateWorkspace();
 async function handle(action,input){
+  if(action==='inboxlist') return {items:await workspace.list()};
+  if(action==='inboxadd') return workspace.add(input);
+  if(action==='inboxupdate') return workspace.update(input);
   if(action==='connect'){
     const [user,info]=await Promise.all([gh('user'),gh(repo)]);
     requireValid(user.login.toLowerCase()==='fluxian-lab'&&info.permissions?.push,'仅允许站点所有者通过 GitHub CLI 连接。');
