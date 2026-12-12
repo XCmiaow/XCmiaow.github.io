@@ -4,23 +4,25 @@ import { isFavorite, setFavorite } from './localLibrary';
 mountOnPage((signal) => {
   const tools = document.querySelector<HTMLElement>('[data-reading-tools]');
   const content = document.querySelector<HTMLElement>('.article-page .prose, .course-prose');
-  if (tools && content) initializeReading(tools, content, signal);
+  const project = document.querySelector<HTMLElement>('.project-detail-content, .case-sections');
+  if (tools && (content || project)) initializeReading(tools, (content || project)!, signal, !content);
 });
 
-function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: AbortSignal) {
+function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: AbortSignal, project: boolean) {
   const progress = panel.querySelector<HTMLProgressElement>('progress');
   const resume = panel.querySelector<HTMLButtonElement>('[data-reading-resume]');
-  if (!progress || !resume) return;
+  const trace = panel.querySelector<HTMLElement>('[data-reading-trace]');
+  if (!progress || !resume || !trace) return;
   const key = 'fluxian-reading:' + location.pathname.replace(/\/$/, '');
   let saved = 0;
   try {
     const value = Number(localStorage.getItem(key));
     saved = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
   } catch {}
-  prose.before(panel);
+  if (!project) prose.before(panel);
   panel.hidden = false;
   const save = panel.querySelector<HTMLButtonElement>('[data-reading-save]');
-  if (save) {
+  if (save && !project) {
     const href = location.pathname;
     const title = document.querySelector('main h1')?.textContent?.trim() || document.title;
     let bookmarked = isFavorite(href);
@@ -45,13 +47,6 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
     window.addEventListener('fluxian:library-change', refreshBookmark, { signal });
     window.addEventListener('storage', refreshBookmark, { signal });
   }
-  if (prose.scrollHeight <= innerHeight) {
-    progress.hidden = true;
-    const percent = panel.querySelector<HTMLElement>('[data-reading-percent]');
-    if (percent) percent.hidden = true;
-    if (!save || save.hidden) panel.hidden = true;
-    return;
-  }
   const indicator = panel.querySelector<HTMLElement>('[data-reading-percent]');
   const outline = panel.querySelector<HTMLDetailsElement>('[data-reading-outline]');
   const headings = Array.from(prose.querySelectorAll<HTMLElement>('h2, h3'));
@@ -62,7 +57,7 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
     heading.id = id;
   });
   const outlineLinks: HTMLAnchorElement[] = [];
-  if (outline && headings.length >= 2) {
+  if (!project && outline && headings.length >= 2) {
     const list = outline.querySelector('nav');
     for (const heading of headings) {
       const link = document.createElement('a');
@@ -77,14 +72,16 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
       outline.open = false;
     });
   }
-  resume.hidden = saved < 0.05 || saved >= 0.98 || Boolean(location.hash);
+  resume.hidden = project || saved < 0.05 || saved >= 0.98 || Boolean(location.hash);
   let started = false;
   let frame = 0;
   let timer = 0;
 
   const geometry = () => {
-    const top = prose.getBoundingClientRect().top + scrollY - 80;
-    return { top, length: Math.max(1, prose.scrollHeight - innerHeight + 160) };
+    const rect = prose.getBoundingClientRect();
+    const top = Math.max(0, rect.top + scrollY - 80);
+    const end = Math.min(document.documentElement.scrollHeight - innerHeight, rect.bottom + scrollY - innerHeight + 24);
+    return { top, length: Math.max(1, end - top) };
   };
 
   const current = () => {
@@ -93,7 +90,7 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
   };
 
   const persist = () => {
-    if (!started) return;
+    if (!started || project) return;
     try {
       localStorage.setItem(key, String(current()));
     } catch {}
@@ -101,8 +98,13 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
 
   const update = () => {
     frame = 0;
-    progress.value = Math.round(current() * 100);
-    if (indicator) indicator.textContent = `${progress.value}%`;
+    const value = current() * 100;
+    trace.hidden = prose.scrollHeight <= innerHeight * 1.15;
+    trace.style.setProperty('--trace-progress', `${value.toFixed(3)}%`);
+    trace.dataset.edge = value <= 0.01 ? 'start' : value >= 99.99 ? 'end' : 'middle';
+    progress.value = value;
+    if (project) return;
+    if (indicator) indicator.textContent = `${Math.round(progress.value)}%`;
     let active = -1;
     headings.forEach((heading, index) => {
       if (heading.getBoundingClientRect().top <= 120) active = index;
@@ -115,6 +117,7 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
 
   const scroll = () => {
     if (!frame) frame = requestAnimationFrame(update);
+    if (project) return;
     if (current() > 0.01) started = true;
     if (started && !resume.hidden) resume.hidden = true;
     clearTimeout(timer);
@@ -131,11 +134,14 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
   });
   addEventListener('scroll', scroll, { passive: true, signal });
   addEventListener('resize', update, { signal });
+  const observer = new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(update); });
+  observer.observe(prose);
   addEventListener('pagehide', persist, { signal });
   signal.addEventListener(
     'abort',
     () => {
       persist();
+      observer.disconnect();
       clearTimeout(timer);
       cancelAnimationFrame(frame);
     },

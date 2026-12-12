@@ -6,7 +6,13 @@ const { lang } = Astro.props;
 ---
 
 <div class="reading-tools" hidden data-reading-tools>
-  <progress max="100" value="0" aria-label={lang === 'zh' ? '阅读进度' : 'Reading progress'}></progress>
+  <div class="reading-trace" data-reading-trace hidden data-edge="start">
+    <progress max="100" value="0" aria-label={lang === 'zh' ? '阅读进度' : 'Reading progress'}></progress>
+    <div class="trace-track" aria-hidden="true">
+      <div class="trace-fill"></div>
+      <div class="trace-front"><i></i><i></i></div>
+    </div>
+  </div>
   <span class="reading-percent" data-reading-percent aria-hidden="true">0%</span>
   <button
     type="button"
@@ -45,30 +51,152 @@ const { lang } = Astro.props;
     display: none;
   }
 
-  progress {
+  .reading-trace {
+    --trace-progress: 0%;
+    --trace-track: #bacbd8;
+    --trace-tail: #688aa5;
+    --trace-warm: #91b1c8;
+    --trace-tip: #eaf7ff;
+    --trace-edge: #587d99;
+    --trace-glow: rgba(102, 153, 190, 0.42);
     position: fixed;
     z-index: 1100;
     inset: 0 0 auto;
-    width: 100%;
     height: 2px;
-    border: 0;
-    border-radius: 0;
     pointer-events: none;
-    appearance: none;
-    background: transparent;
-    accent-color: var(--accent);
   }
 
-  progress::-webkit-progress-bar {
-    background: transparent;
+  :global(html[data-theme='dark']) .reading-trace {
+    --trace-track: #514239;
+    --trace-tail: #79503a;
+    --trace-warm: #d3a061;
+    --trace-tip: #fff0c7;
+    --trace-edge: #d3a061;
+    --trace-glow: rgba(230, 144, 56, 0.55);
   }
 
-  progress::-webkit-progress-value {
-    background: var(--accent);
+  .reading-trace[hidden] {
+    display: none;
   }
 
-  progress::-moz-progress-bar {
-    background: var(--accent);
+  progress {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .trace-track {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(112deg, transparent 0 4px, rgba(127, 127, 127, 0.14) 4px 5px),
+      var(--trace-track);
+    overflow: clip;
+    overflow-clip-margin: 12px;
+  }
+
+  .trace-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--trace-progress);
+    background: linear-gradient(0deg, transparent 45%, rgba(255, 255, 255, 0.28) 55%),
+      linear-gradient(90deg, var(--trace-tail), var(--trace-warm) 88%, var(--trace-edge));
+  }
+
+  :global(html[data-theme='dark']) .trace-fill {
+    background: repeating-linear-gradient(112deg, transparent 0 5px, rgba(38, 20, 12, 0.24) 5px 6px),
+      linear-gradient(90deg, var(--trace-tail), var(--trace-warm) 92%, var(--trace-tip));
+  }
+
+  .trace-front {
+    position: absolute;
+    left: var(--trace-progress);
+    top: 1px;
+    width: 5px;
+    height: 5px;
+    background: var(--trace-tip);
+    border: 1px solid var(--trace-edge);
+    box-shadow: 0 0 7px 2px var(--trace-glow);
+    transform: translate(-50%, -35%) rotate(45deg);
+    animation: trace-breathe 3s ease-in-out infinite;
+  }
+
+  :global(html[data-theme='dark']) .trace-front {
+    border-radius: 45%;
+    transform: translate(-50%, -35%);
+    animation: trace-breathe 2.4s ease-in-out infinite;
+  }
+
+  .trace-front i {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--trace-edge);
+    top: 2px;
+    left: -5px;
+    opacity: 0;
+    animation: trace-fleck 3.8s ease-out infinite;
+  }
+
+  .trace-front i + i {
+    animation-delay: 1.7s;
+    left: -9px;
+  }
+
+  .reading-trace[data-edge='start'] .trace-front,
+  .reading-trace[data-edge='end'] .trace-front {
+    display: none;
+  }
+
+  .reading-trace[data-edge='end'] .trace-fill {
+    background: var(--trace-tail);
+  }
+
+  @keyframes trace-breathe {
+    0%, 100% { opacity: 0.82; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes trace-fleck {
+    0%, 72%, 100% { opacity: 0; transform: translate(0, 0); }
+    78% { opacity: 0.75; }
+    96% { opacity: 0; transform: translate(-4px, 5px); }
+  }
+
+  @media (max-width: 768px) {
+    .trace-front {
+      width: 4px;
+      height: 4px;
+      box-shadow: 0 0 4px 1px var(--trace-glow);
+    }
+
+    .trace-front i + i {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trace-front {
+      animation: none !important;
+      box-shadow: none;
+    }
+
+    .trace-front i {
+      display: none;
+    }
+  }
+
+  :global(html[data-motion='off']) .trace-front,
+  :global(html[data-motion='simple']) .trace-front {
+    animation: none;
+    box-shadow: none;
+  }
+
+  :global(html[data-motion='off']) .trace-front i,
+  :global(html[data-motion='simple']) .trace-front i {
+    display: none;
   }
 
   button {
