@@ -7,7 +7,7 @@
   </a>
 
   <h1>F L U X I A N</h1>
-  <p><b>浔川 · Xujie Fang / 方绪杰</b></p>
+  <p><b>浔川</b></p>
   <p>Computational Chemistry · AI for Science · Scientific Engineering</p>
   <p><i>We must know. We shall know.</i> — David Hilbert</p>
   <p>
