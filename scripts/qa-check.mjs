@@ -652,7 +652,12 @@ async function checkPortfolio(page) {
       fixture.href = '/assets/brand/favicon-16.svg';
       fixture.dataset.mediaViewer = '';
       fixture.id = 'qa-media-fixture';
-      fixture.textContent = 'Viewer regression fixture';
+      const image = document.createElement('img');
+      image.src = fixture.href;
+      image.alt = 'Viewer regression fixture';
+      image.width = 32;
+      image.height = 32;
+      fixture.append(image);
       document.querySelector('.case-index').prepend(fixture);
     });
     const media = page.locator('#qa-media-fixture');
