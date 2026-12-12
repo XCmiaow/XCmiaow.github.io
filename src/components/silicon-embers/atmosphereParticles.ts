@@ -67,12 +67,12 @@ function snowMaterial(band: Band, variant: number) {
   const center = SIDE / 2;
   const phase = variant * 1.73;
   const near = band === 'near';
-  const radius = near ? 17 : band === 'mid' ? 19 : 15;
+  const radius = near ? 22 : band === 'mid' ? 24 : 23;
   const points = 9;
   const outline: Array<[number, number]> = [];
   for (let i = 0; i < points; i += 1) {
     const angle = (i / points) * TAU + phase;
-    const edge = radius * (0.57 + 0.4 * (0.5 + 0.5 * Math.sin(i * 2.63 + phase)));
+    const edge = radius * (0.62 + 0.36 * (0.5 + 0.5 * Math.sin(i * 2.63 + phase)));
     outline.push([center + Math.cos(angle) * edge, center + Math.sin(angle) * edge * (0.68 + variant * 0.08)]);
   }
   const trace = () => {
@@ -85,14 +85,15 @@ function snowMaterial(band: Band, variant: number) {
   };
 
   // A faint cold shadow and a diffuse, broken silhouette remain visible on ice-white backgrounds.
-  ctx.filter = near ? 'blur(4px)' : band === 'far' ? 'blur(0.9px)' : 'blur(0.65px)';
+  ctx.filter = near ? 'blur(3.2px)' : band === 'far' ? 'blur(0.65px)' : 'blur(0.4px)';
   trace();
-  ctx.fillStyle = near ? 'rgba(126, 156, 181, 0.28)' : 'rgba(120, 151, 177, 0.64)';
+  ctx.fillStyle = near ? 'rgba(81, 114, 146, 0.66)' : 'rgba(71, 105, 138, 0.87)';
   ctx.fill();
   const light = ctx.createLinearGradient(center - radius, center - radius, center + radius, center + radius);
-  light.addColorStop(0, 'rgba(249, 253, 255, 0.92)');
-  light.addColorStop(0.48, 'rgba(220, 235, 246, 0.63)');
-  light.addColorStop(1, 'rgba(143, 171, 194, 0.22)');
+  light.addColorStop(0, 'rgba(247, 252, 255, 0.95)');
+  light.addColorStop(0.38, 'rgba(185, 211, 231, 0.86)');
+  light.addColorStop(0.68, 'rgba(118, 153, 181, 0.77)');
+  light.addColorStop(1, 'rgba(71, 106, 141, 0.72)');
   ctx.translate(-1.4, -1.8);
   trace();
   ctx.fillStyle = light;
@@ -214,9 +215,11 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
       if (blend < 0.999) {
         const near = p.band === 'near';
         // Fine distant ice, a clearer mid-plane and rare soft foreground flakes.
-        const snowSize = p.size * (near ? 5.8 : p.band === 'mid' ? 6.2 : 5.0);
-        const snowAlpha = near ? 0.44 : p.band === 'mid' ? 0.95 : 1.15;
-        context.globalAlpha = Math.min(1, alpha * snowAlpha * (1 - blend));
+        const snowSize = p.size * (near ? 6.8 : p.band === 'mid' ? 8.0 : 8.2);
+        // Separate the snow visibility budget from ember opacity: the light scene
+        // and sprite downsampling otherwise multiply away small ice fragments.
+        const snowAlpha = near ? 0.62 + p.alpha * 0.3 : p.band === 'mid' ? 0.74 + p.alpha * 0.27 : 0.58 + p.alpha * 0.35;
+        context.globalAlpha = Math.min(1, snowAlpha * edgeFade * (0.94 + 0.06 * light) * (1 - blend));
         const stretch = 0.65 + 0.35 * (0.5 + 0.5 * Math.sin(elapsed * p.spin + p.phase));
         const snowWidth = snowSize * stretch;
         context.drawImage(sprite.snow, p.x - snowWidth / 2, p.y - snowSize / 2, snowWidth, snowSize);

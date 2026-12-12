@@ -469,6 +469,32 @@ async function checkAtmosphere(browser) {
       // Report the observed value below instead of throwing a raw timeout.
     }
     if (full !== 135) fail('Desktop snow particle budget: ' + full);
+    // The pool count alone cannot prove that snow is actually visible. Sample
+    // the painted canvas away from the central orbital dust and account for
+    // the parent opacity over the pale glacier background.
+    const checkSnowPixels = async (minimum) => {
+      const metrics = await canvas.evaluate((node) => {
+        const ctx = node.getContext('2d');
+        const { width, height } = node;
+        const pixels = ctx.getImageData(0, 0, width, height).data;
+        const opacity =
+          Number(getComputedStyle(node.closest('.gravity-background')).opacity) *
+          Number(getComputedStyle(node.closest('.ember-stage')).opacity);
+        let visible = 0;
+        for (let y = Math.floor(height * 0.18); y < height * 0.82; y++) {
+          for (let x = Math.floor(width * 0.14); x < width * 0.86; x++) {
+            if (x > width * 0.34 && x < width * 0.66) continue;
+            const i = (y * width + x) * 4;
+            const contrast = Math.abs(235 - pixels[i]) * (pixels[i + 3] / 255) * opacity;
+            if (contrast >= 12) visible++;
+          }
+        }
+        return { visible, opacity };
+      });
+      if (metrics.visible < minimum) fail('Snow has insufficient painted contrast: ' + JSON.stringify(metrics));
+      checks.push({ snowPixels: metrics });
+    };
+    await checkSnowPixels(60);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'dark' })));
     await page.waitForFunction(() => {
       const node = document.querySelector('[data-ember-canvas]');
@@ -481,6 +507,7 @@ async function checkAtmosphere(browser) {
       const node = document.querySelector('[data-ember-canvas]');
       return node?.dataset.atmosphereMaterial === 'snow' && node.dataset.atmosphereCount === '88';
     });
+    await checkSnowPixels(20);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.waitForFunction(() => document.querySelector('[data-ember-canvas]')?.dataset.atmosphereCount === '135');
     await page.evaluate(() => {
