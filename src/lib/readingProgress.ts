@@ -54,7 +54,13 @@ function initializeReading(panel: HTMLElement, prose: HTMLElement, signal: Abort
   }
   const indicator = panel.querySelector<HTMLElement>('[data-reading-percent]');
   const outline = panel.querySelector<HTMLDetailsElement>('[data-reading-outline]');
-  const headings = Array.from(prose.querySelectorAll<HTMLElement>('h2[id], h3[id]'));
+  const headings = Array.from(prose.querySelectorAll<HTMLElement>('h2, h3'));
+  headings.forEach((heading, index) => {
+    if (heading.id) return;
+    let id = `reading-section-${index + 1}`;
+    while (document.getElementById(id)) id += '-section';
+    heading.id = id;
+  });
   const outlineLinks: HTMLAnchorElement[] = [];
   if (outline && headings.length >= 2) {
     const list = outline.querySelector('nav');

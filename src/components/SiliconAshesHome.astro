@@ -49,14 +49,17 @@ const sections = [
         fontWeight={400}
         fontFamily="var(--font-display)"
         color="var(--paper)"
-        enableHover={true}
-        baseIntensity={0.1}
-        hoverIntensity={0.34}
-        fuzzRange={18}
+        enableHover={false}
+        baseIntensity={0}
+        hoverIntensity={0}
+        fuzzRange={8}
         fps={30}
         direction="horizontal"
         transitionDuration={8}
         clickEffect={false}
+        glitchMode={true}
+        glitchInterval={45000}
+        glitchDuration={180}
         gradient={['var(--paper)', 'var(--ember-strong)', 'var(--paper)']}
         letterSpacing={5}
         className="fluxian-fuzzy-canvas"
@@ -68,9 +71,6 @@ const sections = [
     <p class="identity-focus">{settings.focus[lang]}</p>
     <BrandMotto />
     <SidebarContact {lang} />
-    <p class="site-visit-metrics" data-site-visit-metrics>
-      {isZh ? '近30天全站访问量 · 暂不可用' : 'Site page views · Last 30 days · Unavailable'}
-    </p>
     <div class="section-dock">
       <nav class="section-links" aria-label={isZh ? '首页目录' : 'Home sections'}>
         {sections.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
@@ -133,6 +133,7 @@ const sections = [
         }
       </div>
     </section>
+    <p class="site-visit-metrics" data-site-visit-metrics hidden></p>
   </div>
 </div>
 
@@ -156,6 +157,7 @@ const sections = [
           metrics.textContent = zh
             ? `近30天全站访问量 · ${count} · 更新于 ${date}`
             : `Site page views · Last 30 days · ${count} · Updated ${date}`;
+          metrics.hidden = false;
         })
         .catch(() => {});
     }

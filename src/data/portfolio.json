@@ -5,7 +5,7 @@
     "path": "/research/bioisosteres",
     "zh": {
       "title": "苯环替代骨架计算研究",
-      "status": "论文准备中",
+      "status": "研究进行中",
       "summary": "基于出口向量与构象系综的分子几何筛选。",
       "problem": "研究苯环替代骨架的空间几何与构象变化如何影响候选物的筛选。",
       "method": "分子结构标准化、构象采样、出口向量评价与几何配准；通过 RDKit、xTB 与 Gaussian 组织不同层级的计算。",
@@ -16,7 +16,7 @@
     },
     "en": {
       "title": "Benzene-replacement scaffold research",
-      "status": "Manuscript in preparation",
+      "status": "Research in progress",
       "summary": "Molecular geometry screening informed by exit vectors and conformer ensembles.",
       "problem": "Investigate how spatial geometry and conformational variation affect scaffold screening.",
       "method": "Structure standardization, conformer sampling, exit-vector evaluation and alignment, with RDKit, xTB and Gaussian supporting multilevel computation.",

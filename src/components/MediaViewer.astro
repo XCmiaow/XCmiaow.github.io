@@ -1,0 +1,183 @@
+---
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+---
+
+<dialog id="fluxian-media-viewer" aria-labelledby="media-viewer-title">
+  <header>
+    <h2 id="media-viewer-title">{zh ? '图片查看' : 'Image viewer'}</h2>
+    <div class="viewer-actions">
+      <button type="button" data-media-zoom aria-pressed="false">{zh ? '放大' : 'Zoom'}</button>
+      <a href="#" data-media-original download>{zh ? '原图' : 'Original'}</a>
+      <button type="button" data-media-close>{zh ? '关闭' : 'Close'}</button>
+    </div>
+  </header>
+  <div class="viewer-stage" data-media-stage>
+    <img src="/assets/brand/favicon.svg" data-media-image alt="" hidden />
+    <p data-media-error hidden role="status">
+      {zh ? '图片暂时无法加载，请尝试下载原图。' : 'Image unavailable. Try the original file.'}
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import { mountOnPage } from '../lib/pageLifecycle';
+
+  mountOnPage((signal) => {
+    const dialog = document.querySelector<HTMLDialogElement>('#fluxian-media-viewer');
+    if (!dialog) return;
+    const title = dialog.querySelector<HTMLElement>('#media-viewer-title');
+    const image = dialog.querySelector<HTMLImageElement>('[data-media-image]');
+    const stage = dialog.querySelector<HTMLElement>('[data-media-stage]');
+    const original = dialog.querySelector<HTMLAnchorElement>('[data-media-original]');
+    const zoom = dialog.querySelector<HTMLButtonElement>('[data-media-zoom]');
+    const error = dialog.querySelector<HTMLElement>('[data-media-error]');
+    if (!title || !image || !stage || !original || !zoom || !error) return;
+    let trigger: HTMLAnchorElement | null = null;
+    const setZoom = (expanded: boolean) => {
+      stage.toggleAttribute('data-zoomed', expanded);
+      zoom.setAttribute('aria-pressed', String(expanded));
+      stage.scrollTop = 0;
+      stage.scrollLeft = 0;
+    };
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (!(event.target instanceof Element) || event.defaultPrevented || event.button !== 0) return;
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || document.querySelector('dialog[open]'))
+          return;
+        const link = event.target.closest<HTMLAnchorElement>('a[data-media-viewer]');
+        const source = link?.querySelector('img');
+        if (!link || !source) return;
+        const url = new URL(link.href, location.href);
+        if (url.origin !== location.origin) return;
+        event.preventDefault();
+        trigger = link;
+        title.textContent = link.getAttribute('aria-label') || source.alt || title.textContent;
+        image.alt = source.alt;
+        error.hidden = true;
+        image.hidden = false;
+        zoom.disabled = false;
+        original.href = url.href;
+        setZoom(false);
+        image.src = url.href;
+        dialog.showModal();
+      },
+      { signal },
+    );
+    image.addEventListener(
+      'error',
+      () => {
+        if (!dialog.open) return;
+        image.hidden = true;
+        error.hidden = false;
+        zoom.disabled = true;
+      },
+      { signal },
+    );
+    zoom.addEventListener('click', () => setZoom(!stage.hasAttribute('data-zoomed')), { signal });
+    dialog.querySelector('[data-media-close]')?.addEventListener('click', () => dialog.close(), { signal });
+    dialog.addEventListener(
+      'close',
+      () => {
+        image.removeAttribute('src');
+        trigger?.focus({ preventScroll: true });
+        trigger = null;
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  dialog {
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-4);
+    border: 0;
+    background: var(--brand-modal);
+    color: var(--ink);
+  }
+
+  dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  dialog::backdrop {
+    background: rgba(8, 10, 11, 0.6);
+  }
+
+  header,
+  .viewer-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  header {
+    justify-content: space-between;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-body);
+    overflow-wrap: anywhere;
+  }
+
+  button,
+  a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .viewer-stage {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 80dvh;
+    object-fit: contain;
+  }
+
+  .viewer-stage[data-zoomed] {
+    display: block;
+  }
+
+  [data-zoomed] img {
+    width: min(200vw, 2400px);
+    max-width: none;
+    max-height: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>

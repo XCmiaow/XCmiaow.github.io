@@ -104,34 +104,3 @@ if (library) {
     restore();
   }
 }
-
-const metrics = document.querySelector<HTMLElement>('[data-study-metrics]');
-if (metrics) {
-  const zh = document.documentElement.lang.startsWith('zh');
-  void fetch('/study-stats.json', { cache: 'no-cache' })
-    .then((response) => {
-      if (!response.ok) throw new Error('Statistics unavailable');
-      return response.json() as Promise<{
-        updatedAt: string | null;
-        pageviews: number | null;
-        downloads: number | null;
-        files: Record<string, { views: number; downloads: number }>;
-      }>;
-    })
-    .then((stats) => {
-      if (!stats.updatedAt || stats.pageviews === null || stats.downloads === null) return;
-      const day = stats.updatedAt.slice(0, 10);
-      metrics.textContent = zh
-        ? `近30天 · 页面访问 ${stats.pageviews} · 下载点击 ${stats.downloads} · 更新于 ${day}`
-        : `Last 30 days · Page views ${stats.pageviews} · Download clicks ${stats.downloads} · Updated ${day}`;
-      document.querySelectorAll<HTMLElement>('[data-file-metrics]').forEach((element) => {
-        const item = stats.files[element.dataset.fileMetrics ?? ''];
-        if (item) {
-          element.textContent = zh
-            ? `预览 ${item.views} · 下载 ${item.downloads}`
-            : `Views ${item.views} · Downloads ${item.downloads}`;
-        }
-      });
-    })
-    .catch(() => {});
-}

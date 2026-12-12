@@ -108,7 +108,7 @@
   box-sizing: border-box;
 }
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -124,6 +124,10 @@ body {
   transition:
     background-color 0.3s,
     color 0.3s;
+}
+
+:root[lang^='zh'] body {
+  line-height: 1.8;
 }
 
 :root[data-theme='dark'] body,

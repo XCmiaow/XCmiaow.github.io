@@ -122,12 +122,23 @@ const copiedLabel = zh ? '已复制' : 'Copied';
   mountOnPage((signal) => {
     let opener: HTMLElement | undefined;
     let legacyHash: string | undefined;
+    let scrollOrigin: { x: number; y: number } | undefined;
+    const restorePosition = () => {
+      opener?.focus({ preventScroll: true });
+      if (scrollOrigin) window.scrollTo({ left: scrollOrigin.x, top: scrollOrigin.y, behavior: 'instant' });
+    };
+    const close = (dialog: HTMLDialogElement) => {
+      dialog.close();
+      restorePosition();
+    };
     const open = (id: string, trigger?: HTMLElement) => {
       const dialog = document.getElementById(id);
       if (!(dialog instanceof HTMLDialogElement) || !dialog.hasAttribute('data-contact-modal')) return;
       if (dialog.open || document.querySelector('[data-contact-modal][open]')) return;
       opener = trigger;
+      scrollOrigin = { x: window.scrollX, y: window.scrollY };
       dialog.showModal();
+      if (scrollOrigin) window.scrollTo({ left: scrollOrigin.x, top: scrollOrigin.y, behavior: 'instant' });
     };
     document.querySelectorAll<HTMLElement>('[data-contact-dialog]').forEach((trigger) => {
       trigger.addEventListener(
@@ -140,6 +151,14 @@ const copiedLabel = zh ? '已复制' : 'Copied';
       );
     });
     document.querySelectorAll<HTMLDialogElement>('[data-contact-modal]').forEach((dialog) => {
+      dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        close(dialog);
+      }, { signal });
+      dialog.querySelector('form')?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        close(dialog);
+      }, { signal });
       dialog.addEventListener(
         'click',
         (event) => {
@@ -151,7 +170,7 @@ const copiedLabel = zh ? '已复制' : 'Copied';
             event.clientY < rect.top ||
             event.clientY > rect.bottom
           ) {
-            dialog.close();
+            close(dialog);
           }
         },
         { signal },
@@ -163,8 +182,9 @@ const copiedLabel = zh ? '已复制' : 'Copied';
             history.replaceState(history.state, '', location.pathname + location.search);
           }
           legacyHash = undefined;
-          opener?.focus({ preventScroll: true });
+          restorePosition();
           opener = undefined;
+          scrollOrigin = undefined;
         },
         { signal },
       );

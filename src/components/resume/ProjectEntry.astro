@@ -59,6 +59,7 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
     {archiveIds[project.id] && <span class="project-number">{archiveIds[project.id]}</span>}
     <Heading class="work-title">{detail.title} <span class="project-arrow" aria-hidden="true">↗</span></Heading>
     <p>{detail.summary}</p>
+    {!home && detail.status && <p class="archive-status">{detail.status}</p>}
     {featured && <p class="featured-contribution">{detail.role}</p>}
     <ul class="project-tags" aria-label={isZh ? '技术与方法' : 'Tools and methods'}>
       {(tags[project.id] ?? []).map((tag) => <li>{tag}</li>)}
@@ -154,6 +155,10 @@ const href = `${isZh ? '' : '/en'}${project.path}`;
     font-size: 0.9375rem;
     line-height: 1.65;
     overflow-wrap: anywhere;
+  }
+
+  .project-copy .archive-status {
+    font-size: var(--text-small);
   }
 
   .project-tags {

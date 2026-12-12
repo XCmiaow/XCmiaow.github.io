@@ -313,6 +313,7 @@ async function checkStudyLibrary(page) {
     if ((await entry.count()) !== 1) fail(prefix + ': study archive entry missing');
     await entry.click();
     await page.locator('#study-materials').waitFor();
+    if (await page.locator('[data-file-metrics], [data-study-metrics]').count()) fail('Public resource metrics must stay in the admin interface');
     if ((await page.locator('main h1').count()) !== 1 || (await page.locator('.resource-groups, .resource-row').count())) fail('Resource page contains obsolete sections');
     if (new URL(page.url()).pathname.replace(/\/$/, '') !== prefix + '/resources') fail('Study archive must open /resources');
     await page.locator('[data-study-query]').waitFor({ state: 'visible' });
@@ -622,14 +623,15 @@ async function checkPortfolio(page) {
       if ((await cards.count()) !== 6) fail(`${prefix}/projects: expected six core projects`);
       const links = await cards.evaluateAll((items) => items.map((item) => item.getAttribute('href')));
       if (new Set(links).size !== 6) fail(`${prefix}/projects: duplicate project links`);
-      const category = page.locator('[data-project-group]');
+      const category = (value) => page.locator(`[data-project-group="${value}"]`);
       const query = page.locator('[data-project-query]');
-      await category.selectOption('research');
+      if ((await cards.locator('.archive-status').count()) !== 6) fail(`${prefix}: project status missing`);
+      await category('research').click();
       if ((await cards.filter({ visible: true }).count()) !== 2) fail(`${prefix}: research filter failed`);
       await query.fill('Gaussian');
       if ((await cards.filter({ visible: true }).count()) !== 1) fail(`${prefix}: method filter failed`);
       await query.fill('');
-      await category.selectOption('all');
+      await category('all').click();
       if ((await cards.filter({ visible: true }).count()) !== 6) fail(`${prefix}: reset filter failed`);
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) {
         fail(`${prefix}/projects: horizontal overflow at ${width}px`);
@@ -642,6 +644,15 @@ async function checkPortfolio(page) {
     await page.locator('#projects .project-entry').first().click();
     await page.waitForURL(`${previewBase}${prefix}/research/bioisosteres`);
     await page.locator('.case-index').waitFor({ state: 'visible' });
+    const media = page.locator('.scientific-media a[data-media-viewer]:visible').first();
+    await media.click();
+    const viewer = page.locator('#fluxian-media-viewer');
+    await viewer.waitFor({ state: 'visible' });
+    if ((await viewer.locator('[data-media-image]').getAttribute('src')) !== new URL(await media.getAttribute('href'), previewBase).href) fail('Image viewer must use the selected theme asset');
+    await viewer.locator('[data-media-zoom]').click();
+    if ((await viewer.locator('[data-media-zoom]').getAttribute('aria-pressed')) !== 'true') fail('Image viewer zoom failed');
+    await page.keyboard.press('Escape');
+    await viewer.waitFor({ state: 'hidden' });
     const expected = prefix
       ? ['Approach', 'Contribution', 'Results and progress', 'Validation', 'Problem and objectives', 'Scope and limitations']
       : ['技术路线', '个人贡献', '成果与进展', '验证', '问题与目标', '范围与局限'];
@@ -794,6 +805,7 @@ async function checkCommandPalette(page) {
     await result.waitFor();
     if (!(await result.getAttribute('href'))?.endsWith('/chemexam')) fail(route + ': incorrect search result');
     if (!(await result.locator('.command-description').count())) fail(route + ': result description missing');
+    if (!(await panel.locator('.command-group-title').count())) fail(route + ': search results not grouped');
     await page.keyboard.press('Escape');
     await panel.waitFor({ state: 'hidden' });
     if (!(await page.locator('[data-command-open]').evaluate((el) => el === document.activeElement))) {

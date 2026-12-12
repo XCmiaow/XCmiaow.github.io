@@ -81,34 +81,47 @@ function initializePalette(panel: HTMLDialogElement, signal: AbortSignal) {
       .slice(0, 12);
     results.replaceChildren();
     selected = 0;
-    for (const [index, item] of items.entries()) {
-      const node = item.action ? document.createElement('button') : document.createElement('a');
-      node.className = 'command-item';
-      if (node instanceof HTMLAnchorElement) node.href = item.href;
-      if (node instanceof HTMLButtonElement) node.type = 'button';
-      const title = document.createElement('span');
-      title.textContent = item.title;
-      const kind = document.createElement('span');
-      kind.className = 'command-kind';
-      kind.textContent = item.kind;
-      const copy = document.createElement('span');
-      copy.className = 'command-copy';
-      copy.append(title);
-      if (item.description) {
-        const description = document.createElement('small');
-        description.className = 'command-description';
-        description.textContent = item.description;
-        copy.append(description);
+    const grouped = new Map<string, SearchItem[]>();
+    for (const item of items) {
+      const group = grouped.get(item.kind) ?? [];
+      group.push(item);
+      grouped.set(item.kind, group);
+    }
+    let index = 0;
+    for (const [label, group] of grouped) {
+      const section = document.createElement('section');
+      const heading = document.createElement('h3');
+      heading.className = 'command-group-title';
+      heading.textContent = label;
+      section.append(heading);
+      for (const item of group) {
+        const node = item.action ? document.createElement('button') : document.createElement('a');
+        node.className = 'command-item';
+        if (node instanceof HTMLAnchorElement) node.href = item.href;
+        if (node instanceof HTMLButtonElement) node.type = 'button';
+        const title = document.createElement('span');
+        title.textContent = item.title;
+        const copy = document.createElement('span');
+        copy.className = 'command-copy';
+        copy.append(title);
+        if (item.description) {
+          const description = document.createElement('small');
+          description.className = 'command-description';
+          description.textContent = item.description;
+          copy.append(description);
+        }
+        node.append(copy);
+        node.toggleAttribute('data-selected', index === 0);
+        if (item.action) {
+          node.addEventListener('click', () => {
+            item.action?.();
+            panel.close();
+          });
+        }
+        section.append(node);
+        index += 1;
       }
-      node.append(copy, kind);
-      node.toggleAttribute('data-selected', index === 0);
-      if (item.action) {
-        node.addEventListener('click', () => {
-          item.action?.();
-          panel.close();
-        });
-      }
-      results.append(node);
+      results.append(section);
     }
     if (failed)
       status.textContent = zh ? '索引暂不可用，可使用快捷入口。' : 'Index unavailable. Quick links remain available.';

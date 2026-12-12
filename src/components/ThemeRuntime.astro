@@ -6,6 +6,9 @@
     var root = document.documentElement;
     var systemTheme = window.matchMedia('(prefers-color-scheme: light)');
     var preference = 'dark';
+    var pauseKey = 'fluxian-background-paused';
+    var paused = false;
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function currentTheme() {
       return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -27,15 +30,30 @@
       });
     }
 
+    function applyPause(value, persist) {
+      paused = value;
+      root.dataset.motion = paused ? 'off' : 'full';
+      if (persist) {
+        try {
+          sessionStorage.setItem(pauseKey, paused ? '1' : '0');
+        } catch {}
+      }
+      document.querySelectorAll('[data-atmosphere-pause]').forEach(function (button) {
+        button.hidden = reducedMotion.matches;
+        button.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      });
+    }
+
     function restore() {
       try {
         applyTheme(localStorage.getItem(storageKey) || root.dataset.defaultTheme, false);
-        root.dataset.motion = 'full';
+        applyPause(sessionStorage.getItem(pauseKey) === '1', false);
         root.dataset.readingSize = 'standard';
         root.dataset.gravity = 'on';
         root.dataset.readingFocus = 'false';
       } catch {
         applyTheme(preference, false);
+        applyPause(paused, false);
       }
       window.dispatchEvent(new Event('fluxian:preferences'));
     }
@@ -44,7 +62,13 @@
     document.addEventListener('astro:after-swap', restore);
     document.addEventListener('astro:page-load', restore);
     document.addEventListener('click', function (event) {
-      if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle], #themeToggle')) return;
+      if (!(event.target instanceof Element)) return;
+      if (event.target.closest('[data-atmosphere-pause]')) {
+        applyPause(!paused, true);
+        window.dispatchEvent(new Event('fluxian:preferences'));
+        return;
+      }
+      if (!event.target.closest('[data-theme-toggle], #themeToggle')) return;
       applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
     });
     window.addEventListener('fluxian:theme', function (event) {
@@ -52,6 +76,9 @@
     });
     systemTheme.addEventListener('change', function () {
       if (preference === 'system') applyTheme(preference, false);
+    });
+    reducedMotion.addEventListener('change', function () {
+      applyPause(paused, false);
     });
     window.addEventListener('fluxian:restore-preferences', restore);
     window.addEventListener('storage', function (event) {
