@@ -133,6 +133,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
     <ReadingProgress {lang} />
     <MediaViewer {lang} />
     <ThemeRuntime />
+    {gravityProfile && <script is:inline type="module" src="/scripts/phase-shift.js"></script>}
     {gravityProfile && <PwaUpdatePanel {lang} />}
     <script>
       import '../lib/localLibraryRuntime';

@@ -456,3 +456,36 @@ html[data-motion='off']::view-transition-new(*) {
 .fx-footer .footer-note {
   text-align: center;
 }
+
+/* The active theme transition is a separate, non-interactive environment layer. */
+.phase-shift-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.phase-shift-layer[hidden] {
+  display: none;
+}
+
+.phase-shift-layer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.phase-shift-layer[data-phase-mode='fallback'] {
+  background: radial-gradient(ellipse at var(--phase-x) var(--phase-y), transparent 8%, var(--phase-color) 38%, transparent 68%);
+}
+
+html[data-phase-active] .fuzzy-text {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .phase-shift-layer {
+    display: none !important;
+  }
+}

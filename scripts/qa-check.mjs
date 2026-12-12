@@ -891,6 +891,26 @@ async function checkReadingAndCases(page) {
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
+async function checkPhaseShift(page) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(previewBase + '/', { waitUntil: 'load' });
+  const toggle = page.locator('[data-theme-toggle]').first();
+  const before = await page.locator('html').getAttribute('data-theme');
+  await toggle.click();
+  if (await page.locator('html').getAttribute('data-theme') === before) fail('Theme toggle did not apply immediately');
+  await page.waitForFunction(() => !!document.documentElement.dataset.phaseActive);
+  if (await page.locator('.phase-shift-layer').count() !== 1) fail('Phase shift created duplicate render layers');
+  await toggle.click();
+  await page.waitForFunction(() => !document.documentElement.dataset.phaseActive);
+  if (await page.locator('.phase-shift-layer').count()) fail('Phase shift layer did not clean up');
+  if (await page.locator('html').getAttribute('data-theme') !== before) fail('Rapid theme reversal did not restore theme');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toggle.click();
+  if (await page.locator('.phase-shift-layer').count()) fail('Reduced motion must not render phase shift');
+  await toggle.click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
+
 async function checkPrint(page) {
   for (const route of printRoutes) {
     await page.goto(`${previewBase}${route}`, { waitUntil: 'load' });
@@ -946,6 +966,7 @@ await withPreview(async () => {
     await checkTopics(page);
     await checkCommandPalette(page);
     await checkReadingAndCases(page);
+    await checkPhaseShift(page);
     await checkPrint(page);
   } finally {
     await browser.close();
