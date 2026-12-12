@@ -7,6 +7,7 @@ mountOnPage((signal) => {
     const query = library.querySelector<HTMLInputElement>('[data-study-query]');
     const subject = library.querySelector<HTMLSelectElement>('[data-study-subject]');
     const format = library.querySelector<HTMLSelectElement>('[data-study-format]');
+    const folder = library.querySelector<HTMLSelectElement>('[data-study-folder]');
     const count = library.querySelector<HTMLElement>('[data-study-count]');
     const empty = library.querySelector<HTMLElement>('[data-study-empty]');
     const rows = [...library.querySelectorAll<HTMLElement>('[data-study-file]')];
@@ -26,12 +27,17 @@ mountOnPage((signal) => {
         format.value = Array.from(format.options).some((option) => option.value === requestedFormat)
           ? requestedFormat
           : '*';
+        if (folder) {
+          const requestedFolder = params.get('folder') ?? '*';
+          folder.value = Array.from(folder.options).some((option) => option.value === requestedFolder) ? requestedFolder : '*';
+        }
         if (location.hash) {
           const target = rows.find((row) => '#' + row.id === location.hash);
           if (target) {
             query.value = '';
             subject.value = target.dataset.subject ?? '*';
             format.value = '*';
+            if (folder) folder.value = '*';
           }
         }
       };
@@ -43,7 +49,8 @@ mountOnPage((signal) => {
           const visible =
             terms.every((term) => text.includes(term)) &&
             (subject.value === '*' || row.dataset.subject === subject.value) &&
-            (format.value === '*' || row.dataset.format === format.value);
+            (format.value === '*' || row.dataset.format === format.value) &&
+            (!folder || folder.value === '*' || row.dataset.folder === folder.value || row.dataset.folder?.startsWith(folder.value + '/'));
           row.hidden = !visible;
           if (visible) matches++;
         }
@@ -59,6 +66,7 @@ mountOnPage((signal) => {
             ['q', query.value.trim().slice(0, 200)],
             ['subject', subject.value === '*' ? '' : subject.value],
             ['format', format.value === '*' ? '' : format.value],
+            ['folder', !folder || folder.value === '*' ? '' : folder.value],
           ] as const;
           for (const [key, value] of filters) {
             if (value) url.searchParams.set(key, value);
@@ -71,11 +79,19 @@ mountOnPage((signal) => {
       for (const button of buttons) {
         button.addEventListener('click', () => {
           subject.value = button.dataset.subject ?? '*';
+          if (folder) folder.value = '*';
           update();
         }, { signal });
       }
       query.addEventListener('input', () => update(), { signal });
-      subject.addEventListener('change', () => update(), { signal });
+      subject.addEventListener('change', () => {
+        if (folder) folder.value = '*';
+        update();
+      }, { signal });
+      folder?.addEventListener('change', () => {
+        if (folder.value !== '*') subject.value = '*';
+        update();
+      }, { signal });
       format.addEventListener('change', () => update(), { signal });
       const restore = () => {
         restoreFilters();
@@ -98,6 +114,7 @@ mountOnPage((signal) => {
         query.value = '';
         subject.value = '*';
         format.value = '*';
+        if (folder) folder.value = '*';
         update();
         query.focus();
       });

@@ -250,7 +250,7 @@ function start(target){
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();finish();gpu=null;});
 canvas.addEventListener('webglcontextrestored',()=>{gpu=null;});
-window.addEventListener('fluxian:phase-prepare',()=>{if(!motion.matches&&!document.hidden)prepareRegions();});
+window.addEventListener('fluxian:phase-prepare',()=>{if(!motion.matches&&!document.hidden&&document.body?.dataset.siteGravity)prepareRegions();});
 window.addEventListener('fluxian:phase-shift',e=>start(e.detail));
 document.addEventListener('astro:before-swap',finish);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();});

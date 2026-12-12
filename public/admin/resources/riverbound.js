@@ -8,7 +8,7 @@ export function createRiverbound(api,onPublished){
   const item=()=>rows[selected];
   const make=(tag,t)=>Object.assign(document.createElement(tag),{textContent:t||''});
   const field=(id,value)=>{$(id).value=value||'';};
-  const setBusy=v=>{busy=v;for(const id of ['riverbound-reload','riverbound-new','riverbound-pick','riverbound-delete','riverbound-save','riverbound-publish'])$(id).disabled=v;};
+  const setBusy=v=>{busy=v;for(const id of ['riverbound-reload','riverbound-new','riverbound-pick','riverbound-delete','riverbound-save','riverbound-publish','riverbound-select','riverbound-slug','riverbound-title','riverbound-date','riverbound-body','riverbound-privacy'])$(id).disabled=v;for(const node of $('riverbound-photos').querySelectorAll('input,button')){if(v){node.dataset.previousDisabled=String(node.disabled);node.disabled=true;}else if(node.dataset.previousDisabled!==undefined){node.disabled=node.dataset.previousDisabled==='true';delete node.dataset.previousDisabled;}}};
   function sync(){
     const row=item();if(!row)return;
     row.slug=$('riverbound-slug').value.trim();row.title=$('riverbound-title').value.trim();
@@ -34,6 +34,9 @@ export function createRiverbound(api,onPublished){
     field('riverbound-slug',row.slug);field('riverbound-title',row.title);field('riverbound-date',row.date);field('riverbound-body',row.body);
     row.photos.forEach((photo,i)=>{
       const wrap=make('div');wrap.className='riverbound-photo-row';
+      wrap.draggable=true;wrap.ondragstart=e=>{if(busy){e.preventDefault();return;}e.dataTransfer.setData('application/x-riverbound-photo',String(i));e.dataTransfer.effectAllowed='move';};
+      wrap.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-riverbound-photo')){e.preventDefault();e.stopPropagation();}};
+      wrap.ondrop=e=>{const from=e.dataTransfer.getData('application/x-riverbound-photo');if(busy||!from)return;e.preventDefault();e.stopPropagation();const n=Number(from);if(!Number.isInteger(n)||n<0||n>=row.photos.length||n===i)return;sync();row.photos.splice(i,0,...row.photos.splice(n,1));changed();render();};
       const image=make('img');image.alt=photo.alt;image.width=photo.width;image.height=photo.height;image.loading='lazy';
       const file=uploads['public'+photo.src];if(file){const url=URL.createObjectURL(file);urls.push(url);image.src=url;}else image.alt='已保存照片 · '+photo.alt;
       const fields=make('div');
@@ -69,8 +72,8 @@ export function createRiverbound(api,onPublished){
   $('riverbound-delete').onclick=()=>{if(!item()||!confirm('移除专题？只有正式发布后才会改变网站。'))return;rows.splice(selected,1);selected=Math.min(selected,rows.length-1);changed();render();};
   for(const id of ['riverbound-slug','riverbound-title','riverbound-date','riverbound-body'])$(id).oninput=()=>{sync();changed();};
   $('riverbound-pick').onclick=()=>$('riverbound-files').click();
-  $('riverbound-files').onchange=async e=>{
-    const incoming=[...e.target.files];e.target.value='';if(!item()||busy)return;
+  async function addPhotos(incoming){
+    if(!item()||busy||!incoming.length)return;
     sync();setBusy(true);
     try{
       for(const file of incoming){
@@ -85,8 +88,11 @@ export function createRiverbound(api,onPublished){
         uploads['public'+src]=file;item().photos.push({src,width,height,alt:'',caption:''});
       }
       changed();render();await save();
-    }catch(e){status(e.message);render();}finally{setBusy(false);}
-  };
+    }catch(e){status(e.message);render();await save().catch(()=>{});}finally{setBusy(false);}
+  }
+  $('riverbound-files').onchange=e=>{const incoming=[...e.target.files];e.target.value='';void addPhotos(incoming);};
+  $('riverbound-drop').ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();};
+  $('riverbound-drop').ondrop=e=>{if(e.dataTransfer.files.length){e.preventDefault();e.stopPropagation();void addPhotos([...e.dataTransfer.files]);}};
   $('riverbound-save').onclick=()=>void save().catch(e=>status(e.message));
   $('riverbound-publish').onclick=async()=>{
     if(busy||!loaded)return;sync();

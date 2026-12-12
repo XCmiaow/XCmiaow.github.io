@@ -306,3 +306,6 @@ body.study-manager {
 .riverbound-photo-row>div:not(.tools){display:grid;gap:6px;min-width:0}
 .riverbound-photo-row input{width:100%;min-width:0}
 @media(max-width:720px){.riverbound-photo-row{grid-template-columns:80px minmax(0,1fr)}.riverbound-photo-row .tools{grid-column:1/-1}}
+
+#riverbound-drop{min-height:76px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:4px;padding:12px;color:var(--muted);text-align:center}
+.riverbound-photo-row[draggable=true]{cursor:grab}

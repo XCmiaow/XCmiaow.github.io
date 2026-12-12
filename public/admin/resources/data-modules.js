@@ -166,11 +166,17 @@ export function createDataModules({ api, route, adminApi, level = () => 'L1', sa
     const dirty=Object.entries(state).filter(([,value])=>value.text!==value.original);
     if(publishing||!dirty.length||dirty.some(([,value])=>value.conflict))return;
     publishing=true;update();
+    const sent=dirty.map(([path,value])=>({path,text:value.text,original:value.original}));
     $('data-status').textContent='正在发布…';
     try{
       await saving;
-      const result=await adminApi('dataupdate',{changes:dirty.map(([path,value])=>({path,text:value.text,original:value.original})),level:level()});
-      for(const [path,value] of dirty){value.original=value.text;value.conflict=false;await clearDraft(draftKey(path));}
+      const result=await adminApi('dataupdate',{changes:sent,level:level()});
+      for(const change of sent){
+        const value=state[change.path];value.original=change.text;value.conflict=false;
+        await saving;
+        if(value.text===change.text)await clearDraft(draftKey(change.path));
+        else await writeDraft({text:value.text,original:value.original},draftKey(change.path));
+      }
       onPublished(result.sha);
       update();$('data-status').textContent='已提交，等待部署检查。';
     }catch(error){

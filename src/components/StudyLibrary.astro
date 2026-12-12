@@ -12,6 +12,7 @@ const isZh = lang === 'zh';
 const materials = getStudyMaterials();
 const subjects = [...new Set(materials.map((item) => item.subject))];
 const formats = [...new Set(materials.map((item) => item.format))].sort();
+const folders = [...new Set(materials.map((item) => item.folder).filter((folder) => folder.includes('/')))];
 const copy = isZh
   ? {
       title: '复习资料库',
@@ -102,6 +103,17 @@ const copy = isZh
           ))
         }
       </div>
+      {
+        folders.length > 0 && (
+          <label class="format-field">
+            <span>{isZh ? '子目录' : 'Subfolder'}</span>
+            <select data-study-folder>
+              <option value="*">{isZh ? '全部子目录' : 'All subfolders'}</option>
+              {folders.map((folder) => <option value={folder}>{folder}</option>)}
+            </select>
+          </label>
+        )
+      }
       <label class="format-field">
         <span>{copy.format}</span>
         <select data-study-format>
@@ -132,10 +144,11 @@ const copy = isZh
                   data-study-file
                   data-subject={item.subject}
                   data-format={item.format}
+                  data-folder={item.folder}
                   data-keywords={`${item.subject} ${item.title} ${item.format}`}
                 >
                   <div class="study-file-copy">
-                    <span class="file-subject">{item.subject || copy.other}</span>
+                    <span class="file-subject">{item.folder || copy.other}</span>
                     <div class="file-title-line">
                       <h3>
                         {['PDF', 'TXT', 'PNG', 'JPG', 'JPEG'].includes(item.format) ? (

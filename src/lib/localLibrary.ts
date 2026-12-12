@@ -1,5 +1,7 @@
 import { siteRoutes } from './siteRoutes';
 import topics from '../data/knowledge-topics.json';
+import order from '../../study-order.json';
+import { getStudyMaterials } from './studyMaterials';
 
 const FAVORITES = 'fluxian-library-favorites-v1';
 const HISTORY = 'fluxian-library-history-v1';
@@ -27,8 +29,13 @@ export function publicHref(value: string): string | undefined {
   } catch {}
 }
 
+const resourceIds = new Map(getStudyMaterials().map((item) => [item.href, item.id]));
+for (const [path, id] of Object.entries(order.aliases as Record<string, string>)) {
+  resourceIds.set('/study-materials/' + path.split('/').map(encodeURIComponent).join('/'), id);
+}
+
 function key(href: string) {
-  return href.replace(/\/$/, '') || '/';
+  return resourceIds.get(href) ?? (href.replace(/\/$/, '') || '/');
 }
 
 function read(storageKey: string): Entry[] {

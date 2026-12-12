@@ -10,6 +10,6 @@ export interface RiverboundCollection {
   title: string;
   date: string;
   body: string;
-  photos: RiverboundPhoto[];
+  photos: [RiverboundPhoto, ...RiverboundPhoto[]];
 }
 export function validateRiverbound(rows: unknown): RiverboundCollection[];

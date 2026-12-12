@@ -1,5 +1,5 @@
 /** Mount page-local behavior once per body; dispose global listeners before a client swap. */
-export function mountOnPage(setup: (signal: AbortSignal) => void) {
+export function mountOnPage(setup: (_signal: AbortSignal) => void) {
   let body: HTMLElement | undefined;
   let controller: AbortController | undefined;
   const mount = () => {
