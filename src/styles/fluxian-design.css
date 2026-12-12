@@ -482,54 +482,19 @@ html[data-motion='off']::view-transition-new(*) {
 
 .phase-shift-layer[data-phase-mode='fallback'] {
   background: radial-gradient(
-    ellipse at var(--phase-x) var(--phase-y),
-    transparent 8%,
-    var(--phase-color) 38%,
-    transparent 68%
+    circle at var(--phase-x) var(--phase-y),
+    transparent max(0px, calc(var(--phase-radius) - var(--phase-width))),
+    var(--phase-color) var(--phase-radius),
+    transparent calc(var(--phase-radius) + var(--phase-width))
   );
 }
 
-html[data-phase-active] .fuzzy-text {
+html[data-phase-active] [data-fuzzy-text] {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce), print {
   .phase-shift-layer {
-    display: none !important;
-  }
-}
-
-/* Live, local palette reveal, paired with a solid surface for contrast. */
-.phase-old-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  /* Unselected live text already uses the target palette. Keep its backdrop dominant. */
-  opacity: 0.16;
-}
-
-.phase-old-backdrop[data-old-theme='dark'] {
-  background: radial-gradient(ellipse at 73% 19%, #38201a, transparent 52%), #100c0a;
-}
-
-.phase-old-backdrop[data-old-theme='light'] {
-  background:
-    radial-gradient(ellipse at 72% 18%, #c4dced, transparent 56%),
-    linear-gradient(145deg, #f0f8ff, #e1edf6 52%, #d1e5f4);
-}
-
-[data-phase-region] {
-  background: var(--phase-region-bg) !important;
-}
-
-[data-phase-region],
-[data-phase-region] * {
-  transition: none !important;
-}
-
-@media (prefers-reduced-motion: reduce), print {
-  .phase-old-backdrop {
     display: none !important;
   }
 }

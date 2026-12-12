@@ -43,7 +43,7 @@ body.silicon-embers-document {
 :root[data-theme='dark'] .sa-shell,
 :root.dark .sa-shell {
   --paper: var(--ink);
-  --ember: var(--accent);
+  --ember: #c89b52;
   --ember-strong: var(--accent);
   --amber: #f0b35a;
   --rust: #8e4f35;
@@ -53,7 +53,7 @@ body.silicon-embers-document {
   --coal-2: var(--brand-secondary-bg);
   --surface: var(--brand-glass);
   --surface-strong: var(--brand-glass-strong);
-  --primary-ink: #100c0a;
+  --primary-ink: #080a0b;
   --display-section-max: 3.4rem;
   --space-section: var(--section-space);
   --rule-fine: color-mix(in srgb, var(--paper) 13%, transparent);

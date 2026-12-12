@@ -23,7 +23,7 @@
         } catch {}
       }
       var themeColor = document.querySelector('meta[name="theme-color"]');
-      if (themeColor) themeColor.setAttribute('content', theme === 'dark' ? '#100c0a' : '#e1edf6');
+      if (themeColor) themeColor.setAttribute('content', theme === 'dark' ? '#080a0b' : '#e1edf6');
       root.style.colorScheme = theme;
       document.querySelectorAll('[data-theme-toggle], #themeToggle').forEach(function (button) {
         button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
@@ -38,7 +38,12 @@
       root.dataset.motion = reducedMotion.matches ? 'off' : 'full';
     }
 
+    function cancelPhase() {
+      window.dispatchEvent(new Event('fluxian:phase-cancel'));
+    }
+
     function restore() {
+      cancelPhase();
       try {
         applyTheme(localStorage.getItem(storageKey) || root.dataset.defaultTheme, false);
         applyMotion();
@@ -56,18 +61,26 @@
     document.addEventListener('astro:after-swap', restore);
     document.addEventListener('astro:page-load', restore);
     document.addEventListener('click', function (event) {
-      if (!(event.target instanceof Element)) return;
-      if (!event.target.closest('[data-theme-toggle], #themeToggle')) return;
+      if (event.defaultPrevented || !(event.target instanceof Element)) return;
+      var toggle = event.target.closest('[data-theme-toggle], #themeToggle');
+      if (!toggle || toggle.disabled) return;
       var target = currentTheme() === 'dark' ? 'light' : 'dark';
-      if (!reducedMotion.matches) window.dispatchEvent(new Event('fluxian:phase-prepare'));
       applyTheme(target, true);
       if (!reducedMotion.matches) window.dispatchEvent(new CustomEvent('fluxian:phase-shift', { detail: target }));
+      else cancelPhase();
+      window.dispatchEvent(new Event('fluxian:theme-applied'));
     });
     window.addEventListener('fluxian:theme', function (event) {
+      cancelPhase();
       applyTheme(event.detail, true);
+      window.dispatchEvent(new Event('fluxian:theme-applied'));
     });
     systemTheme.addEventListener('change', function () {
-      if (preference === 'system') applyTheme(preference, false);
+      if (preference === 'system') {
+        cancelPhase();
+        applyTheme(preference, false);
+        window.dispatchEvent(new Event('fluxian:theme-applied'));
+      }
     });
     reducedMotion.addEventListener('change', function () {
       applyMotion();

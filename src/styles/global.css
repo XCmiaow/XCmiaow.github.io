@@ -69,25 +69,25 @@
 
 :root[data-theme='dark'],
 :root.dark {
-  --bg: #100c0a;
-  --paper: #211714;
-  --ink: #fff0d5;
-  --muted: #c1ad98;
-  --primary: #fff0d5;
-  --secondary: #f2a243;
-  --accent: #f2a243;
+  --bg: #080a0b;
+  --paper: #141719;
+  --ink: #e6e1d7;
+  --muted: #a4a5a0;
+  --primary: #e6e1d7;
+  --secondary: #b79562;
+  --accent: #b79562;
   --accent-soft: rgba(183, 149, 98, 0.1);
   --green: #789b91;
-  --line: #584137;
-  --surface-strong: #34231d;
-  --brand-background: radial-gradient(ellipse at 73% 19%, #38201a, transparent 52%), #100c0a;
+  --line: #34383a;
+  --surface-strong: #25292c;
+  --brand-background: var(--bg);
   --brand-header-bg: color-mix(in srgb, var(--bg) 88%, transparent);
-  --brand-modal: #211714;
-  --brand-card: #211714;
-  --brand-secondary-bg: #211714;
+  --brand-modal: #141719;
+  --brand-card: #141719;
+  --brand-secondary-bg: #141719;
   --brand-glass: rgba(230, 216, 188, 0.035);
   --brand-glass-strong: rgba(230, 216, 188, 0.075);
-  --primary-ink: #100c0a;
+  --primary-ink: #080a0b;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   --shadow-strong: 0 16px 36px rgba(0, 0, 0, 0.25);
 }

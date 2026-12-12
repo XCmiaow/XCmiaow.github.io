@@ -928,19 +928,41 @@ async function checkPhaseShift(page) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(previewBase + '/', { waitUntil: 'load' });
   const toggle = page.locator('[data-theme-toggle]').first();
-  const before = await page.locator('html').getAttribute('data-theme');
+  const theme = () => page.locator('html').getAttribute('data-theme');
+  const settled = async () => {
+    await page.waitForFunction(() => !document.documentElement.dataset.phaseActive);
+    if (await page.locator('.phase-shift-layer, .phase-old-backdrop, [data-phase-region]').count())
+      fail('Phase shift retained visual overrides');
+    if (await page.evaluate(() => Boolean(window.__fluxianPhaseField)))
+      fail('Phase field retained after completion');
+  };
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'dark' })));
+  const palette = await page.evaluate(() => {
+    const css = getComputedStyle(document.documentElement);
+    return ['--bg', '--ink', '--accent', '--paper', '--line'].map(key => css.getPropertyValue(key).trim());
+  });
+  if (palette.join(',') !== '#080a0b,#e6e1d7,#b79562,#141719,#34383a')
+    fail('Original Ember palette drifted: ' + palette.join(','));
   await toggle.click();
-  if (await page.locator('html').getAttribute('data-theme') === before) fail('Theme toggle did not apply immediately');
-  await page.waitForFunction(() => !!document.documentElement.dataset.phaseActive);
-  if (await page.locator('.phase-old-backdrop').count() !== 1) fail('Live theme reveal backdrop missing');
-  if (await page.locator('.phase-shift-layer').count() !== 1) fail('Phase shift created duplicate render layers');
+  if (await theme() === 'dark') fail('Theme toggle did not apply immediately');
   await page.waitForFunction(() => window.__fluxianPhaseField?.radius > 0);
-  if (!await page.evaluate(() => Number.isFinite(window.__fluxianPhaseField?.progress))) fail('Phase field is not finite');
+  if (await page.locator('.phase-shift-layer').count() !== 1) fail('Duplicate or missing phase layer');
+  if (await page.locator('.phase-old-backdrop, [data-phase-region]').count()) fail('Live content must not receive artificial palette blocks');
+  await page.waitForFunction(() => window.__fluxianPhaseField?.progress > 0.08);
   await toggle.click();
-  await page.waitForFunction(() => !document.documentElement.dataset.phaseActive);
-  if (await page.locator('.phase-shift-layer, .phase-old-backdrop, [data-phase-region]').count()) fail('Phase shift layer or local palette did not clean up');
-  if (await page.evaluate(() => Boolean(window.__fluxianPhaseField))) fail('Phase field retained after completion');
-  if (await page.locator('html').getAttribute('data-theme') !== before) fail('Rapid theme reversal did not restore theme');
+  await settled();
+  if (await theme() !== 'dark') fail('Rapid reversal did not restore Ember');
+  // Rapid repeated toggles must never queue additional effects or stale cleanup.
+  await toggle.evaluate(el => { for (let i = 0; i < 5; i++) el.click(); });
+  await settled();
+  if (await theme() === 'dark') fail('Repeated toggles lost the last requested theme');
+  await toggle.click();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('fluxian:theme', { detail: 'light' })));
+  await settled();
+  if (await theme() === 'dark') fail('External theme change did not cancel the phase');
+  await toggle.click();
+  await page.evaluate(() => document.dispatchEvent(new Event('astro:before-swap')));
+  await settled();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toggle.click();
   if (await page.locator('.phase-shift-layer').count()) fail('Reduced motion must not render phase shift');
