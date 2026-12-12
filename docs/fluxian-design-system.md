@@ -5,3 +5,5 @@ Approved: A2 centered crystal divider, B2 fading long-track anchor, C crystal ac
 The public English display name is FLUXIAN-LAB; retain the existing FL/UX vector mark, Chinese name 浔川, cache keys, release markers and route identifiers. Fit the longer wordmark within its responsive column without clipping or horizontal scrolling.
 
 Latest atmosphere rule: no visible pause/resume control in the public footer; honor OS reduced-motion preference, automatic performance degradation and background tab suspension. Light-theme snow uses pre-baked asymmetric ice fragments, translucent facets and diffuse near-field blur, without circular dark rims or glossy ball shading. Preserve the existing particle budget and ember design.
+
+Reading trace (1051–1060): shared semantic progress, 2px viewport-top ember fuse in dark mode and steel-blue crystalline trace in light mode. Bounded glow and flecks, smaller mobile head, static reduced-motion behavior, hidden on non-reading pages. Project details reuse the trace without adding duplicate bookmark or outline controls. Scroll position is reversible and completion extinguishes the head.

@@ -834,6 +834,23 @@ async function checkReadingAndCases(page) {
     }
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) fail(route + ': case page overflow');
   }
+  await page.goto(previewBase + '/research/bioisosteres', { waitUntil: 'load' });
+  const trace = page.locator('[data-reading-trace]');
+  await trace.waitFor({ state: 'visible' });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
+  await page.waitForFunction(() => {
+    const bar = document.querySelector('[data-reading-trace] progress');
+    return bar && bar.value > 0;
+  });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForFunction(() => document.querySelector('[data-reading-trace]')?.dataset.edge === 'end');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => document.querySelector('[data-reading-trace]')?.dataset.edge === 'start');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  if (await trace.locator('.trace-front i').first().isVisible()) fail('Reduced motion must hide reading flecks');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(previewBase + '/', { waitUntil: 'load' });
+  if (await trace.isVisible()) fail('Home must not show a reading trace');
   const article = '/silicon-ashes/courses/ai-research-efficiency/01-ai-history/';
   const key = 'fluxian-reading:' + article.replace(/\/$/, '');
   await page.goto(previewBase + '/', { waitUntil: 'load' });
