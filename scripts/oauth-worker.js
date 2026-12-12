@@ -10,7 +10,7 @@
  * - GITHUB_OAUTH_SCOPE: GitHub scope. Defaults to public_repo for the public Pages repo.
  */
 
-const DEFAULT_CMS_ORIGIN = 'https://XCmiaow.github.io';
+const DEFAULT_CMS_ORIGIN = 'https://fluxian-lab.github.io';
 const DEFAULT_SCOPE = 'public_repo';
 const STATE_COOKIE = 'decap_oauth_state';
 const STATE_MAX_AGE_SECONDS = 600;

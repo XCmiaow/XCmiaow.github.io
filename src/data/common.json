@@ -1,8 +1,8 @@
 {
   "person": {
     "email": "2332797170@njfu.edu.cn",
-    "github": "github.com/XCmiaow",
-    "githubUser": "XCmiaow",
+    "github": "github.com/Fluxian-lab",
+    "githubUser": "Fluxian-lab",
     "resumePdf": "",
     "pronouns": "he/him",
     "avatar": "/assets/avatar.jpg",
@@ -26,7 +26,7 @@
     {
       "id": "resume-site",
       "tags": ["Astro", "HTML", "CSS", "JavaScript", "GitHub Pages", "CI/CD"],
-      "link": "https://github.com/XCmiaow"
+      "link": "https://github.com/Fluxian-lab"
     },
     {
       "id": "chem-ai-lab",

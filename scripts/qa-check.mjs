@@ -12,7 +12,7 @@ import {
   withPreview,
 } from './lib/contracts.mjs';
 
-const SITE_URL = 'https://XCmiaow.github.io';
+const SITE_URL = 'https://fluxian-lab.github.io';
 const failures = [];
 const routeResults = [];
 const requestCache = new Map();
@@ -214,7 +214,7 @@ async function checkXml(page) {
     if (containsEncodingCorruption(body)) fail(`${route}: contains an encoding corruption marker`);
     if (route === '/sitemap.xml') {
       if (!/<urlset\b[\s\S]*<url>/i.test(body)) fail(`${route}: missing urlset/url structure`);
-      for (const path of ['https://xcmiaow.github.io/', '/profile', '/silicon-ashes/courses/ai-research-efficiency/']) {
+      for (const path of ['https://fluxian-lab.github.io/', '/profile', '/silicon-ashes/courses/ai-research-efficiency/']) {
         if (!body.toLowerCase().includes(path.toLowerCase())) fail(`${route}: missing required location ${path}`);
       }
     } else {
@@ -511,7 +511,7 @@ async function checkInteractions(page) {
     if ((await page.locator('#responsibilities li').count()) < 3) fail('ChemExam responsibilities are incomplete');
     if ((await page.locator('#implementation article').count()) < 4) fail('ChemExam implementation is incomplete');
     if (
-      (await page.locator('a[href="https://github.com/XCmiaow/chemexam-releases/releases/tag/v1.1.0"]').count()) !== 1
+      (await page.locator('a[href="https://github.com/Fluxian-lab/chemexam-releases/releases/tag/v1.1.0"]').count()) !== 1
     ) {
       fail('ChemExam public release link is missing');
     }
