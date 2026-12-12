@@ -36,7 +36,23 @@ export function createInbox(api) {
         finally { busy=false; render(); }
       };
       kind.onchange = state.onchange = update;
-      row.append(copy,kind,state); list.append(row);
+      const download = control('button','取回原件');
+      download.type='button';download.disabled=busy;
+      download.onclick=async()=>{
+        if(busy)return;
+        busy=true;render();status('正在校验原始素材…');
+        try{
+          const result=await api('inboxread',{id:item.id});
+          const bytes=Uint8Array.from(atob(result.content),c=>c.charCodeAt(0));
+          const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+          const link=document.createElement('a');link.href=url;link.download=result.name;
+          document.body.append(link);link.click();link.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),1000);
+          status('原始素材已通过哈希校验，已发起下载。');
+        }catch(e){status(e.message);}
+        finally{busy=false;render();}
+      };
+      row.append(copy,kind,state,download); list.append(row);
     }
     if(!matches.length) list.append(control('p','暂无匹配素材。'));
     for(const id of ['inbox-pick','inbox-save-text','inbox-refresh']) $(id).disabled=busy;

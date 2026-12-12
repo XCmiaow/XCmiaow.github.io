@@ -1,3 +1,4 @@
+import { createContentOverview } from './content-overview.js';
 import { createInbox } from './inbox.js';
 import { createStudio } from './content-studio.js';
 import { createDataModules } from './data-modules.js';
@@ -166,6 +167,7 @@ async function adminApi(action, input = {}) {
 }
 
 const inbox = createInbox(adminApi);
+const contentOverview = createContentOverview(adminApi);
 const dataModules = createDataModules({ api, route, adminApi, level, say, onPublished: showDeployment });
 
 async function showDashboard() {
@@ -217,7 +219,7 @@ function showModule(name) {
   for (const tab of document.querySelectorAll('[data-module]')) {
     tab.setAttribute('aria-current', String(tab.dataset.module === name));
   }
-  if (name === 'overview') { void showDashboard(); void inbox.refresh(); }
+  if (name === 'overview') { void showDashboard(); void contentOverview.refresh(); void inbox.refresh(); }
   if (dataModulesList.includes(name)) void dataModules.show(name);
   if (name === 'works') {
     showModule('resources');

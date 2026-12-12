@@ -17,6 +17,8 @@ try {
   assert.equal(first.item.id,second.item.id);
   assert.equal((await workspace.list()).length,1);
   assert.equal((await readFile(join(directory,'Inbox',first.item.id))).toString('base64'),content);
+  assert.deepEqual(await workspace.read({id:first.item.id}),{name:'fixture.md',content});
+  await assert.rejects(workspace.read({id:'../../etc/passwd'}));
   await workspace.update({id:first.item.id,kind:'travel',state:'draft'});
   assert.equal((await workspace.list())[0].state,'draft');
   await assert.rejects(workspace.add({name:'../escape.txt',kind:'writing',content}));

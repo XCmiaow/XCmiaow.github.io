@@ -155,6 +155,17 @@ async function handle(action,input){
   if(action==='inboxlist') return {items:await workspace.list()};
   if(action==='inboxadd') return workspace.add(input);
   if(action==='inboxupdate') return workspace.update(input);
+  if(action==='inboxread') return workspace.read(input);
+  if(action==='contentoverview'){
+    const current=await snapshot();
+    const projects=current.data['src/data/portfolio.json'];
+    const articles=current.data['src/data/articles.json'];
+    return {head:current.head,items:[
+      ...projects.map(p=>({type:'project',title:p.zh.title,detail:p.en.title,path:p.path})),
+      ...articles.map(a=>({type:'article',title:a.title,detail:a.date,path:'/articles/'+a.slug+'/'})),
+      ...current.files.map(f=>({type:'resource',title:f.path.split('/').pop(),detail:f.path,path:'/study-materials/'+f.path.split('/').map(encodeURIComponent).join('/')})),
+    ]};
+  }
   if(action==='connect'){
     const [user,info]=await Promise.all([gh('user'),gh(repo)]);
     requireValid(user.login.toLowerCase()==='fluxian-lab'&&info.permissions?.push,'仅允许站点所有者通过 GitHub CLI 连接。');

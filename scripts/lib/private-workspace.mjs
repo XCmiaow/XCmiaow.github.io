@@ -61,6 +61,18 @@ export function createPrivateWorkspace({
   }
   return {
     list: () => serial(async () => readIndex(await location())),
+    read: input => serial(async () => {
+      check(typeof input.id === 'string' && /^[a-f0-9]{64}$/.test(input.id), '素材标识无效。');
+      const place = await location(), rows = await readIndex(place);
+      const item = rows.find(r => r.id === input.id);
+      check(item, '没有找到该素材。');
+      const filename = join(place.assets, item.id);
+      const stat = await lstat(filename);
+      check(stat.isFile() && !stat.isSymbolicLink() && stat.size === item.size && stat.size <= MAX, '原始素材大小或存储位置异常。');
+      const bytes = await readFile(filename);
+      check(createHash('sha256').update(bytes).digest('hex') === item.id, '素材哈希不一致，请检查备份。');
+      return { name: item.name, content: bytes.toString('base64') };
+    }),
     add: input => serial(async () => {
       check(validName(input.name), '文件名不合法。');
       check(kinds.has(input.kind), '未知素材类型。');

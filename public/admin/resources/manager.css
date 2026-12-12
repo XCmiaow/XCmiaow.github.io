@@ -289,3 +289,11 @@ body.study-manager {
 .inbox-row small{color:var(--muted);font-size:.75rem}
 #inbox-search{min-width:0;max-width:100%}
 @media(max-width:720px){.inbox-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inbox-row>div{grid-column:1/-1}.inbox-row select{min-width:0;width:100%}.inbox-import{grid-template-columns:minmax(0,1fr)}}
+
+#content-overview{margin-top:24px;padding-top:24px;border-top:1px solid var(--line);display:grid;gap:12px}
+#content-overview-query{min-width:0;max-width:100%}
+.content-overview-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.content-overview-row strong,.content-overview-row small{display:block;overflow-wrap:anywhere}
+.content-overview-row small{color:var(--muted);font-size:.75rem}
+.inbox-row{grid-template-columns:minmax(0,1fr) auto auto auto}
+@media(max-width:720px){.inbox-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inbox-row button{grid-column:1/-1;justify-self:start}}
