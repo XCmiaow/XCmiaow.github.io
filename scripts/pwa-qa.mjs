@@ -42,7 +42,7 @@ function runStaticChecks() {
   }
   if (manifest.start_url !== '/') fail(`manifest start_url must be "/": ${manifest.start_url}`);
   if (manifest.scope !== '/') fail(`manifest scope must be "/": ${manifest.scope}`);
-  if (!manifest.name.includes('浔川') || !manifest.name.includes('FLUXIAN')) {
+  if (manifest.name !== 'FLUXIAN-LAB · 浔川' || manifest.short_name !== 'FLUXIAN-LAB') {
     fail(`manifest name must reflect the primary brand: ${manifest.name}`);
   }
   if (!['standalone', 'fullscreen', 'minimal-ui'].includes(manifest.display)) {

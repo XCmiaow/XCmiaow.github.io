@@ -33,7 +33,7 @@ const canonicalPath = variantRoutes[variant][lang];
 const alternatePath = variantRoutes[variant][isZh ? 'en' : 'zh'];
 const navCopy = {
   ...siliconEmbersHomeCopy[lang],
-  brand: 'FLUXIAN',
+  brand: 'FLUXIAN-LAB',
   homeHref: routePath('brand-home', lang),
   nav: brandNavigation(lang),
   switchHref: alternatePath,
@@ -69,7 +69,7 @@ const navCopy = {
     <slot />
   </main>
   <div class="no-print" style="width: 100%">
-    <SiliconEmbersFooter title={isZh ? '站点链接' : 'Site links'} note="© 2026 FLUXIAN" links={[]} />
+    <SiliconEmbersFooter title={isZh ? '站点链接' : 'Site links'} note="© 2026 FLUXIAN-LAB" links={[]} />
   </div>
 
   <script>

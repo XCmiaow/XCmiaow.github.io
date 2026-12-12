@@ -13,7 +13,7 @@ import { ClientRouter } from 'astro:transitions';
 import { supportsContinuousGravity } from '../lib/continuousRoutes';
 import { gravityProfiles, resolveGravityProfile } from '../lib/gravityProfiles';
 import settings from '../data/admin-settings.json';
-import { absoluteUrl } from '../data/siteConfig';
+import { absoluteUrl, SITE_NAME } from '../data/siteConfig';
 
 export interface Props {
   lang: string;
@@ -58,7 +58,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
           if (theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
             root.removeAttribute('data-theme');
           } else root.setAttribute('data-theme', 'dark');
-          root.dataset.motion = sessionStorage.getItem('fluxian-background-paused') === '1' ? 'off' : 'full';
+          root.dataset.motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'full';
           root.dataset.readingSize = 'standard';
           root.dataset.gravity = 'on';
           root.dataset.readingFocus = 'false';
@@ -80,6 +80,7 @@ const ogImageUrl = ogImagePath ? absoluteUrl(ogImagePath) : undefined;
     <link rel="alternate" hreflang={lang} href={canonicalUrl} />
     {alternateUrl && <link rel="alternate" hreflang={alternateLang} href={alternateUrl} />}
     <meta property="og:title" content={title} />
+    <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:type" content="website" />

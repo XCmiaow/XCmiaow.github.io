@@ -6,7 +6,7 @@ export type SiliconEmbersLang = 'zh' | 'en';
 
 export const siliconEmbersHomeCopy = {
   zh: {
-    htmlLabel: 'FLUXIAN 主站',
+    htmlLabel: 'FLUXIAN-LAB 主站',
     brand: '硅基余烬',
     wordmark: 'silicon-embers',
     homeHref: '/',
@@ -129,13 +129,13 @@ export const siliconEmbersHomeCopy = {
       links: [{ label: '课程资料', href: '/resources/' }],
     },
     footer: {
-      note: '© 2026 FLUXIAN',
+      note: '© 2026 FLUXIAN-LAB',
       contact: '联系',
       aboutHref: '/#contact',
     },
   },
   en: {
-    htmlLabel: 'FLUXIAN site',
+    htmlLabel: 'FLUXIAN-LAB site',
     brand: 'silicon-embers',
     wordmark: 'silicon-embers',
     homeHref: '/en/',
@@ -258,7 +258,7 @@ export const siliconEmbersHomeCopy = {
       links: [{ label: 'Course materials', href: '/en/resources/' }],
     },
     footer: {
-      note: '© 2026 FLUXIAN',
+      note: '© 2026 FLUXIAN-LAB',
       contact: 'Contact',
       aboutHref: '/en/#contact',
     },

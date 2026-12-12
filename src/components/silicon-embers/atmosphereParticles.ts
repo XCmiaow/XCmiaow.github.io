@@ -24,7 +24,7 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 
 // Bake irregular crystalline and incandescent sprites once, including the soft-focus halo.
 // No per-frame gradients, filters, layout reads or image downloads.
-function material(band: Band, variant: number, fire: boolean, heat: number) {
+function emberMaterial(band: Band, variant: number, heat: number) {
   const sprite = document.createElement('canvas');
   sprite.width = SIDE;
   sprite.height = SIDE;
@@ -32,21 +32,13 @@ function material(band: Band, variant: number, fire: boolean, heat: number) {
   if (!ctx) return sprite;
   const center = SIDE / 2;
   const gradient = ctx.createRadialGradient(center - 2, center - 3, 0, center, center, center);
-  if (fire) {
-    gradient.addColorStop(0, heat > 1 ? '#fff8e3' : heat === 1 ? '#ffc272' : '#da7651');
-    gradient.addColorStop(0.2, heat > 1 ? '#ffd48b' : heat === 1 ? '#e68c46' : '#a5492b');
-    gradient.addColorStop(0.43, heat > 0 ? 'rgba(238, 123, 47, 0.42)' : 'rgba(185, 66, 34, 0.24)');
-    gradient.addColorStop(1, 'rgba(192, 73, 27, 0)');
-  } else {
-    gradient.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-    gradient.addColorStop(0.25, 'rgba(246, 251, 255, 0.87)');
-    gradient.addColorStop(0.48, 'rgba(137, 167, 190, 0.76)');
-    gradient.addColorStop(0.7, 'rgba(83, 117, 144, 0.36)');
-    gradient.addColorStop(1, 'rgba(93, 128, 153, 0)');
-  }
+  gradient.addColorStop(0, heat > 1 ? '#fff8e3' : heat === 1 ? '#ffc272' : '#da7651');
+  gradient.addColorStop(0.2, heat > 1 ? '#ffd48b' : heat === 1 ? '#e68c46' : '#a5492b');
+  gradient.addColorStop(0.43, heat > 0 ? 'rgba(238, 123, 47, 0.42)' : 'rgba(185, 66, 34, 0.24)');
+  gradient.addColorStop(1, 'rgba(192, 73, 27, 0)');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, SIDE, SIDE);
-  const points = fire ? 5 : 7;
+  const points = 5;
   const radius = band === 'near' ? 8 : 12;
   ctx.beginPath();
   for (let i = 0; i < points; i += 1) {
@@ -58,17 +50,70 @@ function material(band: Band, variant: number, fire: boolean, heat: number) {
     else ctx.lineTo(x, y);
   }
   ctx.closePath();
-  ctx.fillStyle = fire ? (heat > 1 ? '#fff2c7' : heat === 1 ? '#f3aa60' : '#a74e31') : 'rgba(248, 252, 255, 0.9)';
+  ctx.fillStyle = heat > 1 ? '#fff2c7' : heat === 1 ? '#f3aa60' : '#a74e31';
   ctx.fill();
-  if (!fire && band !== 'near') {
-    ctx.strokeStyle = 'rgba(74, 109, 137, 0.75)';
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
+  return sprite;
+}
+
+// Snow is a collection of translucent ice fragments, not a shaded sphere.
+// Bake asymmetric silhouettes, crystalline facets and depth-of-field once.
+// Near flakes deliberately lack a hard core or a circular outline.
+function snowMaterial(band: Band, variant: number) {
+  const sprite = document.createElement('canvas');
+  sprite.width = SIDE;
+  sprite.height = SIDE;
+  const ctx = sprite.getContext('2d');
+  if (!ctx) return sprite;
+  const center = SIDE / 2;
+  const phase = variant * 1.73;
+  const near = band === 'near';
+  const radius = near ? 17 : band === 'mid' ? 19 : 15;
+  const points = 9;
+  const outline: Array<[number, number]> = [];
+  for (let i = 0; i < points; i += 1) {
+    const angle = (i / points) * TAU + phase;
+    const edge = radius * (0.57 + 0.4 * (0.5 + 0.5 * Math.sin(i * 2.63 + phase)));
+    outline.push([center + Math.cos(angle) * edge, center + Math.sin(angle) * edge * (0.68 + variant * 0.08)]);
+  }
+  const trace = () => {
     ctx.beginPath();
-    ctx.moveTo(center - 5, center + 3);
-    ctx.lineTo(center + 4, center - 6);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-    ctx.stroke();
+    outline.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+  };
+
+  // A faint cold shadow and a diffuse, broken silhouette remain visible on ice-white backgrounds.
+  ctx.filter = near ? 'blur(4px)' : band === 'far' ? 'blur(0.9px)' : 'blur(0.65px)';
+  trace();
+  ctx.fillStyle = near ? 'rgba(126, 156, 181, 0.28)' : 'rgba(120, 151, 177, 0.64)';
+  ctx.fill();
+  const light = ctx.createLinearGradient(center - radius, center - radius, center + radius, center + radius);
+  light.addColorStop(0, 'rgba(249, 253, 255, 0.92)');
+  light.addColorStop(0.48, 'rgba(220, 235, 246, 0.63)');
+  light.addColorStop(1, 'rgba(143, 171, 194, 0.22)');
+  ctx.translate(-1.4, -1.8);
+  trace();
+  ctx.fillStyle = light;
+  ctx.fill();
+  ctx.translate(1.4, 1.8);
+  ctx.filter = 'none';
+
+  if (band === 'mid') {
+    // Small irregular ice facets catch the light without a dark ring or glossy spherical highlight.
+    for (let i = 0; i < points; i += 2) {
+      const a = outline[i];
+      const b = outline[(i + 1) % points];
+      if (!a || !b) continue;
+      ctx.beginPath();
+      ctx.moveTo(center + Math.sin(phase + i) * 3, center + Math.cos(phase - i) * 4);
+      ctx.lineTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.closePath();
+      ctx.fillStyle = i % 4 === 0 ? 'rgba(250, 254, 255, 0.48)' : 'rgba(112, 152, 183, 0.16)';
+      ctx.fill();
+    }
   }
   return sprite;
 }
@@ -77,8 +122,8 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
   const bands: Band[] = ['far', 'mid', 'near'];
   const sprites = bands.map((band) =>
     Array.from({ length: 4 }, (_, variant) => ({
-      snow: material(band, variant, false, 0),
-      ember: Array.from({ length: 3 }, (_, heat) => material(band, variant, true, heat)),
+      snow: snowMaterial(band, variant),
+      ember: Array.from({ length: 3 }, (_, heat) => emberMaterial(band, variant, heat)),
     })),
   );
   const pool: Flake[] = [];
@@ -167,10 +212,14 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
       if (!sprite) continue;
       const alpha = Math.min(1, p.alpha * edgeFade * light * (width <= 600 ? 1.22 : 1.08));
       if (blend < 0.999) {
-        context.globalAlpha = alpha * (1 - blend);
-        // Slowly changing aspect ratio suggests tumbling without a costly transform per flake.
-        const stretch = 0.78 + 0.22 * Math.sin(elapsed * p.spin + p.phase);
-        context.drawImage(sprite.snow, p.x - size / 2, p.y - size / 2, size * stretch, size);
+        const near = p.band === 'near';
+        // Fine distant ice, a clearer mid-plane and rare soft foreground flakes.
+        const snowSize = p.size * (near ? 5.8 : p.band === 'mid' ? 6.2 : 5.0);
+        const snowAlpha = near ? 0.44 : p.band === 'mid' ? 0.95 : 1.15;
+        context.globalAlpha = Math.min(1, alpha * snowAlpha * (1 - blend));
+        const stretch = 0.65 + 0.35 * (0.5 + 0.5 * Math.sin(elapsed * p.spin + p.phase));
+        const snowWidth = snowSize * stretch;
+        context.drawImage(sprite.snow, p.x - snowWidth / 2, p.y - snowSize / 2, snowWidth, snowSize);
       }
       if (blend > 0.001) {
         const heat = p.age / p.life < 0.35 ? 2 : p.age / p.life < 0.75 ? 1 : 0;

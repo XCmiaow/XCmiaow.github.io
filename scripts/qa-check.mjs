@@ -127,6 +127,7 @@ async function checkMetadataAndShell(page, route) {
       fail(`${route.path}: redundant masthead underline remains`);
     const primaryLabels = await header.locator('.primary-nav .primary-link').allTextContents();
     const expected = route.lang === 'zh' ? ['主站', '资源', '作品'] : ['Home', 'Resources', 'Projects'];
+    if ((await header.locator('.brand-name').innerText()).trim() !== 'FLUXIAN-LAB') fail(`${route.path}: incorrect shared brand name`);
     const labels = await header.locator('.primary-nav .primary-link').allInnerTexts();
     if (primaryLabels.length !== 3 || labels.some((label, index) => label.trim() !== expected[index]))
       fail(`${route.path}: primary navigation differs from home: ${labels.join(', ')}`);
@@ -147,6 +148,7 @@ async function checkMetadataAndShell(page, route) {
       const style = getComputedStyle(el);
       return { centered: style.textAlign === 'center', size: parseFloat(style.fontSize) };
     });
+    if (!(await page.locator(footerSelector + ' .footer-note').innerText()).includes('FLUXIAN-LAB')) fail(`${route.path}: incorrect footer brand name`);
     if (!copyright.centered || copyright.size < 16) fail(`${route.path}: copyright is not enlarged and centered`);
   }
 }
@@ -181,7 +183,7 @@ async function checkRoute(page, route) {
   if ((route.id === 'brand-home' || route.id === 'profile' || route.id === 'resources') && route.lang === 'zh') {
     const typography = await page.evaluate(async () => {
       const [latin, italic, chinese] = await Promise.all([
-        document.fonts.load('400 16px "Source Serif 4 Variable"', 'FLUXIAN'),
+        document.fonts.load('400 16px "Source Serif 4 Variable"', 'FLUXIAN-LAB'),
         document.fonts.load('italic 400 16px "Source Serif 4 Variable"', 'We must know.'),
         document.fonts.load('400 16px "Noto Serif SC Variable"', '浔川'),
       ]);

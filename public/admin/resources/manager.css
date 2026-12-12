@@ -43,7 +43,7 @@ body.study-manager {
 .manager-nav::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 2rem; height: 1px; background: var(--accent); }
 .manager-nav .manager-brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--ink); }
 .manager-mark { display: grid; width: 38px; height: 38px; place-items: center; color: var(--accent); }
-.manager-wordmark { font: 400 1rem/1.5 var(--font-mono); letter-spacing: .15em; }
+.manager-wordmark { font: 400 .95rem/1.5 var(--font-mono); letter-spacing: .1em; white-space: nowrap; }
 .manager-nav nav, .tools, .heading { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .heading { justify-content: space-between; gap: var(--space-3); min-width: 0; }
 .manager-nav nav { justify-content: flex-end; }
@@ -175,7 +175,7 @@ body.study-manager {
   .manager-nav { min-height: 56px; gap: 6px; flex-wrap: wrap; padding-block: 4px; }
   .manager-nav .manager-brand { gap: 6px; }
   .manager-mark { width: 28px; height: 28px; }
-  .manager-wordmark { font-size: .85rem; letter-spacing: .085em; }
+  .manager-wordmark { font-size: .76rem; letter-spacing: .055em; }
   .manager-nav nav { gap: 2px; }
   .manager-nav nav a { padding-inline: 4px; font-size: .8rem; }
   .manager-nav #logout { font-size: .8rem; }

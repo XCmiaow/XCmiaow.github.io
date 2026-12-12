@@ -28,7 +28,7 @@ const isHome = normalizePath(Astro.url.pathname) === normalizePath(routePath('br
 const isStudyArchive = normalizePath(Astro.url.pathname) === normalizePath(routePath('resources', lang));
 const navCopy: SiliconEmbersNavCopy = {
   ...copy,
-  brand: 'FLUXIAN',
+  brand: 'FLUXIAN-LAB',
   homeHref: routePath('brand-home', lang),
   nav: brandNavigation(lang, isHome),
   switchHref: alternateHref ?? alternatePath('brand-home', lang),
