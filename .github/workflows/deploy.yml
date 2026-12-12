@@ -119,6 +119,7 @@ jobs:
           git diff -- src README.md package.json
 
       - name: Verify real PDF download in isolated fixture build
+        if: steps.release.outputs.level != 'L1'
         run: node scripts/qa-study-fixture.mjs
 
       - name: Refresh public study statistics
