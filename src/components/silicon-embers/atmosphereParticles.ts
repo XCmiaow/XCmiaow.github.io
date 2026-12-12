@@ -102,9 +102,9 @@ function snowMaterial(band: Band, variant: number) {
   ctx.fill();
   const light = ctx.createLinearGradient(center - radius, center - radius, center + radius, center + radius);
   light.addColorStop(0, 'rgba(247, 252, 255, 0.95)');
-  light.addColorStop(0.38, 'rgba(185, 211, 231, 0.86)');
-  light.addColorStop(0.68, 'rgba(118, 153, 181, 0.77)');
-  light.addColorStop(1, 'rgba(71, 106, 141, 0.72)');
+  light.addColorStop(0.38, 'rgba(172, 204, 228, 0.91)');
+  light.addColorStop(0.68, 'rgba(101, 143, 177, 0.88)');
+  light.addColorStop(1, 'rgba(69, 103, 138, 0.82)');
   ctx.translate(-1.4, -1.8);
   trace();
   ctx.fillStyle = light;

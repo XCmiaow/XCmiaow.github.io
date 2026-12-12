@@ -473,25 +473,40 @@ async function checkAtmosphere(browser) {
     // the painted canvas away from the central orbital dust and account for
     // the parent opacity over the pale glacier background.
     const checkSnowPixels = async (minimum) => {
-      const metrics = await canvas.evaluate((node) => {
-        const ctx = node.getContext('2d');
-        const { width, height } = node;
-        const pixels = ctx.getImageData(0, 0, width, height).data;
-        const opacity =
-          Number(getComputedStyle(node.closest('.gravity-background')).opacity) *
-          Number(getComputedStyle(node.closest('.ember-stage')).opacity);
-        let visible = 0;
-        for (let y = Math.floor(height * 0.18); y < height * 0.82; y++) {
-          for (let x = Math.floor(width * 0.14); x < width * 0.86; x++) {
-            if (x > width * 0.34 && x < width * 0.66) continue;
-            const i = (y * width + x) * 4;
-            const contrast = Math.abs(235 - pixels[i]) * (pixels[i + 3] / 255) * opacity;
-            if (contrast >= 12) visible++;
+      // Read the material, count and actual painted pixels in the same browser task.
+      // A static/lifecycle frame can clear the canvas after the count predicate resolves.
+      // Keep the original contrast and visible-pixel thresholds; allow the live frame
+      // and 300ms material blend to settle rather than accepting a blank capture.
+      await page.evaluate(() => { window.__snowPixelProbe = null; });
+      let metrics;
+      try {
+        const handle = await page.waitForFunction((minimum) => {
+          const node = document.querySelector('[data-ember-canvas]');
+          if (!node || node.dataset.atmosphereMaterial !== 'snow' || Number(node.dataset.atmosphereCount) < 1) return false;
+          const ctx = node.getContext('2d');
+          const { width, height } = node;
+          const pixels = ctx.getImageData(0, 0, width, height).data;
+          const opacity =
+            Number(getComputedStyle(node.closest('.gravity-background')).opacity) *
+            Number(getComputedStyle(node.closest('.ember-stage')).opacity);
+          let visible = 0;
+          for (let y = Math.floor(height * 0.18); y < height * 0.82; y++) {
+            for (let x = Math.floor(width * 0.14); x < width * 0.86; x++) {
+              if (x > width * 0.34 && x < width * 0.66) continue;
+              const i = (y * width + x) * 4;
+              const contrast = Math.abs(235 - pixels[i]) * (pixels[i + 3] / 255) * opacity;
+              if (contrast >= 12) visible++;
+            }
           }
-        }
-        return { visible, opacity };
-      });
-      if (metrics.visible < minimum) fail('Snow has insufficient painted contrast: ' + JSON.stringify(metrics));
+          const sample = { visible, opacity, count: Number(node.dataset.atmosphereCount) };
+          if (!window.__snowPixelProbe || visible > window.__snowPixelProbe.visible) window.__snowPixelProbe = sample;
+          return visible >= minimum ? sample : false;
+        }, minimum, { polling: 100, timeout: 6000 });
+        metrics = await handle.jsonValue();
+      } catch {
+        metrics = await page.evaluate(() => window.__snowPixelProbe);
+        fail('Snow has insufficient painted contrast: ' + JSON.stringify(metrics));
+      }
       checks.push({ snowPixels: metrics });
     };
     await checkSnowPixels(60);
