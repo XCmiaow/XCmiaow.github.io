@@ -64,13 +64,6 @@ const copy = isZh
       <h1 id="study-title">{copy.title}</h1>
       <p class="study-lead">{copy.lead}</p>
     </div>
-    <p class="study-count">
-      {
-        isZh
-          ? `${subjects.length} 个科目 · ${materials.length} 份资料`
-          : `${subjects.length} subjects · ${materials.length} files`
-      }
-    </p>
   </header>
 
   <div class="study-search" data-study-controls hidden>
@@ -128,7 +121,6 @@ const copy = isZh
             <div class="file-table-head" aria-hidden="true">
               <>
                 <span>{copy.name}</span>
-                <span>{copy.size}</span>
                 <span>{copy.actions}</span>
               </>
             </div>
@@ -144,25 +136,26 @@ const copy = isZh
                 >
                   <div class="study-file-copy">
                     <span class="file-subject">{item.subject || copy.other}</span>
-                    <h3>{item.title}</h3>
-                  </div>
-                  <div class="file-meta">
-                    <span class="file-spec">
-                      {item.format} · {item.size}
-                    </span>
+                    <div class="file-title-line">
+                      <h3>
+                        {['PDF', 'TXT', 'PNG', 'JPG', 'JPEG'].includes(item.format) ? (
+                          <a
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${copy.view}: ${item.title}`}
+                            data-umami-event={`study-view:${item.id}`}
+                          >
+                            {item.title}
+                          </a>
+                        ) : (
+                          item.title
+                        )}
+                      </h3>
+                      <span class="file-spec">{item.format} · {item.size}</span>
+                    </div>
                   </div>
                   <div class="study-actions">
-                    {['PDF', 'TXT', 'PNG', 'JPG', 'JPEG'].includes(item.format) && (
-                      <a
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${copy.view}: ${item.title}`}
-                        data-umami-event={`study-view:${item.id}`}
-                      >
-                        {copy.view} ↗
-                      </a>
-                    )}
                     <a
                       href={item.href}
                       download
@@ -240,15 +233,10 @@ const copy = isZh
     margin: 8px 0 0;
   }
 
-  .study-count,
-  .file-meta {
+  .file-spec {
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 0.8rem;
-  }
-
-  .study-count {
-    margin: 0 0 12px;
   }
 
   .study-search {
@@ -366,7 +354,7 @@ const copy = isZh
   .file-table-head,
   .study-file {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 110px minmax(150px, auto);
+    grid-template-columns: minmax(0, 1fr) minmax(150px, auto);
     align-items: center;
     gap: 16px;
     border-bottom: 1px solid var(--line);
@@ -404,9 +392,22 @@ const copy = isZh
     overflow-wrap: anywhere;
   }
 
-  .file-meta {
-    display: grid;
-    gap: 3px;
+  .file-title-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+
+  .file-title-line h3 {
+    min-width: 0;
+  }
+
+  .file-title-line a:hover,
+  .file-title-line a:focus-visible {
+    color: var(--ember-strong);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   .file-spec {
@@ -484,12 +485,8 @@ const copy = isZh
     }
 
     .study-file {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px 12px;
-    }
-
-    .file-meta {
-      text-align: right;
     }
 
     .study-actions {

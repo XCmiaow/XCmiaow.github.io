@@ -18,7 +18,7 @@ body.silicon-embers-document {
 
 .sa-shell {
   --paper: var(--ink);
-  --ember: #3c627e;
+  --ember: var(--accent);
   --ember-strong: var(--accent);
   --amber: #6f91ad;
   --rust: #3c627e;
@@ -43,7 +43,7 @@ body.silicon-embers-document {
 :root[data-theme='dark'] .sa-shell,
 :root.dark .sa-shell {
   --paper: var(--ink);
-  --ember: #c89b52;
+  --ember: var(--accent);
   --ember-strong: var(--accent);
   --amber: #f0b35a;
   --rust: #8e4f35;
@@ -53,7 +53,7 @@ body.silicon-embers-document {
   --coal-2: var(--brand-secondary-bg);
   --surface: var(--brand-glass);
   --surface-strong: var(--brand-glass-strong);
-  --primary-ink: #080a0b;
+  --primary-ink: #100c0a;
   --display-section-max: 3.4rem;
   --space-section: var(--section-space);
   --rule-fine: color-mix(in srgb, var(--paper) 13%, transparent);
@@ -201,7 +201,6 @@ body.silicon-embers-document {
 
 .sa-shell .sa-control:hover,
 .sa-shell .sa-control:focus-visible {
-  transform: translateY(-1px);
   border-color: var(--ember-strong);
   background: var(--surface-strong);
   color: var(--paper);
@@ -211,7 +210,6 @@ body.silicon-embers-document {
 
 .sa-shell .sa-control:hover::after,
 .sa-shell .sa-control:focus-visible::after {
-  transform: translate(0.18rem, -0.18rem);
 }
 
 .sa-shell .sa-control.primary:hover,
@@ -228,7 +226,6 @@ body.silicon-embers-document {
 }
 
 .sa-shell .sa-control:active {
-  transform: scale(0.985);
   transition-duration: 70ms;
 }
 
