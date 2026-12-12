@@ -25,6 +25,8 @@ let galleryFile = '', galleryCreated = false;
 const restore = [orderPath, indexPath, metaPath, galleryPath].map(p => [p, fs.existsSync(p) ? fs.readFileSync(p) : null]);
 const production = path.join(root, 'dist/resources/index.html');
 const productionBefore = fs.readFileSync(production);
+const productionWorker=fs.readFileSync(path.join(root,'dist/sw.js'));
+const productionMeta=fs.readFileSync(path.join(root,'dist/build-meta.json'));
 let browser, server;
 try {
   browser = await chromium.launch({ headless: true });
@@ -143,6 +145,8 @@ try {
   fs.rmSync(output, { recursive: true, force: true });
 }
 assert.ok(fs.readFileSync(production).equals(productionBefore), 'Production resources changed during QA');
+assert.ok(fs.readFileSync(path.join(root,'dist/sw.js')).equals(productionWorker),'Fixture changed production PWA worker');
+assert.ok(fs.readFileSync(path.join(root,'dist/build-meta.json')).equals(productionMeta),'Fixture changed production release metadata');
 assert.ok(!fs.readdirSync(path.join(root, 'dist/study-materials')).some(x => x.startsWith(prefix)), 'Test PDF leaked into release artifact');
 assert.ok(!fs.existsSync(path.join(root,'dist/riverbound',gallerySlug)),'Fixture photography page leaked into release artifact');
 if(galleryCreated)assert.ok(!fs.existsSync(path.join(root,'dist/assets/riverbound',path.basename(galleryFile))),'Fixture photo leaked into release artifact');

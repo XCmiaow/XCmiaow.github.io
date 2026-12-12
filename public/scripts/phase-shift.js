@@ -163,11 +163,11 @@ function set(p,name,value){
   if(loc===null)return;
   if(Array.isArray(value))gl.uniform2f(loc,value[0],value[1]);else gl.uniform1f(loc,value);
 }
-function finish(){
+function finish(preservePrepared=false){
   cancelAnimationFrame(raf);raf=0;
   if(animation){animation.cancel();animation=null;}
   layer.hidden=true;layer.remove();active=null;last=0;
-  settleRegions();
+  settleRegions({preservePrepared:preservePrepared===true});
   delete root.dataset.phaseActive;
   delete window.__fluxianPhaseField;
   document.querySelector('.gravity-background')?.style.removeProperty('--phase-energy');
@@ -186,7 +186,7 @@ function fallback(state){
   layer.style.setProperty('--phase-y',(1-state.center[1])*100+'%');
   layer.style.setProperty('--phase-color',state.cold?'rgba(151,201,231,.48)':'rgba(239,127,39,.48)');
   animation=layer.animate([{opacity:0,transform:'scale(.75)'},{opacity:1,offset:.38},{opacity:0,transform:'scale(1.15)'}],{duration:state.duration,easing:'ease-out'});
-  animation.onfinish=finish;
+  animation.onfinish=()=>finish();
 }
 function advance(now,state){
   const t=Math.max(0,Math.min(1,(now-state.start)/state.duration));
@@ -231,7 +231,7 @@ function start(target){
   const reverse=previous&&previous.cold!==cold;
   const from=reverse?previous.progress:0;
   const to=reverse?(previous.to===1?0:1):1;
-  finish();
+  finish(true);
   active={start:performance.now(),duration:mobile.matches?1200:1600,center:reverse?previous.center:origin(),cold,from,to,progress:from,insideDark:reverse?previous.insideDark:cold===0,energy:0,elapsed:0,aspect:innerWidth/Math.max(1,innerHeight),radius:0};
   window.__fluxianPhaseField=active;
   advance(active.start,active);
@@ -252,10 +252,10 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();finish();gpu=n
 canvas.addEventListener('webglcontextrestored',()=>{gpu=null;});
 window.addEventListener('fluxian:phase-prepare',()=>{if(!motion.matches&&!document.hidden&&document.body?.dataset.siteGravity)prepareRegions();});
 window.addEventListener('fluxian:phase-shift',e=>start(e.detail));
-document.addEventListener('astro:before-swap',finish);
+document.addEventListener('astro:before-swap',()=>finish());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();});
 motion.addEventListener('change',()=>{if(motion.matches)finish();});
 window.addEventListener('resize',()=>{if(active&&gpu)resize();},{passive:true});
-window.addEventListener('pagehide',finish);
+window.addEventListener('pagehide',()=>finish());
 if('requestIdleCallback' in window)requestIdleCallback(()=>init(),{timeout:2000});
 else setTimeout(()=>init(),1200);

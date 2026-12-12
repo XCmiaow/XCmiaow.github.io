@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { micromark } from 'micromark';
 import { readFile } from 'node:fs/promises';
 import { validateRiverbound } from '../src/lib/riverbound-schema.mjs';
 const rows=JSON.parse(await readFile('src/data/riverbound.json','utf8'));
@@ -10,4 +11,6 @@ assert.throws(()=>validateRiverbound([{...row,photos:[]}]));
 assert.throws(()=>validateRiverbound([{...row,photos:[{...photo,src:'/private.jpg'}]}]));
 assert.throws(()=>validateRiverbound([{...row,photos:[{...photo,alt:''}]}]));
 for(const r of rows)for(const p of r.photos)await readFile('public'+p.src);
-console.log('Riverbound content schema and referenced asset checks passed.');
+const hostile=micromark('<img src=x onerror=alert(1)>\n\n[bad](javascript:alert%281%29)');
+assert.ok(!/<img\b|href="javascript:/i.test(hostile),'Untrusted Markdown must not render raw HTML or executable URLs');
+console.log('Riverbound content schema, Markdown safety and referenced asset checks passed.');

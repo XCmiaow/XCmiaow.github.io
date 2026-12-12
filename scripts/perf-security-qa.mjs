@@ -61,7 +61,9 @@ function runSecurityMetaChecks() {
     // Only micromark's default, escaped rendering is allowed for published Markdown.
     const inspected = relative(filePath) === 'src/pages/articles/[...slug].astro'
       ? sourceText.replace('set:html={micromark(article.body)}', '')
-      : sourceText;
+      : relative(filePath) === 'src/pages/riverbound/[...slug].astro'
+        ? sourceText.replace('set:html={micromark(collection.body)}', '')
+        : sourceText;
     if (/\bset:html\b|\.innerHTML\s*=|insertAdjacentHTML\s*\(/.test(inspected)) {
       fail(`${relative(filePath)} uses an unsafe HTML injection surface`);
     }

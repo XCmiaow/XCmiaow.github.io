@@ -3,7 +3,7 @@
 const tokens=['--bg','--paper','--ink','--muted','--primary','--secondary','--accent','--accent-soft','--line','--border','--surface','--surface-strong','--primary-ink','--brand-glass','--brand-glass-strong','--brand-card','--brand-modal','--brand-header-bg','--brand-secondary-bg','--ember','--ember-strong','--coal','--coal-2','--rule-fine'];
 const selectors=[
   '.sa-nav','.fx-masthead','.editorial-identity','.editorial-content .fx-anchor',
-  '.project-entry','.timeline-entry','.editorial-entry','.archive-label','.editorial-content .text-link',
+  '.project-row','.timeline-entry','.editorial-entry','.archive-label','.editorial-content .text-link',
   '.study-head','.study-search','.study-filters','.study-file','.study-results','.study-note',
   '.article-page > h1','.article-meta','.article-page .prose > *','.course-prose > *',
   '.project-detail-content > *','.case-sections > section','.work-card','.portfolio-head',
@@ -14,7 +14,7 @@ const readPalette=el=>{
   const style=getComputedStyle(el);
   return Object.fromEntries(tokens.map(key=>[key,style.getPropertyValue(key).trim()]).filter(([,value])=>value));
 };
-let prepared=[],regions=[],oldBackdrop=null,oldTheme='dark',currentTheme='dark';
+let prepared=[],regions=[],oldBackdrop=null,currentTheme='dark';
 const root=document.documentElement;
 function clearRegion(r){
   if(!r.applied)return;
@@ -46,7 +46,7 @@ function regionPalette(r,dark){
 export function prepareRegions(){
   // Reversal preserves both palettes and the previous spatial assignment.
   if(regions.length){prepared=regions.slice();return;}
-  oldTheme=root.dataset.theme==='dark'?'dark':'light';
+  const oldTheme=root.dataset.theme==='dark'?'dark':'light';
   const nodes=[...new Set(document.querySelectorAll(selectors))];
   const visible=nodes.filter(el=>{
     const r=el.getBoundingClientRect();
@@ -96,8 +96,8 @@ export function updateRegions(state){
     oldBackdrop.style.clipPath=insideOld?'polygon('+points.join(',')+')':'polygon(evenodd, 0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,'+points[0]+','+points.join(',')+','+points[0]+',0% 0%)';
   }
 }
-export function settleRegions(){clear();}
+export function settleRegions({ preservePrepared=false }={}){clear();if(!preservePrepared)prepared=[];}
 // Scrolling or resize settles the UI immediately; the environment may continue its own wave.
 // This avoids using obsolete viewport coordinates and never prevents interaction.
-window.addEventListener('scroll',()=>{if(regions.length)clear();},{passive:true});
+window.addEventListener('scroll',()=>{if(regions.length||oldBackdrop)settleRegions();},{passive:true});
 window.addEventListener('resize',()=>{if(regions.length)clear();},{passive:true});

@@ -505,6 +505,8 @@ html[data-phase-active] .fuzzy-text {
   inset: 0;
   z-index: -2;
   pointer-events: none;
+  /* Unselected live text already uses the target palette. Keep its backdrop dominant. */
+  opacity: 0.16;
 }
 
 .phase-old-backdrop[data-old-theme='dark'] {
