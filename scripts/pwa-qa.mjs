@@ -18,6 +18,8 @@ const expectedAppShell = [
   '/styles/site.css',
   '/manifest.json',
   '/route-contract.json',
+  // Static offline fallback is not a site route, but must be precached.
+  '/offline.html',
 ]
   .filter((route, index, all) => all.indexOf(route) === index)
   .sort();
