@@ -8,7 +8,7 @@ import { format } from 'prettier';
 import { validateArticles } from '../src/lib/article-schema.mjs';
 import { validateEditors } from '../public/admin/resources/editors.js';
 
-const repo = 'repos/XCmiaow/XCmiaow.github.io';
+const repo = 'repos/Fluxian-lab/Fluxian-lab.github.io';
 // Defaults to main; set FLUXIAN_ADMIN_BRANCH only for a rehearsal against a feature branch.
 const branch = process.env.FLUXIAN_ADMIN_BRANCH || 'main';
 const root = 'public/study-materials/';
@@ -152,7 +152,7 @@ async function dashboard(){
 async function handle(action,input){
   if(action==='connect'){
     const [user,info]=await Promise.all([gh('user'),gh(repo)]);
-    requireValid(user.login.toLowerCase()==='xcmiaow'&&info.permissions?.push,'仅允许站点所有者通过 GitHub CLI 连接。');
+    requireValid(user.login.toLowerCase()==='fluxian-lab'&&info.permissions?.push,'仅允许站点所有者通过 GitHub CLI 连接。');
     return snapshot();
   }
   if(action==='markdown'){
@@ -171,7 +171,7 @@ async function handle(action,input){
   }
   if(action==='github'){
     let path=input.path;const method=input.method||'GET';
-    requireValid(typeof path==='string'&&/^\/?(user$|repos\/XCmiaow\/XCmiaow\.github\.io(\/|$))/.test(path),'不允许访问该仓库以外的地址。');
+    requireValid(typeof path==='string'&&/^\/?(user$|repos\/Fluxian-lab\/Fluxian-lab\.github\.io(\/|$))/.test(path),'不允许访问该仓库以外的地址。');
     requireValid(['GET','POST','PATCH'].includes(method),'不支持该请求方法。');
     if(branch!=='main'){
       path=path.replace(/\/git\/ref\/heads\/main\b/g,'/git/ref/heads/'+branch)

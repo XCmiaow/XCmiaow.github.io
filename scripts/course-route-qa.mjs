@@ -36,7 +36,7 @@ for (const route of routes) {
 
 const home = readFileSync(resolve('dist', base.replace(/^\//, ''), 'index.html'), 'utf8');
 assert(
-  home.includes(`hreflang="en" href="https://xcmiaow.github.io/en${base}/"`),
+  home.includes(`hreflang="en" href="https://fluxian-lab.github.io/en${base}/"`),
   'course home must link to the reciprocal English overview',
 );
 for (const slug of [

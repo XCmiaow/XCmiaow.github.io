@@ -4,4 +4,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /assets/evidence/
 
-Sitemap: https://XCmiaow.github.io/sitemap.xml
+Sitemap: https://fluxian-lab.github.io/sitemap.xml

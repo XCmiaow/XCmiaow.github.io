@@ -1,11 +1,11 @@
 """
-Deploy GitHub Profile README to XCmiaow/XCmiaow
+Deploy GitHub Profile README to Fluxian-lab/Fluxian-lab
 """
 import base64, json, os, requests
 
 TOKEN = os.environ.get('GH_TOKEN') or input('GitHub token: ')
-USER = 'XCmiaow'
-REPO = 'XCmiaow'
+USER = 'Fluxian-lab'
+REPO = 'Fluxian-lab'
 H = {'Authorization': f'token {TOKEN}', 'Accept': 'application/vnd.github.v3+json'}
 API = 'https://api.github.com'
 
