@@ -916,9 +916,12 @@ async function checkPhaseShift(page) {
   if (await page.locator('html').getAttribute('data-theme') === before) fail('Theme toggle did not apply immediately');
   await page.waitForFunction(() => !!document.documentElement.dataset.phaseActive);
   if (await page.locator('.phase-shift-layer').count() !== 1) fail('Phase shift created duplicate render layers');
+  await page.waitForFunction(() => window.__fluxianPhaseField?.radius > 0);
+  if (!await page.evaluate(() => Number.isFinite(window.__fluxianPhaseField?.progress))) fail('Phase field is not finite');
   await toggle.click();
   await page.waitForFunction(() => !document.documentElement.dataset.phaseActive);
   if (await page.locator('.phase-shift-layer').count()) fail('Phase shift layer did not clean up');
+  if (await page.evaluate(() => Boolean(window.__fluxianPhaseField))) fail('Phase field retained after completion');
   if (await page.locator('html').getAttribute('data-theme') !== before) fail('Rapid theme reversal did not restore theme');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toggle.click();

@@ -1,6 +1,17 @@
 // Shared atmospheric particle pool. This is an artistic flow field, not a gravity simulation.
 type Band = 'far' | 'mid' | 'near';
 type Field = { x: number; y: number; innerRadius: number; outerRadius: number };
+type PhaseField = {
+  center: [number, number];
+  progress: number;
+  radius: number;
+  aspect: number;
+  insideDark: boolean;
+  energy: number;
+  elapsed: number;
+  cold: number;
+};
+const phaseField = () => (window as Window & { __fluxianPhaseField?: PhaseField }).__fluxianPhaseField;
 type Flake = {
   x: number;
   y: number;
@@ -133,6 +144,7 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
   let blend = document.documentElement.dataset.theme === 'dark' ? 1 : 0;
   let elapsed = 0;
   let visibleCount = 0;
+  let hadPhase = false;
 
   const spawn = (particle: Flake, scattered: boolean) => {
     particle.x = random(0, width);
@@ -176,7 +188,10 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
     const dt = clamp(deltaMs / 1000, 0, 0.04);
     elapsed += dt;
     const target = dark ? 1 : 0;
-    blend += clamp(target - blend, -dt / 0.3, dt / 0.3);
+    const phase = phaseField();
+    if (!phase && hadPhase) blend = target;
+    else if (!phase) blend += clamp(target - blend, -dt / 0.3, dt / 0.3);
+    hadPhase = Boolean(phase);
     const device = width <= 600 ? 0.65 : width <= 1024 ? 0.8 : 1;
     const density = dark ? EMBER_DENSITY : SNOW_DENSITY;
     const desired = Math.min(LIMIT, Math.round(LIMIT * density * device * (home ? 1 : 0.85) * (simple ? 0.25 : 1)));
@@ -188,16 +203,29 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
       const dx = p.x - field.x;
       const dy = p.y - field.y;
       const distance = Math.max(1, Math.hypot(dx, dy));
+      let materialBlend = blend;
+      let gust = 0;
+      if (phase) {
+        const px = (p.x / width - phase.center[0]) * phase.aspect;
+        const py = 1 - p.y / height - phase.center[1];
+        const angle = Math.atan2(py, px);
+        const edge = Math.hypot(px, py) - phase.radius * phase.progress + 0.04 * Math.sin(angle * 7 + phase.elapsed * 2.8);
+        const crossed = clamp(0.5 - edge / 0.12, 0, 1);
+        materialBlend = phase.insideDark ? crossed : 1 - crossed;
+        gust = Math.exp(-Math.abs(edge) * 12) * phase.energy;
+      }
       // Tangential velocity dominates locally, while the outer field continues to fall.
       const orbit = Math.exp(-Math.pow((distance - field.innerRadius * 1.8) / (field.innerRadius * 1.05), 2));
       const circulation = distance > field.innerRadius * 0.9 ? orbit * 124 : 0;
-      const vx = 5.2 + Math.sin(elapsed * 0.58 + p.phase) * 4.5 - (dy / distance) * circulation;
-      const vy = p.fall * (1.067 + blend * 0.283) + (dx / distance) * circulation;
+      const vx = 5.2 + Math.sin(elapsed * 0.58 + p.phase) * 4.5 - (dy / distance) * circulation +
+        gust * ((dx / distance) * 150 - (dy / distance) * 110 - (phase?.cold ? 85 : 0));
+      const vy = p.fall * (1.067 + materialBlend * 0.283) + (dx / distance) * circulation +
+        gust * ((dy / distance) * 150 + (dx / distance) * 110);
       p.x += vx * dt;
       p.y += vy * dt;
       p.age += dt;
       if (p.y > height + 12 || p.y < -80) spawn(p, false);
-      else if (dark && p.age > p.life) {
+      else if (materialBlend > 0.9 && p.age > p.life) {
         spawn(p, true);
         p.age = 0;
       }
@@ -212,7 +240,7 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
       const sprite = sprites[bandIndex]?.[p.variant];
       if (!sprite) continue;
       const alpha = Math.min(1, p.alpha * edgeFade * light * (width <= 600 ? 1.22 : 1.08));
-      if (blend < 0.999) {
+      if (materialBlend < 0.999) {
         const near = p.band === 'near';
         // Fine distant ice, a clearer mid-plane and rare soft foreground flakes.
         const snowSize = p.size * (near ? 6.8 : p.band === 'mid' ? 8.0 : 8.2);
@@ -223,17 +251,17 @@ export function createAtmosphere(context: CanvasRenderingContext2D) {
           : p.band === 'mid'
             ? 0.74 + p.alpha * 0.27
             : 0.58 + p.alpha * 0.35;
-        context.globalAlpha = Math.min(1, snowAlpha * edgeFade * (0.94 + 0.06 * light) * (1 - blend));
+        context.globalAlpha = Math.min(1, snowAlpha * edgeFade * (0.94 + 0.06 * light) * (1 - materialBlend));
         const stretch = 0.65 + 0.35 * (0.5 + 0.5 * Math.sin(elapsed * p.spin + p.phase));
         const snowWidth = snowSize * stretch;
         context.drawImage(sprite.snow, p.x - snowWidth / 2, p.y - snowSize / 2, snowWidth, snowSize);
       }
-      if (blend > 0.001) {
+      if (materialBlend > 0.001) {
         const heat = p.age / p.life < 0.35 ? 2 : p.age / p.life < 0.75 ? 1 : 0;
         const ember = sprite.ember[heat];
         if (!ember) continue;
         const progress = clamp(p.age / p.life, 0, 1);
-        context.globalAlpha = alpha * blend * (1.12 - 0.42 * progress) * Math.min(1, (1 - progress) * 5);
+        context.globalAlpha = alpha * materialBlend * (1.12 - 0.42 * progress) * Math.min(1, (1 - progress) * 5);
         if (p.band === 'mid' && i % 5 === 0) {
           context.strokeStyle = 'rgba(250, 164, 79, 0.64)';
           context.lineWidth = 0.85;

@@ -16,12 +16,16 @@ varying vec2 uv;
 void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}
 `;
 const noise = `
-float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*4375.85453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,w=.5;for(int i=0;i<4;i++){s+=w*n(p);p=mat2(1.6,-1.2,1.2,1.6)*p+7.1;w*=.5;}return s;}
 `;
 const advect = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec2 uv;
 uniform sampler2D field;
 uniform vec2 center;
@@ -42,7 +46,11 @@ void main(){
 }
 `;
 const render = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec2 uv;
 uniform sampler2D field;
 uniform vec2 center, aspect;
@@ -55,7 +63,10 @@ float flake(vec2 p,float scale,float speed){
   f-=shift*.6;
   f.x*=.65;
   float r=.025+hash(cell+9.)*.075;
-  return (1.-smoothstep(r*.45,r,length(f)))*step(.48,hash(cell+15.));
+  float angle=hash(cell+4.)*6.283;
+  f=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*f;
+  float facet=max(abs(f.y)*.85,abs(f.x)*.85+abs(f.y)*.46);
+  return (1.-smoothstep(r*.48,r,facet))*step(.48,hash(cell+15.));
 }
 void main(){
   vec2 d=(uv-center)*aspect;
@@ -68,8 +79,11 @@ void main(){
   float edge=r-radius*progress+(turbulence-.5)*.16+.025*sin(a*7.+t);
   float band=exp(-abs(edge)*18.);
   float wake=exp(-abs(edge+.10)*8.)*.45;
+  float tongue=fb(vec2(a*5.+t*.6,r*4.-t*.8)+flow*2.);
+  float filament=fb(vec2(a*14.+r*8.,r*3.-t)+flow*2.5);
   float detail=fb(q*2.8-vec2(t*.2,t*.4));
-  float plume=clamp((band+ wake)*(.35+detail*1.1)+density*.25,0.,1.);
+  float lobes=exp(-abs(edge-(tongue-.5)*.23)*12.)*smoothstep(.32,.75,tongue);
+  float plume=clamp((band*.72+wake+lobes*.72)*(.28+detail*.76+filament*.38)+density*.24,0.,1.);
   vec3 color;
   float alpha;
   if(cold<.5){
@@ -81,9 +95,9 @@ void main(){
     alpha=min(.73,plume*.69+sparks*.55);
   }else{
     float mist=plume*(.45+.55*fb(q*.8+time*.9));
-    float far=flake(uv+flow*.04,90.,8.);
-    float mid=flake(uv+flow*.035,47.,12.);
-    float near=flake(uv,17.,18.);
+    float far=flake(uv+flow*.04,90.,24.);
+    float mid=flake(uv+flow*.035,47.,29.);
+    float near=flake(uv,17.,23.);
     float ice=clamp(far*.35+mid*.75+near*.8,0.,1.)*max(band,wake);
     color=mix(vec3(.30,.51,.69),vec3(.88,.97,1.),clamp(mist+ice,0.,1.));
     alpha=min(.66,mist*.40+ice*.65);
@@ -153,6 +167,8 @@ function finish(){
   if(animation){animation.cancel();animation=null;}
   layer.hidden=true;layer.remove();active=null;last=0;
   delete root.dataset.phaseActive;
+  delete window.__fluxianPhaseField;
+  document.querySelector('.gravity-background')?.style.removeProperty('--phase-energy');
 }
 function origin(){
   const rect=document.querySelector('.black-hole-scene')?.getBoundingClientRect();
@@ -170,42 +186,56 @@ function fallback(state){
   animation=layer.animate([{opacity:0,transform:'scale(.75)'},{opacity:1,offset:.38},{opacity:0,transform:'scale(1.15)'}],{duration:state.duration,easing:'ease-out'});
   animation.onfinish=finish;
 }
+function advance(now,state){
+  const t=Math.max(0,Math.min(1,(now-state.start)/state.duration));
+  const eased=t*t*(3-2*t);
+  state.progress=state.from+(state.to-state.from)*eased;
+  state.energy=Math.min(1,t/.12)*Math.pow(Math.max(0,1-t),.65);
+  state.elapsed=(now-state.start)/1000;
+  state.aspect=innerWidth/Math.max(1,innerHeight);
+  state.radius=Math.max(...[[0,0],[0,1],[1,0],[1,1]].map(([x,y])=>Math.hypot((x-state.center[0])*state.aspect,y-state.center[1])))+.24;
+  document.querySelector('.gravity-background')?.style.setProperty('--phase-energy',String(state.energy));
+  return t;
+}
+function fallbackFrame(now){
+  if(!active||motion.matches||document.hidden){finish();return;}
+  if(advance(now,active)<1)raf=requestAnimationFrame(fallbackFrame);
+  else finish();
+}
 function frame(now){
   if(!active||motion.matches||document.hidden){finish();return;}
   const state=active;
-  const t=Math.min(1,(now-state.start)/state.duration);
+  const t=advance(now,state);
   const dt=last?Math.min(.05,(now-last)/1000):.016;
   if(last&&dt>.025)slow++;else slow=Math.max(0,slow-1);
   if(slow>5&&scale>.38){scale=Math.max(.38,scale-.1);resize();slow=0;}
   last=now;
   const {gl,sim,draw,targets}=gpu;
   if(gl.isContextLost()){finish();return;}
-  const eased=t*t*(3-2*t);
-  state.progress=state.from+(state.to-state.from)*eased;
-  const energy=Math.min(1,t/.12)*Math.pow(Math.max(0,1-t),.65);
-  const aspect=[innerWidth/innerHeight,1];
-  const r=Math.max(...[[0,0],[0,1],[1,0],[1,1]].map(([x,y])=>Math.hypot((x-state.center[0])*aspect[0],y-state.center[1])))+.24;
+  const energy=state.energy,aspect=[state.aspect,1],r=state.radius;
   const prev=targets[gpu.index],next=targets[1-gpu.index];
   gl.bindFramebuffer(gl.FRAMEBUFFER,next.fbo);gl.viewport(0,0,128,128);
-  bind(sim,prev.tex);set(sim,'center',state.center);set(sim,'time',now/1000);set(sim,'dt',dt);set(sim,'cold',state.cold);set(sim,'progress',state.progress);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  bind(sim,prev.tex);set(sim,'center',state.center);set(sim,'time',state.elapsed);set(sim,'dt',dt);set(sim,'cold',state.cold);set(sim,'progress',state.progress);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gpu.index=1-gpu.index;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
-  bind(draw,next.tex);set(draw,'center',state.center);set(draw,'aspect',aspect);set(draw,'time',now/1000);set(draw,'progress',state.progress);set(draw,'cold',state.cold);set(draw,'energy',energy);set(draw,'radius',r);set(draw,'seed',seed);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  bind(draw,next.tex);set(draw,'center',state.center);set(draw,'aspect',aspect);set(draw,'time',state.elapsed);set(draw,'progress',state.progress);set(draw,'cold',state.cold);set(draw,'energy',energy);set(draw,'radius',r);set(draw,'seed',seed);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   if(t<1)raf=requestAnimationFrame(frame);else finish();
 }
 function start(target){
   if(motion.matches||document.hidden||!document.body?.dataset.siteGravity)return;
   const cold=target==='light'?1:0;
   const previous=active;
-  const reverse=previous&&previous.cold!==cold&&layer.dataset.phaseMode==='gpu';
+  const reverse=previous&&previous.cold!==cold;
   const from=reverse?previous.progress:0;
   const to=reverse?(previous.to===1?0:1):1;
   finish();
-  active={start:performance.now(),duration:mobile.matches?1200:1600,center:reverse?previous.center:origin(),cold,from,to,progress:from};
+  active={start:performance.now(),duration:mobile.matches?1200:1600,center:reverse?previous.center:origin(),cold,from,to,progress:from,insideDark:reverse?previous.insideDark:cold===0,energy:0,elapsed:0,aspect:innerWidth/Math.max(1,innerHeight),radius:0};
+  window.__fluxianPhaseField=active;
+  advance(active.start,active);
   root.dataset.phaseActive=target;
   document.body.insertBefore(layer,document.querySelector('.gravity-background')?.nextSibling??document.body.firstChild);
   layer.hidden=false;seed=Math.random()*100;
-  if(!init()){fallback(active);return;}
+  if(!init()){fallback(active);raf=requestAnimationFrame(fallbackFrame);return;}
   scale=mobile.matches ? .50 : .65;slow=0;resize();canvas.hidden=false;layer.dataset.phaseMode='gpu';
   if(!reverse){
     const {gl,targets}=gpu;

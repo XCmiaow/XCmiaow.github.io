@@ -185,3 +185,13 @@ html[data-motion='off'] .gravity-background *::after {
 html:is([data-motion='off'], [data-motion='simple']) .gravity-background {
   transition: none;
 }
+
+/* The shared phase clock lights the accretion region without moving or replacing it. */
+html[data-phase-active] .gravity-background .accretion-disc {
+  filter: brightness(calc(1 + var(--phase-energy, 0) * 0.7))
+    saturate(calc(1 + var(--phase-energy, 0) * 0.4));
+}
+
+html[data-phase-active] .gravity-background .photon-ring {
+  filter: brightness(calc(1 + var(--phase-energy, 0) * 0.65));
+}
