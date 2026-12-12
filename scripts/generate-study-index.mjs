@@ -31,7 +31,7 @@ export function getStudyMaterials(directory = root, order = { folders: [], files
       const bytes = statSync(path).size;
       const relative = [...segments, entry.name];
       result.push({
-        id: 'study-' + createHash('sha256').update(relative.join('/')).digest('hex').slice(0, 16),
+        id: order.ids?.[relative.join('/')] ?? 'study-' + createHash('sha256').update(relative.join('/')).digest('hex').slice(0, 16),
         subject: segments[0] ?? '',
         title: [...segments.slice(1), entry.name.slice(0, -extension.length)].join(' / '),
         href: '/study-materials/' + [...segments, entry.name].map(encodeURIComponent).join('/'),
@@ -41,6 +41,8 @@ export function getStudyMaterials(directory = root, order = { folders: [], files
     }
   };
   walk(directory, []);
+  assert.equal(new Set(result.map(f=>f.id)).size,result.length,'Duplicate resource identity');
+  assert.ok(result.every(f=>/^study-[a-f0-9]{16}$/.test(f.id)),'Invalid resource identity');
   return result;
 }
 
